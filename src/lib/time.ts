@@ -1,0 +1,66 @@
+// All appointment times are stored as local wall-clock strings in the
+// organisation's time zone: "YYYY-MM-DDTHH:MM". Strings in this format sort
+// correctly, which keeps clash checks simple (a.start < b.end && b.start < a.end).
+
+export const APP_TZ = process.env.APP_TIMEZONE || "Africa/Lagos";
+
+export function nowLocal(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: APP_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
+}
+
+export const todayLocal = () => nowLocal().slice(0, 10);
+
+function toMs(local: string): number {
+  const [d, t = "00:00"] = local.split("T");
+  const [y, m, day] = d.split("-").map(Number);
+  const [h, min] = t.split(":").map(Number);
+  return Date.UTC(y, m - 1, day, h, min);
+}
+
+function fromMs(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 16);
+}
+
+export const addMinutes = (local: string, mins: number) => fromMs(toMs(local) + mins * 60_000);
+export const addDays = (date: string, n: number) => fromMs(toMs(date) + n * 86_400_000).slice(0, 10);
+export const dayOfWeek = (date: string) => new Date(toMs(date)).getUTCDay();
+export const minutesBetween = (a: string, b: string) => (toMs(b) - toMs(a)) / 60_000;
+
+export const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...opts });
+
+export const formatDate = (local: string) =>
+  fmt({ weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date(toMs(local)));
+
+export const formatTime = (local: string) =>
+  fmt({ hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(toMs(local.includes("T") ? local : `2000-01-01T${local}`)));
+
+export const formatDateTime = (local: string) => `${formatDate(local)}, ${formatTime(local)}`;
+
+/** Converts a UTC timestamp from SQLite's datetime('now') to a local display string. */
+export function formatStamp(utc: string): string {
+  const d = new Date(utc.replace(" ", "T") + "Z");
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: APP_TZ,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(d);
+}
+
+export const isValidDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(toMs(s));
+export const isValidTime = (s: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
