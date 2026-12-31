@@ -1,8 +1,9 @@
-import { ArrowUpRight, Bell, BellRing, CalendarCheck, CalendarClock, CalendarPlus, CalendarX2, CircleCheck, Clock, MapPin, UserRound, type LucideIcon } from "lucide-react";
+import { Bell, BellRing, CalendarCheck, CalendarClock, CalendarPlus, CalendarX2, CircleCheck, Clock, MapPin, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import LinkLabel from "@/components/LinkLabel";
 import SectionBoundary from "@/components/SectionBoundary";
 import ServiceIcon, { serviceHue } from "@/components/ServiceIcon";
+import Tally from "@/components/Tally";
 import { DateTile, StatusBadge } from "@/components/ui";
 import { canChange } from "@/lib/appointments";
 import { clientOverview, latestNotes } from "@/lib/client-dashboard";
@@ -17,7 +18,7 @@ const described = (a: AppointmentRow) => ({ name: a.service_name, specialty: a.s
 
 export default function ClientDashboard({ user }: { user: User }) {
   return (
-    <div className="client-dash">
+    <div className="dash client-dash">
       <section className="welcome rise">
         <div>
           <p className="welcome-date">{formatDate(todayLocal())}</p>
@@ -72,20 +73,6 @@ async function Overview({ user }: { user: User }) {
         )}
       </div>
     </>
-  );
-}
-
-function Tally({ icon: Icon, hue, value, label, href, i }: { icon: LucideIcon; hue: string; value: number; label: string; href: string; i: number }) {
-  return (
-    <li className={`rise hue-${hue}`} style={{ "--i": i } as React.CSSProperties}>
-      <Link href={href} className="tally">
-        <span className="tally-icon">
-          <Icon size={24} strokeWidth={1.75} aria-hidden />
-        </span>
-        <span className="tally-value">{value}</span> <span className="tally-label">{label}</span>
-        <ArrowUpRight size={20} className="tally-arrow" aria-hidden />
-      </Link>
-    </li>
   );
 }
 

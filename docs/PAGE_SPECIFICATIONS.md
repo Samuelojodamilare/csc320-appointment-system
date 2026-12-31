@@ -3,10 +3,11 @@
 Routes are those of the existing application. "Current" is what works today; "Planned" is approved work that keeps the current behaviour. Every page handles loading, empty, error, success and permission states as relevant, and shows only working controls.
 
 ## Shared shells
-- **Current:** one top bar for every role. From 1024px it has the logo and organisation name on the left, the role's links in the centre and the account menu on the right. Below 1024px a labelled menu holds the links, notifications and log out.
+- **Client and Provider, current:** one top bar. From 1024px it has the logo and organisation name on the left, the role's links in the centre and the account menu on the right. Below 1024px a labelled menu holds the links, notifications and log out.
 - **Account menu** (`AccountMenu.tsx`): initials, name and an unread dot; opens to name, email, role, My profile, Notifications with its count, and Log out. The small-screen menu has the same three actions.
 - **Planned, public and Client:** top navigation with a mobile menu and current-page indicator.
-- **Planned, Provider and Admin:** sidebar with role-specific links, collapsing to a labelled menu below 1024px.
+- **Admin, current:** a sidebar on every page an administrator opens, including appointments, notifications and profile. From 1024px it can be folded to icons; the choice is remembered in the browser (`temora_sidebar` cookie, a display preference only). The top bar keeps the organisation name and the account menu. Below 1024px a labelled menu opens a drawer with the same five links, My profile, Notifications and Log out.
+- **Planned, Provider (Day 8):** the same sidebar framework as Admin, with Provider links and permissions, replaces the Provider top navigation. In both staff sidebars the fold control moves near the logo, so it stays in reach on long pages.
 
 | Role | Navigation |
 |---|---|
@@ -40,8 +41,8 @@ A taken slot returns the client to refreshed times with an explanation. The note
 ## Admin pages
 | Route | Current | Planned |
 |---|---|---|
-| `/admin` | Counts, totals by status and provider, latest bookings, run reminders | Clearer layout with no overflow at 360 or 768px |
-| `/admin/users` | User list, add user, activate or deactivate | Clearer form and confirmation before deactivation |
+| `/admin` | Overview with All appointments and Run reminders now; clients, providers, appointments today and total appointments; upcoming and waiting-for-an-outcome counts; status chart with a counted legend that opens each list; a bar per provider, split by status; the six newest bookings with Reschedule and View. The sidebar replaces the former Manage links. Empty, loading and error states per section | Approved (Checkpoint 4). Later: clear states for Run reminders now; optional date range for the charts |
+| `/admin/users` | User list, add user, activate or deactivate | Add user button that opens the form on its own page or dialog; confirmation before deactivation |
 | `/admin/outbox` | Reminder log and stored emails | Clear statement that emails are not delivered |
 | `/admin/settings` | Six booking settings | Units, help text and validated ranges |
 

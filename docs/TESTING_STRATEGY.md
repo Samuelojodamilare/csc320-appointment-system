@@ -4,13 +4,13 @@
 Verify that booking workflows are correct, secure and usable, focusing on access control, slot calculation, overlapping bookings and, later, the AI hand-off.
 
 ## 2. Current state
-| Command | What it does | Result on Day 6 |
+| Command | What it does | Result on Day 7 |
 |---|---|---|
-| `npm test` | 109 unit, database and script tests, including races between separate processes | 109 passed, 0 failed, 0 skipped |
-| `npm run test:workflow` | Builds the app, then runs 174 checks through real forms and different configurations | 174 passed, 0 failed, 0 skipped |
+| `npm test` | 111 unit, database and script tests, including races between separate processes | 111 passed, 0 failed, 0 skipped |
+| `npm run test:workflow` | Builds the app, then runs 192 checks through real forms and different configurations | 192 passed, 0 failed, 0 skipped |
 | `npm run typecheck` | TypeScript check | Passed |
 
-- The runner reports 178 for the workflow suite, because it also counts the four enclosing tests.
+- The runner reports 196 for the workflow suite, because it also counts the four enclosing tests.
 - The workflow suite keeps all 61 Day 1 baseline checks. Since Day 5 the booking ones pass through the review step; what they assert is unchanged.
 - The [documentation page](documentation-page/index.html) reports 22 earlier scenarios as passed. That script is not in the repository, so those results cannot be reproduced from it.
 
@@ -87,6 +87,8 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | DASH-04 | Appointments cannot be loaded | That section shows an error with Try again; the rest works | Pass (checked by hand) |
 | PROF-01 | Change name, sending another email and role | Only the name changes, for each role | Pass |
 | PROF-02 | Change password | Needs the current one; other devices logged out | Pass |
+| DASH-05 | Admin overview | Figures and charts match the database and each other; every link opens | Pass |
+| DASH-06 | Admin overview with no appointments, no providers, or many providers | Helpful empty states; extra providers folded | Pass (checked by hand) |
 | ADMIN-01 | View all appointments | All clients shown | Pass |
 | ADMIN-02 | Add a provider | Provider can log in | Pass |
 | ADMIN-03 | Change the cutoff | Applied to clients | Pass |

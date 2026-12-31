@@ -377,7 +377,7 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await picker.submit('name="password"', { email: "fatima@demo.test", password: "password123" });
   await check("a time chosen on the landing page survives logging in", picker.url === `${offer}&time=${slot}` && picker.slots().join() === slot && picker.text.includes("Confirm booking"), `${picker.url} ${picker.slots()}`);
   await picker.get(`${offer}&time=03:07`);
-  await check("a chosen time that is not free is explained and not selected", picker.text.includes("no longer free") && picker.slots().length > 1 && !/name="time"[^>]*checked/.test(picker.html));
+  await check("a chosen time that is not free is explained and not selected", picker.text.includes("no longer free") && picker.slots().length > 0 && picker.slots().join() === v.slots().join() && !picker.text.includes("Confirm booking") && !/name="time"[^>]*checked/.test(picker.html), `${picker.url} [${picker.slots()}] ${picker.text.includes("no longer free")}`);
 
   // ---- Day 5: booking steps ----
   await save({ booking_horizon_days: "90" });
@@ -458,6 +458,47 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await check("a dashboard notification opens in full", Boolean(noteLink) && dash.text.includes(full) && dash.html.includes(`id="note-${noteLink[2]}"`) && (dash.html.match(/class="[^"]*note-opened/g) ?? []).length === 1);
   await dash.get("/notifications?open=1' OR 1=1");
   await check("a bad notification link still shows the page", dash.status === 200 && !/class="[^"]*note-opened/.test(dash.html));
+
+  // ---- Admin overview ----
+  const boss = await signIn("admin@demo.test");
+  const num = (sql) => db(`SELECT COUNT(*) AS n FROM ${sql}`).n;
+  await check("admin figures match the database", [
+    ` ${num("users WHERE role = 'client'")} Clients`,
+    ` ${num("users WHERE role = 'provider'")} Providers`,
+    ` ${num("appointments")} Total appointments`,
+  ].every((t) => boss.text.includes(t)), boss.text.slice(0, 600));
+  await check("the status chart names every status with its count", [["Confirmed", "booked"], ["Completed", "completed"], ["Cancelled", "cancelled"], ["No-show", "no_show"]].every(([label, s]) => {
+    const n = num(`appointments WHERE status = '${s}'`);
+    return boss.html.includes(`aria-label="${label}: ${n} appointment${n === 1 ? "" : "s"}"`);
+  }));
+  const obi = num("appointments a JOIN users u ON u.id = a.provider_id WHERE u.email = 'dr.obi@demo.test'");
+  await check("the provider chart shows each provider's total", new RegExp(`Dr\\. Amaka Obi ${obi} appointments?`).test(boss.text), boss.text.slice(600, 1600));
+  await check("recent bookings offer a View action each", (boss.html.match(/aria-label="View [^"]+ for [^"]+"/g) ?? []).length === 6);
+  await check("the overview offers only links that work", (await Promise.all([...new Set([...boss.html.matchAll(/<a[^>]*href="(\/[^"#]*)"/g)].map((m) => m[1].replaceAll("&amp;", "&")))].map(async (href) => { const v = visitor(); v.cookie = boss.cookie; return (await v.get(href)).status; }))).every((s) => s === 200));
+
+  // ---- Admin sidebar ----
+  const LABELS = ["Overview", "All appointments", "Users", "Reminders & emails", "Settings"];
+  const sideOf = (html) => html.match(/<aside id="admin-sidebar"[\s\S]*?<\/aside>/)?.[0] ?? "";
+  const oneId = db("SELECT MIN(id) AS id FROM appointments WHERE status = 'booked'").id;
+  for (const [path, current] of [
+    ["/admin", "Overview"], ["/appointments", "All appointments"], [`/appointments/${oneId}`, "All appointments"], [`/appointments/${oneId}/reschedule`, "All appointments"],
+    ["/admin/users", "Users"], ["/admin/outbox", "Reminders & emails"], ["/admin/settings", "Settings"], ["/notifications", null], ["/profile", null],
+  ]) {
+    await boss.get(path);
+    const side = sideOf(boss.html).replaceAll("&amp;", "&");
+    const links = [...side.matchAll(/<a([^>]*)>(?:(?!<\/a>)[\s\S])*?side-label">([^<]+)</g)];
+    const marked = links.filter((l) => l[1].includes('aria-current="page"')).map((l) => l[2]);
+    await check(`the sidebar is on ${path.replace(String(oneId), "[id]")}`, boss.status === 200 && links.map((l) => l[2]).join() === LABELS.join() && marked.join() === (current ?? ""), JSON.stringify({ status: boss.status, links: links.map((l) => l[2]), marked }));
+  }
+  const drawer = boss.html.match(/<dialog[\s\S]*?<\/dialog>/)?.[0].replaceAll("&amp;", "&") ?? "";
+  await check("the small-screen drawer has the same links and the account actions", [...LABELS, "My profile", "Notifications", "Log out"].every((l) => drawer.includes(l)));
+  const page = async (cookie) => (await fetch(`${server.base}/admin/users`, { headers: { cookie } })).text();
+  await check("a folded sidebar stays folded on the next page", sideOf(await page(`${boss.cookie}; temora_sidebar=folded`)).includes("is-folded") && !sideOf(await page(boss.cookie)).includes("is-folded"));
+  for (const email of ["client@demo.test", "dr.obi@demo.test"]) {
+    const v = await signIn(email);
+    await v.get("/appointments");
+    await check(`${email} keeps the top navigation`, sideOf(v.html) === "" && !v.html.includes("admin-drawer") && v.html.includes('id="site-menu"'));
+  }
 
   // ---- Profile ----
   {

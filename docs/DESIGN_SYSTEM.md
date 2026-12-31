@@ -35,10 +35,12 @@ The foundation was built on Day 4 with the existing plain CSS architecture; Tail
 | Brand names and wordmark | `src/lib/brand.ts`, `src/components/Wordmark.tsx`, `src/app/icon.svg` |
 | Tokens and shared classes | `src/app/globals.css` |
 | Landing page layout | `src/app/landing.css`, `src/app/page.tsx` |
-| Header, navigation, footer | `src/components/Shell.tsx`, `SiteMenu.tsx`, `AccountMenu.tsx` |
+| Header, navigation, footer | `src/components/Shell.tsx`, `SiteMenu.tsx`, `AccountMenu.tsx`; Admin sidebar and drawer: `AdminNav.tsx`, `admin-nav.css` |
 | Alert, badge, table, calendar tile | `src/components/ui.tsx` |
 | Loading states for buttons and links | `src/components/SubmitButton.tsx`, `LinkLabel.tsx` |
 | Booking steps, calendar, times and confirmation | `src/app/book/`, `BookingSteps.tsx`, `BookingCalendar.tsx`, `TimePicker.tsx`, `BookingConfirmed.tsx` |
+| Dashboard parts shared by roles | `src/components/Tally.tsx`, `src/app/dashboard/dashboard.css` |
+| Admin overview | `src/app/admin/page.tsx`, `AdminCharts.tsx`, `admin.css`, `src/lib/admin-dashboard.ts` |
 | Client dashboard | `src/app/dashboard/ClientDashboard.tsx`, `dashboard.css`, `src/lib/client-dashboard.ts` |
 | Profile | `src/app/profile/` |
 | Loading and failure of one section | `src/components/SectionBoundary.tsx` |
@@ -48,7 +50,7 @@ The foundation was built on Day 4 with the existing plain CSS architecture; Tail
 | Scroll reveal | `src/components/Reveal.tsx` |
 | Inter (Latin, self-hosted, SIL Open Font License) | `src/app/fonts/` |
 
-All pages use the new colours, type and shared components. Only the landing page has a new layout; the others follow at their checkpoints. The booking pages (Day 5) follow it. Their layout and journey are approved; the Vibrant Premium Lavender colours and Temora branding await review. Until Day 7, Provider and Admin keep a top navigation instead of the planned sidebar.
+All pages use the new colours, type and shared components. Only the landing page has a new layout; the others follow at their checkpoints. The booking pages (Day 5) follow it. Their layout, colours and branding are approved. Admin has a sidebar; Provider moves from the top navigation to the same sidebar framework on Day 8.
 
 ## 1. Semantic colour tokens
 Define CSS variables centrally in `src/app/globals.css`, replacing the existing values. Keep existing class names where practical so working pages are not broken. Components must use semantic tokens rather than arbitrary hex values.
@@ -89,6 +91,9 @@ Add `hue-peach`, `hue-mint`, `hue-periwinkle` or `hue-lavender` to an element an
 - Colour never carries meaning alone; a label or icon is always present.
 - No more than one strong purple area per view section, and no solid dark plum panels. The booking summary is a white card with a purple header.
 
+### Chart colours
+Status keeps one colour and one order in every chart: Confirmed #179070, Completed `primary` #7546C9, Cancelled #C93A55, No-show #C78210. The set was checked for three kinds of colour blindness and has at least 3:1 contrast on white. Charts always print the counts and status names beside the colours, use 2px gaps between parts, and have a text description. Text in charts uses text colours, never the chart colour. Do not add trends, percentages or comparisons the database cannot support.
+
 ### Gradients
 Tonal only (within one colour, or lavender into periwinkle), and always over a solid fallback colour: `--strong` for headers and strong panels, `--sheen` over `primary` for buttons and selected states.
 
@@ -114,8 +119,8 @@ Inter with system sans-serif fallback. Use 32/40px semibold page titles on deskt
 ## 3. Layout system
 - Client and public content max width 1120px; public top navigation 80px tall with 16px links; signed-in navigation 72px with 15px links.
 - Signed-in header from 1024px: logo and organisation left, links centred, account menu right. The links move slightly right of centre only when the organisation name would otherwise be cut off; the name is hidden below 1240px. Below 1024px the labelled menu lists the same actions, so the account menu is hidden.
-- Provider and Admin desktop sidebar 240px with text and Lucide icons, white surface, current item tinted lavender with a `rich` outline and `primary-hover` text. Top bar 64px, main content flexible.
-- Below 1024px sidebar becomes labelled menu/drawer; below 768px booking grid and dashboard sections stack. Desktop booking: selection column plus 320px summary; on mobile summary follows inputs.
+- Admin sidebar: 248px, or 76px when folded to icons; white surface, Lucide icons, current item tinted lavender with a `rich` outline and `primary-hover` text. Folded items show their name on hover and focus. Admin page layouts respond to the room beside the sidebar (`@container page`), not to the window. Client uses the top navigation; Provider does until its sidebar is built on Day 8 with the same framework.
+- Below 1024px the navigation becomes a labelled menu (a drawer for Admin); below 768px booking grid and dashboard sections stack. Desktop booking: selection column plus 320px summary; on mobile summary follows inputs.
 - Service grid: three columns desktop, two tablet, one mobile. Admin metrics: four, two, then one or two according to readable width. Tables may scroll within a labelled region or become cards. No page-level horizontal overflow at 360px.
 - Use images selectively for landing/service discovery only if useful. Prefer original or licensed realistic professional-service imagery; never add fabricated endorsements or decorative photos to admin screens.
 
@@ -158,6 +163,7 @@ Motion shows where things come from and what changed. It uses CSS only, with `In
 | Mobile menu | Fades and slides 8px; a closed menu cannot be reached by keyboard |
 | Loading | Spinner replaces the arrow or label, and "Loading" or "Please wait" is announced |
 | Booking steps | Each step rises in over 0.45s and the progress line fills; the new title takes keyboard focus |
+| Charts | The ring draws in once over 0.8s and bars grow from the left over 0.7s |
 | Dashboard entrance | Sections rise in once over 0.45s, 50ms apart; count cards lift 3px on hover |
 | Booking choices | Times fade in for a new day; the summary value pops when it changes |
 | Booking confirmation | One check mark draws itself, once |

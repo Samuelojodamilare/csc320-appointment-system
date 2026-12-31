@@ -11,7 +11,9 @@ This plan improves and completes the existing application. Each day needs the ow
 6. OpenAI is the preferred AI provider, subject to access and configuration.
 7. This is a group project (CSC 320 Software Laboratory — Group 10) with a two-week timeframe.
 8. Defects, security and automated tests come before significant UI changes.
-9. The landing page, booking interface, Client dashboard and Admin dashboard are reviewed as each is completed.
+9. The landing page, booking interface, Client dashboard, Admin dashboard and Provider dashboard are reviewed as each is completed.
+10. Navigation: the public website and Client use the top navigation; Provider and Admin use a sidebar. Provider reuses the Admin sidebar framework with its own links and permissions. The approved Client navigation does not change.
+11. The Provider dashboard is completed on Day 8, before the remaining page improvements (approved after Day 7; the original plan had account and shared pages on Day 8).
 
 ## Baseline (Day 1)
 - Clean install from the lockfile, type check and production build pass.
@@ -28,6 +30,7 @@ This plan improves and completes the existing application. Each day needs the ow
 | 4 | Approved (Checkpoint 1, Revision 2 with refinements) | Design foundation and landing page, revised to the owner's visual reference; 96 unit and database tests and 141 workflow checks pass |
 | 5 | Approved (Checkpoint 2) | Booking in three steps with a review step and confirmation; Vibrant Premium Lavender palette and Temora branding across the application; shared account menu in the header; 100 unit and database tests and 160 workflow checks pass |
 | 6 | Approved (Checkpoint 3) | Profile page for every role; Client dashboard redesigned; 109 unit and database tests and 174 workflow checks pass |
+| 7 | Approved (Checkpoint 4) | Admin dashboard with database figures and charts; collapsible Admin sidebar and small-screen drawer on every Admin page; 111 unit and database tests and 192 workflow checks pass |
 
 ## Known issues
 
@@ -64,16 +67,38 @@ D1, D2, D4 and D5 were each reproduced by failing tests before the fix. D3 was v
 | 5 | Booking interface | Date, slot and review steps — **Checkpoint 2** |
 | 6 | Client dashboard | Redesigned dashboard — **Checkpoint 3** |
 | 7 | Admin dashboard | Sidebar and overview — **Checkpoint 4** |
-| 8 | Roll-out: account, Client and shared pages | Login, register, appointments, details, reschedule, notifications |
-| 9 | Roll-out: Provider and Admin pages | Availability, service editing, users, settings, outbox, filters |
+| 8 | Provider dashboard | Design proposal approved first; shared staff sidebar with the fold control near the logo; dashboard — **Checkpoint 5** |
+| 9 | Remaining page improvements | Login, register, appointments, details, reschedule, notifications; availability, service editing; users, settings, outbox, filters; the observations below; D16 and D17 |
 | 10 | AI foundation | OpenAI module, two read-only tools, limits, fake-provider tests |
 | 11 | AI interface | Chat, slot cards, hand-off to review, failure states |
 | 12 | Regression and accessibility | All roles, 360/768/1280px, keyboard, contrast, fixes |
 | 13 | Documentation and evidence | New screenshots beside the originals, documentation page, test results |
 | 14 | Rehearsal and submission | Demonstration, final fixes, backup |
 
+## Observations to complete in the remaining page improvements
+Recorded by the owner when Day 7 was approved.
+
+| ID | Observation | Requirement | Status |
+|---|---|---|---|
+| O1 | Move the Admin user creation form to its own page or dialog, opened by an Add user button | PR-A02 | Open |
+| O2 | Filter appointments by date, provider and service | PR-A04 | Open |
+| O3 | Clear way to reset filters, and pagination where lists need it | PR-A03 | Open |
+| O4 | Date range for the Admin dashboard charts, built with the appointment date filter, if the MVP schedule allows | PR-A09 | Open, optional |
+| O5 | Run reminders now shows clear loading, success and failure states | PR-A08 | Open |
+| O6 | Complete D16 and D17 | — | Open |
+| O7 | The sidebar fold control stays easy to reach on long pages, near the logo | — | Day 8, with the shared staff sidebar |
+
+## Day 9 workload
+Day 9 now holds two original days of page work plus O1–O6, which is more than the other days. **Proposed, awaiting the owner's decision:**
+
+1. Move the Provider availability and services page, service editing (PR-P05) and D17 to Day 8, after the dashboard is approved. They use the same Provider screens and data.
+2. Keep on Day 9: appointment list, details, reschedule and notifications; O1, O2, O3, O5; settings and outbox; the rest of D16.
+3. Defer first if time runs short, in this order: O4 (optional; already first in "Cut first"), pagination of the users and outbox lists, further restyling of login and registration (they already use the approved design and keep typed values).
+
+Admin user editing is optional and stays unscheduled. Nothing mandatory is removed.
+
 ## Review checkpoints
-At each checkpoint the owner sees the working screen at 360px and 1280px. Feedback is applied before the next screen. Days 8 and 9 start only after all four checkpoints are approved.
+At each checkpoint the owner sees the working screen at 360px and 1280px. Feedback is applied before the next screen. The first four checkpoints are approved. Day 9 starts only after Checkpoint 5.
 
 ## Priority if time is short
 **Protect:** booking integrity, access control, tests, and usable screens for all three roles.

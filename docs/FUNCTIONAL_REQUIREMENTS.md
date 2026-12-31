@@ -58,7 +58,20 @@ Statuses are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md#appointment-status
 ## 7. Dashboards
 - **Client:** next appointment, upcoming list, completed and cancelled counts, latest notifications.
 - **Provider:** today's schedule, coming appointments and a prompt to close past appointments.
-- **Admin:** client and provider counts, today's appointments, upcoming bookings, totals by status and provider, latest bookings.
+- **Admin:** the figures below, the newest bookings and links to the admin pages.
+
+| Admin figure | What it counts |
+|---|---|
+| Clients, Providers | Accounts with that role, active and deactivated. The card says how many are deactivated |
+| Appointments today | Appointments dated today in any status except cancelled |
+| Total appointments | Every appointment on record, for all dates and statuses |
+| Upcoming | Confirmed appointments that have not ended |
+| Waiting for an outcome | Confirmed appointments that have ended but were not marked completed or no-show |
+| Appointments by status | Every appointment by its current status. Confirmed equals Upcoming plus Waiting for an outcome |
+| By provider | Every appointment assigned to each provider, split by status; bar lengths share one scale |
+
+No trends, percentages or comparisons with earlier periods are shown.
+
 - Counts include every matching appointment, even when the list beside them is shortened.
 
 ## 8. Notifications, reminders and email

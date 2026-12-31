@@ -48,7 +48,7 @@ Status: **Done** = implemented and exercised in the Day 1 baseline; **Partial**;
 | PR-A04 | Filter appointments by date, provider and service | Should | Planned |
 | PR-A05 | Cancel, reschedule or close appointments where permitted | Must | Done |
 | PR-A06 | Change booking rules | Must | Done |
-| PR-A07 | See counts by status and provider | Must | Done (all-time totals) |
+| PR-A07 | See counts by status and provider | Must | Done (all-time totals, as charts with counts) |
 | PR-A08 | Review reminders and the email outbox; run reminders | Must | Done |
 | PR-A09 | Limit reports to a date range | Could | Optional |
 
