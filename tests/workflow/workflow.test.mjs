@@ -1,0 +1,258 @@
+// End-to-end regression checks against the production build, for all three roles.
+// The steps share one temporary database and run in order.
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { test } from "node:test";
+import { Browser } from "../helpers/browser.mjs";
+import { startServer } from "../helpers/server.mjs";
+
+const SECRET = "workflow-test-secret";
+const day = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date(Date.now() + n * 864e5));
+const weekday = (date) => new Date(`${date}T00:00Z`).getUTCDay();
+const workday = (n) => {
+  while ([0, 6].includes(weekday(day(n)))) n++;
+  return day(n);
+};
+const D1 = workday(7);
+const D2 = workday(14);
+const AV = "/provider/availability";
+
+test("workflows", { timeout: 90_000 }, async (t) => {
+  const server = await startServer({ CRON_SECRET: SECRET });
+  t.after(server.stop);
+  const db = (sql, ...p) => {
+    const d = new DatabaseSync(process.env.DATABASE_PATH, { readOnly: true });
+    try {
+      return d.prepare(sql).get(...p);
+    } finally {
+      d.close();
+    }
+  };
+  const visitor = () => new Browser(server.base);
+  /** Reports one named check; later checks still run if it fails. */
+  const check = (name, ok, detail = "") => t.test(name, () => assert.ok(ok, String(detail)));
+  const signIn = async (email) => visitor().login(email);
+
+  // ---- Public pages and accounts ----
+  const guest = visitor();
+  await guest.get("/");
+  await check("public landing page", guest.status === 200 && guest.text.includes("Create an account"));
+  for (const p of ["/dashboard", "/book", "/admin", AV, "/notifications"]) {
+    await guest.get(p);
+    await check(`signed-out visitor to ${p} is sent to login`, guest.url.startsWith("/login"), guest.url);
+  }
+  await guest.login("client@demo.test", "wrong");
+  await check("wrong password is refused", guest.text.includes("Wrong email or password") && !guest.cookie);
+  const person = { full_name: "Test Person", email: "new.client@example.test", password: "password123", confirm: "password123" };
+  const newcomer = visitor();
+  await newcomer.get("/register");
+  await newcomer.submit('name="confirm"', { ...person, confirm: "different" });
+  await check("mismatched passwords are refused", newcomer.text.includes("do not match"));
+  await newcomer.get("/register");
+  await newcomer.submit('name="confirm"', person);
+  await check("registration signs in as a client", newcomer.url === "/dashboard" && newcomer.text.includes("Hello, Test"), newcomer.url);
+  await guest.get("/register");
+  await guest.submit('name="confirm"', { ...person, role: "admin" });
+  await check("duplicate email is refused", guest.text.includes("already exists"));
+  await guest.get("/register");
+  await guest.submit('name="confirm"', { ...person, email: "sneaky@example.test", role: "admin" });
+  await check("registration cannot choose a role", db("SELECT role FROM users WHERE email = 'sneaky@example.test'")?.role === "client");
+
+  const client = await signIn("client@demo.test");
+  const fatima = await signIn("fatima@demo.test");
+  const provider = await signIn("dr.obi@demo.test");
+  const admin = await signIn("admin@demo.test");
+  await check("client login", client.text.includes("Hello, Chidi"));
+  await check("provider login", provider.text.includes("Good day, Dr. Amaka Obi"));
+  await check("admin login opens the overview", admin.url === "/admin");
+
+  // ---- Role access ----
+  for (const [who, user, page] of [
+    ["client", client, "/admin"], ["client", client, "/admin/users"], ["client", client, AV],
+    ["provider", provider, "/admin/settings"], ["provider", provider, "/book"],
+    ["admin", admin, "/book"], ["admin", admin, AV],
+  ]) {
+    await user.get(page);
+    await check(`${who} is kept out of ${page}`, user.url !== page, user.url);
+  }
+  await provider.get(AV);
+  await client.submit(provider.form('name="duration_minutes"'), { name: "Forged service", duration_minutes: 30 });
+  await check("client cannot submit a provider form", !db("SELECT 1 FROM services WHERE name = 'Forged service'") && client.url === "/dashboard", client.url);
+  await admin.get("/admin/settings");
+  await provider.submit(admin.form("Save settings"), { ...admin.values("Save settings"), organisation_name: "Forged" });
+  await check("provider cannot submit an admin form", db("SELECT value FROM settings WHERE key = 'organisation_name'").value !== "Forged");
+
+  // ---- Booking ----
+  await client.get("/book");
+  await check("service list", client.text.includes("General consultation") && client.text.includes("Course advising"));
+  await client.get(`/book?service=1&date=${D1}`);
+  const free = client.slots();
+  await check("free slots are shown", free.length > 0);
+  await fatima.get(`/book?service=1&date=${D1}`);
+  const oldPage = fatima.form("Confirm booking");
+  await client.submit("Confirm booking", { time: free[1], notes: "Workflow test" });
+  const id = client.url.match(/appointments\/(\d+)/)?.[1];
+  await check("booking is confirmed", id && client.text.includes("Your appointment is booked"), client.url);
+  await fatima.submit(oldPage, { time: free[1] });
+  await check("double booking from an old page is refused", fatima.text.includes("no longer free"));
+  await fatima.get(`/book?service=1&date=${D1}`);
+  await check("a taken slot disappears", !fatima.slots().includes(free[1]));
+
+  // ---- Ownership ----
+  await fatima.get(`/appointments/${id}`);
+  await check("another client cannot view it", fatima.status === 404, fatima.status);
+  await provider.get(`/appointments/${id}`);
+  await check("its provider can view it", provider.status === 200);
+  const otherProvider = await signIn("t.bakare@demo.test");
+  await otherProvider.get(`/appointments/${id}`);
+  await check("another provider cannot view it", otherProvider.status === 404, otherProvider.status);
+
+  // ---- Reschedule and cancel ----
+  await client.get(`/appointments/${id}/reschedule?date=${D1}`);
+  await client.submit("Move to this time", { time: free[3] });
+  await check("reschedule", client.text.includes("moved to the new time") && client.text.toLowerCase().includes("rescheduled"));
+  await fatima.submit(client.form('name="reason"'), { reason: "Not mine" });
+  await check("another client cannot cancel it", db("SELECT status FROM appointments WHERE id = ?", id).status === "booked");
+  await client.submit('name="reason"', { reason: "" });
+  await check("cancelling needs a reason", client.text.includes("Please give a reason"));
+  await client.submit('name="reason"', { reason: "Workflow reason" });
+  await check("cancel with a reason", client.text.includes("has been cancelled") && client.text.includes("Workflow reason"));
+  await client.get("/appointments?view=history");
+  await check("history lists the cancelled booking", client.html.includes(`/appointments/${id}"`));
+  await client.get("/appointments?view=all&status=completed");
+  await check("status filter", client.text.includes("Completed") && !client.html.includes("badge-cancelled"));
+
+  // ---- Provider ----
+  await provider.get("/notifications");
+  await check("provider is told about booking, move and cancellation", ["New booking", "rescheduled", "cancelled"].every((x) => provider.text.includes(x)));
+  await provider.submit("Mark all as read");
+  await check("mark all as read", provider.text.includes("marked as read") && !provider.html.includes("note unread"));
+  await provider.get("/appointments?view=history");
+  const past = [...provider.html.matchAll(/<tr>[\s\S]*?<\/tr>/g)].find((r) => r[0].includes("badge-booked"))?.[0].match(/appointments\/(\d+)/)?.[1];
+  await provider.get(`/appointments/${past}`);
+  await provider.submit("Mark completed");
+  await check("provider completes a past visit", provider.text.includes("Marked as completed"));
+  await provider.get(AV);
+  await provider.submit('name="day_of_week"', { day_of_week: weekday(D2), start_time: "10:00", end_time: "12:00" });
+  await check("overlapping hours are refused", provider.text.includes("overlap"));
+  await provider.submit('name="day_of_week"', { day_of_week: weekday(D2), start_time: "18:00", end_time: "19:00" });
+  await check("an extra window is added", provider.text.includes("Working hours added"));
+  await client.get(`/book?service=1&date=${D2}`);
+  await check("the extra window is bookable", client.slots().includes("18:00"));
+  await provider.get(AV);
+  await provider.submit(provider.rowForm("6:00"));
+  await check("the window is removed", provider.text.includes("Working hours removed"));
+  await provider.submit('name="off_date"', { off_date: D2, reason: "Workflow" });
+  await check("a day off is added", provider.text.includes("Day blocked"));
+  await client.get(`/book?service=1&date=${D2}`);
+  await check("a day off removes slots", client.slots().length === 0 && client.text.includes("not available"));
+  await provider.get(AV);
+  await provider.submit("Reopen");
+  await check("the day is reopened", provider.text.includes("open for bookings again"));
+  await provider.submit('name="duration_minutes"', { name: "Workflow service", duration_minutes: 45, description: "x" });
+  await check("a service is added", provider.text.includes("Service added"));
+  await client.get("/book");
+  await check("clients see the new service", client.text.includes("Workflow service"));
+  await client.get(`/book?service=${db("SELECT id FROM services WHERE name = 'Workflow service'").id}&date=${D2}`);
+  const hiddenPage = client.form("Confirm booking");
+  const hiddenTime = client.slots()[0];
+  await provider.get(AV);
+  await provider.submit(provider.rowForm("Workflow service"));
+  await client.get("/book");
+  await check("a hidden service is not offered", !client.text.includes("Workflow service"));
+  await client.submit(hiddenPage, { time: hiddenTime });
+  await check("a hidden service cannot be booked from an old page", client.text.includes("service is not available"));
+
+  // ---- Admin ----
+  await admin.get("/admin");
+  await check("admin report", admin.text.includes("Appointments by status") && admin.text.includes("By provider"));
+  await admin.get("/appointments?view=all");
+  await check("admin sees every client", admin.text.includes("Fatima Bello") && admin.text.includes("Chidi Eze"));
+  await admin.get("/admin/users");
+  await admin.submit('name="specialty"', { full_name: "New Provider", email: "new.provider@example.test", role: "provider", password: "password123", specialty: "Tester" });
+  await check("admin adds a provider", admin.text.includes("was added as provider"));
+  const added = await signIn("new.provider@example.test");
+  await check("the new provider can log in", added.text.includes("Good day, New Provider"));
+  await admin.get("/admin/users");
+  await admin.submit(admin.rowForm("new.provider@example.test"));
+  await added.get("/dashboard");
+  await check("deactivation ends the session", added.url.startsWith("/login"));
+  await added.login("new.provider@example.test");
+  await check("a deactivated login is refused", added.text.includes("deactivated"));
+
+  // ---- Settings ----
+  await admin.get("/admin/settings");
+  const defaults = admin.values("Save settings");
+  const save = async (changes) => {
+    await admin.get("/admin/settings");
+    await admin.submit("Save settings", { ...defaults, ...changes });
+    return admin;
+  };
+  await save({ reminder_hours: "abc" });
+  await check("bad reminder hours are refused", admin.text.includes("should look like"));
+  await save({ cancellation_cutoff_hours: "720" });
+  await check("settings are saved", admin.text.includes("Settings saved"));
+  await client.get(`/book?service=1&date=${D1}`);
+  await client.submit("Confirm booking", { time: client.slots()[0] });
+  await check("the client cutoff follows the settings", client.text.includes("can no longer be changed online"));
+  await save({});
+
+  // ---- Reminders and outbox ----
+  await admin.get("/admin/outbox");
+  await check("outbox and reminder log", admin.text.includes("Email outbox") && admin.text.includes("Booking confirmed"));
+  await admin.submit("Run reminders now");
+  await check("admin runs reminders", /reminder\(s\) sent|No reminders were due/.test(admin.text));
+  const cron = (headers) => fetch(`${server.base}/api/cron/reminders`, { method: "POST", headers }).then((r) => r.status);
+  await check("reminder endpoint needs the secret", (await cron({})) === 401 && (await cron({ authorization: "Bearer wrong" })) === 401);
+  await check("reminder endpoint accepts the secret", (await cron({ authorization: `Bearer ${SECRET}` })) === 200);
+  await check("no duplicate reminders", db("SELECT COUNT(*) AS n FROM (SELECT 1 FROM reminders GROUP BY appointment_id, hours_before HAVING COUNT(*) > 1)").n === 0);
+
+  // ---- Double submission ----
+  await fatima.get(`/book?service=1&date=${D2}`);
+  const twice = fatima.form("Confirm booking");
+  const time = fatima.slots()[0];
+  const tabs = [visitor(), visitor(), visitor()];
+  for (const tab of tabs) tab.cookie = fatima.cookie;
+  await Promise.all(tabs.map((tab) => tab.submit(twice, { time })));
+  await check("rapid repeated confirmation creates one appointment", db("SELECT COUNT(*) AS n FROM appointments WHERE start_at = ? AND service_id = 1", `${D2}T${time}`).n === 1);
+
+  // ---- Day 2 defects ----
+  for (const bad of ["0", "0.5", "", "-5", "1e1", "abc", "241"]) {
+    await save({ slot_interval_minutes: bad });
+    const stored = db("SELECT value FROM settings WHERE key = 'slot_interval_minutes'").value;
+    await check(`D1: slot gap "${bad}" is refused`, !admin.text.includes("Settings saved") && stored === defaults.slot_interval_minutes, `stored "${stored}"`);
+    await save({});
+  }
+  await save({ organisation_name: "Half saved", booking_horizon_days: "0" });
+  await check("D1: one bad setting saves nothing", db("SELECT value FROM settings WHERE key = 'organisation_name'").value === defaults.organisation_name);
+  await save({});
+
+  await fatima.get(`/book?service=3&date=${D1}`);
+  const bakarePage = fatima.form("Confirm booking");
+  const bakareTime = fatima.slots()[0];
+  await admin.get("/admin/users");
+  await admin.submit(admin.rowForm("t.bakare@demo.test"));
+  await fatima.submit(bakarePage, { time: bakareTime });
+  await check("D2: a deactivated provider cannot be booked from an old page", fatima.text.includes("provider is not available") && !db("SELECT 1 FROM appointments WHERE service_id = 3 AND start_at = ?", `${D1}T${bakareTime}`));
+  await admin.get("/admin/users");
+  await admin.submit(admin.rowForm("t.bakare@demo.test"));
+
+  await fatima.get(`/book?service=1&date=${D1}`);
+  await fatima.submit("Confirm booking", { time: fatima.slots()[0], notes: "x".repeat(501) });
+  await check("D4: a 501-character note is refused", fatima.text.includes("500 characters") && db("SELECT MAX(LENGTH(notes)) AS n FROM appointments").n <= 500);
+
+  await fatima.get(`/book?service=1&date=${D1}`);
+  const [y, m] = day(0).split("-").map(Number);
+  const impossible = `${m === 12 ? y + 1 : y}-${String((m % 12) + 1).padStart(2, "0")}-00`;
+  await fatima.submit("Confirm booking", { date: impossible, time: "10:00" });
+  await check("D5: an impossible date gives a clear message, not a server error", fatima.status === 200 && fatima.text.includes("Please pick a date and a time"), `status ${fatima.status}`);
+
+  // ---- Log out ----
+  const session = client.cookie;
+  await client.get("/dashboard");
+  await client.submit("Log out");
+  const replay = visitor();
+  replay.cookie = session;
+  await replay.get("/dashboard");
+  await check("logging out ends the session", replay.url.startsWith("/login"));
+});

@@ -62,5 +62,10 @@ export function formatStamp(utc: string): string {
   }).format(d);
 }
 
-export const isValidDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(toMs(s));
+/** True only for real calendar dates: "2026-02-30" and "2026-04-00" are refused. */
+export function isValidDate(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const ms = toMs(s);
+  return !Number.isNaN(ms) && fromMs(ms).slice(0, 10) === s;
+}
 export const isValidTime = (s: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);

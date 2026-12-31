@@ -4,9 +4,15 @@
 Verify that booking workflows are correct, secure and usable, focusing on access control, slot calculation, overlapping bookings and, later, the AI hand-off.
 
 ## 2. Current state
-- The repository has `npm run typecheck` and `npm run build`. It has **no automated test script yet**; one is planned for Day 2.
+| Command | What it does | Result on Day 2 |
+|---|---|---|
+| `npm test` | 61 unit and database tests, including races between separate processes | 61 passed, 0 failed, 0 skipped |
+| `npm run test:workflow` | Builds the app, then runs 78 checks through real forms as all three roles | 78 passed, 0 failed, 0 skipped |
+| `npm run typecheck` | TypeScript check | Passed |
+
+- The runner reports 79 for the workflow suite, because it also counts the enclosing test.
+- The workflow suite keeps all 61 Day 1 baseline checks and adds 17.
 - The [documentation page](documentation-page/index.html) reports 22 earlier scenarios as passed. That script is not in the repository, so those results cannot be reproduced from it.
-- On Day 1, 61 HTTP workflow checks passed against a production build. Domain-code checks run during the preceding review confirmed that only one of two simultaneous bookings succeeds.
 
 ## 3. Approach
 - **Unit and domain tests:** Node's built-in test runner; no new dependency.
@@ -14,12 +20,19 @@ Verify that booking workflows are correct, secure and usable, focusing on access
 - **Manual UI tests:** all roles on desktop and mobile.
 - **AI tests:** a fake provider for repeatable results, then a few live checks.
 
-Tests always use a temporary `DATABASE_PATH`. They must never open or reset `data/app.db`.
+Tests always use a temporary database. `tests/helpers/register.mjs` sets `DATABASE_PATH` for every test process and deletes the file afterwards, so `data/app.db` is never opened.
+
+- `tests/unit/` tests the code in `src/lib` with a fixed clock. Race tests use the real clock and separate processes.
+- `tests/workflow/` tests a running production build. The suite rebuilds `.next`, so stop any `npm start` server first and restart it afterwards.
+- `tests/helpers/` holds shared fixtures, a small form-submitting browser and the server starter.
+- Running the tests needs Node.js 22.15 or newer; the application itself needs 22.13.
+
+For each defect, write a failing test first, then fix the code. Do not weaken or skip a test to make it pass.
 
 ## 4. Test cases
-Baseline: **Pass** = exercised successfully on Day 1 or in the preceding review; **Fails** = known defect; **Not run**; **Planned** = feature not built.
+**Pass** = covered by an automated test that passes; **Fails** = known defect; **Planned** = feature not built.
 
-| ID | Scenario | Expected result | Baseline |
+| ID | Scenario | Expected result | Status |
 |---|---|---|---|
 | AUTH-01 | Register with valid details | Client account created | Pass |
 | AUTH-02 | Register with an existing email | Refused | Pass |
@@ -30,24 +43,24 @@ Baseline: **Pass** = exercised successfully on Day 1 or in the preceding review;
 | AUTH-07 | Repeated failed logins | Temporarily limited | Fails (D6) |
 | SVC-01 | Provider adds a service | Visible to clients | Pass |
 | SVC-02 | Provider hides a service | Not offered | Pass |
-| SVC-03 | Client submits a provider action | Rejected | Not run |
+| SVC-03 | Client submits a provider action | Rejected | Pass |
 | AV-01 | Slot within working hours, including a second window | Offered | Pass |
 | AV-02 | Slot outside working hours | Refused | Pass |
 | AV-03 | Day off | No slots; reopening restores them | Pass |
 | AV-04 | Overlapping working hours | Refused | Pass |
 | BOOK-01 | Client books an available slot | Saved as `booked` | Pass |
 | BOOK-02 | Past date or beyond the horizon | Refused | Pass |
-| BOOK-03 | Hidden service booked directly | Refused | Not run |
+| BOOK-03 | Hidden service booked directly | Refused | Pass |
 | BOOK-04 | Two clients book the same slot at once | Only one succeeds | Pass |
 | BOOK-05 | Client double-books themselves with another provider | Refused | Pass |
 | BOOK-06 | View another client's appointment | Not found | Pass |
 | BOOK-07 | Cancel an eligible booking with a reason | Status `cancelled`; slot freed | Pass |
 | BOOK-08 | Client cancels inside the cutoff | Refused | Pass |
-| BOOK-09 | Deactivated provider booked directly | Refused | Fails (D2) |
-| BOOK-10 | Note over 500 characters sent directly | Refused | Fails (D4) |
-| BOOK-11 | Impossible date sent directly | Clear message | Fails (D5) |
+| BOOK-09 | Deactivated provider booked directly | Refused | Pass (D2 fixed) |
+| BOOK-10 | Note over 500 characters sent directly | Refused | Pass (D4 fixed) |
+| BOOK-11 | Impossible date sent directly | Clear message | Pass (D5 fixed) |
 | RES-01 | Reschedule to a free slot | Moved and logged | Pass |
-| RES-02 | Reschedule to a taken slot | Refused; original unchanged | Not run |
+| RES-02 | Reschedule to a taken slot | Refused; original unchanged | Pass |
 | CLOSE-01 | Provider closes a started appointment | Status updated | Pass |
 | CLOSE-02 | Close before the start time | Refused | Pass |
 | REM-01 | Run reminders twice | Each sent once | Pass |
@@ -55,7 +68,7 @@ Baseline: **Pass** = exercised successfully on Day 1 or in the preceding review;
 | ADMIN-01 | View all appointments | All clients shown | Pass |
 | ADMIN-02 | Add a provider | Provider can log in | Pass |
 | ADMIN-03 | Change the cutoff | Applied to clients | Pass |
-| ADMIN-04 | Save a zero, empty or fractional slot gap | Refused; app stays responsive | Fails (D1) |
+| ADMIN-04 | Save a zero, empty or fractional slot gap | Refused; app stays responsive | Pass (D1 fixed) |
 | AI-01 | Request without a service | Assistant asks | Planned |
 | AI-02 | Assistant recommends a slot | Slot exists in the slot engine | Planned |
 | AI-03 | Client has not confirmed | No appointment created | Planned |

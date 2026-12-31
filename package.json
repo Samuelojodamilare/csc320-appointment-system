@@ -2,14 +2,16 @@
   "name": "csc320-appointment-system",
   "version": "1.0.0",
   "private": true,
-  "description": "OASMS - Online Appointment Scheduling and Management System (CSC 320 Software Laboratory group project)",
+  "description": "OASMS - Online Appointment Scheduling and Management System (CSC 320 Software Laboratory — Group 10)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "reset-db": "node scripts/reset-db.mjs",
     "reminders": "node scripts/run-reminders.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --import ./tests/helpers/register.mjs --test --test-reporter=spec \"tests/unit/**/*.test.ts\"",
+    "test:workflow": "npm run build && node --experimental-strip-types --disable-warning=ExperimentalWarning --import ./tests/helpers/register.mjs --test --test-reporter=spec \"tests/workflow/**/*.test.mjs\""
   },
   "engines": {
     "node": ">=22.13.0"

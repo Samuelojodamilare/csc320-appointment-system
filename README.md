@@ -2,7 +2,7 @@
 
 OASMS is a general-purpose web application for booking, rescheduling and cancelling appointments, managing provider availability, sending appointment reminders, reviewing appointment history and administering scheduling operations.
 
-This is an individual **CSC 320 Software Laboratory** class project with a two-week development timeframe. The planned next improvements are the approved Premium Lavender user interface and an integrated AI-assisted booking experience.
+This is a group project: **CSC 320 Software Laboratory — Group 10**, with a two-week development timeframe. The planned next improvements are the approved Premium Lavender user interface and an integrated AI-assisted booking experience.
 
 ## Current features
 
@@ -86,6 +86,8 @@ All demo accounts use the password `password123`. These are for local demonstrat
 | `npm run build` | Build the application for production |
 | `npm start` | Run the production build |
 | `npm run typecheck` | Check TypeScript code |
+| `npm test` | Run unit and database tests on temporary databases (Node.js 22.15 or newer) |
+| `npm run test:workflow` | Build the app and run the workflow tests for all three roles; stop any running `npm start` first |
 | `npm run reminders` | Call the reminder job on the running application; schedule every 15 minutes when required |
 | `npm run reset-db` | **Destructive:** deletes the database so it can be recreated with demo data. Stop the app and back up important data first. |
 
@@ -93,10 +95,9 @@ All demo accounts use the password `password123`. These are for local demonstrat
 
 Copy the **existing project's** `.env.example` to `.env.local` and configure the database path, time zone (default `Africa/Lagos`), reminder secret (`CRON_SECRET`) and application URL as needed. Preserve the existing variable names and defaults; do not replace the template with a PostgreSQL configuration.
 
-Two current limitations (fixes planned):
+Git ignores every `.env` file except `.env.example`.
 
-- `.env.local` is **not yet listed in `.gitignore`**. Check `git status` before committing.
-- `npm run reminders` and `npm run reset-db` do not read `.env.local`. If you changed `CRON_SECRET`, `APP_URL` or `DATABASE_PATH`, set the same values in the terminal before running them.
+Current limitation (fix planned): `npm run reminders` and `npm run reset-db` do not read `.env.local`. If you changed `CRON_SECRET`, `APP_URL` or `DATABASE_PATH`, set the same values in the terminal before running them.
 
 Never commit real secrets or `.env.local`. When the AI assistant is implemented, its OpenAI key and model will use the server-only variables described in [AI features](docs/AI_FEATURES.md). Do not expose AI secrets in client code or `NEXT_PUBLIC_*` variables.
 
@@ -158,6 +159,7 @@ project-root/
   data/                 Local SQLite database
   scripts/              Project utility scripts
   docs/                 Existing diagrams, screenshots, and project specifications
+  tests/                Automated tests (unit, workflow and helpers)
   src/
     app/                App Router pages and server actions (actions.ts)
       book/             Booking flow
@@ -166,7 +168,7 @@ project-root/
       admin/            Overview, users, settings, reminders and emails
       api/cron/reminders Reminder endpoint
     components/         Page shell and shared UI
-    lib/
+    lib/                Domain logic
       schema.ts         Database tables
       seed.ts           Demo data
       slots.ts          Available-time calculation
@@ -198,7 +200,7 @@ The specifications were reconciled with the existing application on Day 1. They 
 
 ### Implementation priorities
 
-1. Add automated tests and fix confirmed defects.
+1. Keep the automated tests passing and extend them with each change.
 2. Complete security and reliability improvements.
 3. Apply Premium Lavender screen by screen, with review checkpoints.
 4. Integrate AI-assisted booking after manual booking is reliable.
@@ -210,7 +212,7 @@ Do not introduce payment integration or other enterprise features during the cla
 
 ## Testing and release
 
-Use the existing typecheck and build commands. An automated test script is planned; see the [testing strategy](docs/TESTING_STRATEGY.md). Verify the following before submission:
+Run `npm run typecheck`, `npm test` and `npm run test:workflow`. See the [testing strategy](docs/TESTING_STRATEGY.md). Verify the following before submission:
 
 - Authentication and role restrictions for all three user roles.
 - Provider service and availability management, including multiple daily intervals and days off.

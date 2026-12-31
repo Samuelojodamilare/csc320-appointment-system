@@ -70,7 +70,7 @@ export default function Shell({ user, children }: { user: User | null; children:
         </div>
       </header>
       <main className="container">{children}</main>
-      <footer className="foot">OASMS · CSC 320 Software Laboratory group project</footer>
+      <footer className="foot">OASMS · CSC 320 Software Laboratory — Group 10</footer>
     </>
   );
 }

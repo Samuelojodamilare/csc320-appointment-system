@@ -1,7 +1,7 @@
 # AGENTS.md — AI Coding Agent Instructions
 
 ## Project
-OASMS (Online Appointment Scheduling and Management System) is an existing general-purpose appointment scheduling web application. It is an **individual** CSC 320 Software Laboratory class project with a two-week development timeframe. The goal is to improve and complete the existing application, not to build a new one.
+OASMS (Online Appointment Scheduling and Management System) is an existing general-purpose appointment scheduling web application. It is the CSC 320 Software Laboratory class project of **Group 10**, with a two-week development timeframe. The goal is to improve and complete the existing application, not to build a new one.
 
 ## Read before coding
 1. `docs/DEVELOPMENT_ROADMAP.md` (current status, approved decisions and daily plan)
@@ -38,7 +38,7 @@ OASMS (Online Appointment Scheduling and Management System) is an existing gener
 
 ## Working with data
 - Never delete, reset or overwrite `data/app.db` without permission.
-- Run automated tests and experiments against a temporary database by setting `DATABASE_PATH`.
+- The test suites use temporary databases automatically. For other experiments, set `DATABASE_PATH` to a temporary file.
 
 ## UI implementation rules
 - The approved direction is Premium Lavender: light, premium, minimal and modern, with Inter and Lucide.
@@ -56,7 +56,7 @@ Fix critical defects, security issues and test coverage before significant UI ch
 2. State a short implementation plan.
 3. Implement the smallest complete change.
 4. Add or update tests.
-5. Run `npm run typecheck`, the relevant tests and `npm run build`. No lint script is configured.
+5. Run `npm run typecheck`, `npm test` and `npm run test:workflow` (which includes the production build). No lint script is configured.
 6. Fix regressions before moving on.
 7. Update documentation when behaviour or schema changes.
 

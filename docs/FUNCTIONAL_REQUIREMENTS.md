@@ -20,7 +20,7 @@ Each section describes current behaviour. Items marked **Planned** or **Optional
 ## 3. User management
 - Admins create client, provider and admin accounts. Providers also get a specialty and optional location.
 - Admins activate or deactivate other accounts, not their own. Deactivation ends the user's sessions.
-- Services of deactivated providers are not listed. **Known defect:** a crafted or stale request can still book one (fix planned for Day 2).
+- Services of deactivated providers are not listed, and the server refuses to book or move an appointment to a new time with them. Existing appointments can still be cancelled.
 - **Optional:** editing user details and resetting passwords.
 
 ## 4. Availability management
@@ -34,12 +34,12 @@ Each section describes current behaviour. Items marked **Planned** or **Optional
 Input: service, date, start time and an optional note.
 
 1. Require a signed-in client.
-2. Check the service is active. **Planned:** also check the provider is active.
+2. Check the note length, and that the service and its provider are active.
 3. Recalculate slots inside a write transaction and check that the time is free.
 4. Save the appointment, history event, notifications and outbox email together.
 5. Report success only after commit.
 
-The 500-character note limit is currently enforced only in the browser. **Planned:** server-side enforcement and a separate review step.
+The note is limited to 500 characters on the server and in the browser. Dates must exist in the calendar. **Planned:** a separate review step.
 
 Statuses are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md#appointment-status).
 
@@ -64,7 +64,7 @@ Statuses are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md#appointment-status
 - Emails are written for the client and stored in the outbox with status `logged`. **They are not delivered.**
 
 ## 9. Settings
-Admins set the organisation name, cancellation cutoff, reminder hours, slot gap, minimum notice and booking horizon. **Known defect:** zero, fractional or empty values can be saved, and a slot gap below 1 minute can freeze the application (fix planned for Day 2).
+Admins set the organisation name, cancellation cutoff, reminder hours, slot gap, minimum notice and booking horizon. Values must be whole numbers within the [allowed ranges](BUSINESS_RULES.md#configurable-settings). If one value is invalid, nothing is saved. An unsafe value already in the database is ignored: numeric settings use the default, and invalid reminder hours are skipped.
 
 ## 10. AI assistant — planned
 See [AI_FEATURES.md](AI_FEATURES.md) and [AI_INTERFACE_SPECIFICATION.md](AI_INTERFACE_SPECIFICATION.md).

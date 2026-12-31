@@ -4,13 +4,16 @@ These rules describe the existing implementation unless marked **Planned**.
 
 ## Configurable settings
 
-| Setting | Default |
-|---|---|
-| Client cancellation and reschedule cutoff | 2 hours |
-| Reminder times | 24 and 1 hours before |
-| Gap between possible start times | 30 minutes |
-| Minimum notice for a booking | 60 minutes |
-| Booking horizon | 30 days |
+| Setting | Default | Allowed |
+|---|---|---|
+| Organisation name | Campus Services Centre | 1–80 characters |
+| Client cancellation and reschedule cutoff | 2 hours | 0–720 |
+| Reminder times | 24 and 1 hours before | 1–168 each |
+| Gap between possible start times | 30 minutes | 5–240 |
+| Minimum notice for a booking | 60 minutes | 0–10080 |
+| Booking horizon | 30 days | 1–365 |
+
+Numbers must be whole.
 
 ## Time and duration
 1. The organisation uses one time zone, `APP_TIMEZONE` (default `Africa/Lagos`).
@@ -47,7 +50,8 @@ Only `booked` appointments can change, and only to one of the other three. Close
 
 ## Booking
 - Only signed-in clients book, and only for themselves.
-- The service must be active. **Planned:** the server must also refuse an inactive provider.
+- The service and its provider must both be active.
+- The optional note has at most 500 characters.
 - The provider is always the service's owner.
 - A failed booking leaves no partial record.
 
@@ -58,7 +62,7 @@ Only `booked` appointments can change, and only to one of the other three. Close
 
 ## Rescheduling
 - The same permission and time limits as cancellation apply.
-- Provider and service stay the same; the new time must differ and be free.
+- Provider and service stay the same; the provider must be active, and the new time must differ and be free.
 - The change is atomic: if the new time is unavailable, the original booking is unchanged.
 - Old reminder records are cleared and the change is added to the history.
 

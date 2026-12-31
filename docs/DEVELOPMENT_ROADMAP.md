@@ -9,33 +9,43 @@ This plan improves and completes the existing application. Each day needs the ow
 4. Show "Confirmed" in the interface; keep `booked` in the database.
 5. Providers control their own services and availability.
 6. OpenAI is the preferred AI provider, subject to access and configuration.
-7. This is an individual class project with a two-week timeframe.
+7. This is a group project (CSC 320 Software Laboratory — Group 10) with a two-week timeframe.
 8. Defects, security and automated tests come before significant UI changes.
 9. The landing page, booking interface, Client dashboard and Admin dashboard are reviewed as each is completed.
 
 ## Baseline (Day 1)
 - Clean install from the lockfile, type check and production build pass.
-- 61 HTTP workflow checks passed across all three roles, using a temporary database. The script is not yet part of the repository.
+- 61 HTTP workflow checks passed across all three roles, using a temporary database. These are now part of the repository as `npm run test:workflow`.
 - At 360px, page overflow was found on the Admin overview (47px) and Provider availability (10px). The Admin overview also overflows by 3px at 768px.
+
+## Progress
+
+| Day | Status | Result |
+|---|---|---|
+| 1 | Complete | Baseline recorded and documents reconciled |
+| 2 | Complete, awaiting approval of Day 3 | 61 unit and database tests and 78 workflow checks pass; D1–D5 fixed |
 
 ## Known issues
 
-| ID | Issue | Severity | Day |
-|---|---|---|---|
-| D1 | A slot gap below 1 minute freezes the app; empty and fractional settings are accepted | High | 2 |
-| D2 | A deactivated provider can be booked through a crafted or stale request | High | 2 |
-| D3 | `.env.local` is not ignored by Git | High | 2 |
-| D4 | The 500-character note limit is not enforced on the server | Medium | 2 |
-| D5 | An impossible date can cause a database error instead of a clear message | Low | 2 |
-| D6 | No limit on login attempts | Medium | 3 |
-| D7 | `CRON_SECRET` falls back to a public default | Medium | 3 |
-| D8 | Utility scripts do not load `.env.local` | Medium | 3 |
-| D9 | New passwords may have only 6 characters | Medium | 3 |
-| D10 | Dashboard counts stop at 5 (Client) and 10 (Provider) | Medium | 3 |
-| D11 | Demo accounts are always listed on the login page and seeded into an empty database | Medium | 3 |
-| D12 | Success and error text is taken from the URL | Low | 3 |
-| D13 | Expired sessions are not removed; there is no error page | Low | 3 |
-| D14 | Form errors clear typed values | Medium | 4–9, with each screen |
+| ID | Issue | Severity | Day | Status |
+|---|---|---|---|---|
+| D1 | A slot gap below 1 minute freezes the app; empty and fractional settings are accepted | High | 2 | **Fixed** |
+| D2 | A deactivated provider can be booked through a crafted or stale request | High | 2 | **Fixed** |
+| D3 | `.env.local` is not ignored by Git | High | 2 | **Fixed** |
+| D4 | The 500-character note limit is not enforced on the server | Medium | 2 | **Fixed** |
+| D5 | An impossible date can cause a database error instead of a clear message | Low | 2 | **Fixed** |
+| D6 | No limit on login attempts | Medium | 3 | Open |
+| D7 | `CRON_SECRET` falls back to a public default | Medium | 3 | Open |
+| D8 | Utility scripts do not load `.env.local` | Medium | 3 | Open |
+| D9 | New passwords may have only 6 characters | Medium | 3 | Open |
+| D10 | Dashboard counts stop at 5 (Client) and 10 (Provider) | Medium | 3 | Open |
+| D11 | Demo accounts are always listed on the login page and seeded into an empty database | Medium | 3 | Open |
+| D12 | Success and error text is taken from the URL | Low | 3 | Open |
+| D13 | Expired sessions are not removed; there is no error page | Low | 3 | Open |
+| D14 | Form errors clear typed values | Medium | 4–9, with each screen | Open |
+| D15 | Cancellation reasons and account text fields have no server-side length limit | Low | 3 | Open |
+
+D1, D2, D4 and D5 were each reproduced by failing tests before the fix. D3 was verified with `git check-ignore`.
 
 ## Day-by-day plan
 

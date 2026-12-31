@@ -3,10 +3,10 @@
 import { redirect } from "next/navigation";
 import { bookAppointment, cancelAppointment, markAppointment, rescheduleAppointment } from "@/lib/appointments";
 import { endSession, requireUser, startSession } from "@/lib/auth";
-import { getDb, one, run } from "@/lib/db";
+import { getDb, one, run, transaction } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { runReminders } from "@/lib/reminders";
-import { DEFAULT_SETTINGS, saveSetting } from "@/lib/settings";
+import { DEFAULT_SETTINGS, saveSetting, validateSettings } from "@/lib/settings";
 import { isValidDate, isValidTime } from "@/lib/time";
 import { AppError } from "@/lib/types";
 
@@ -225,16 +225,11 @@ export async function adminToggleUserAction(form: FormData) {
 
 export async function saveSettingsAction(form: FormData) {
   await requireUser(["admin"]);
-  for (const key of Object.keys(DEFAULT_SETTINGS)) {
-    const value = str(form, key);
-    if (key !== "organisation_name" && key !== "reminder_hours" && !(Number(value) >= 0)) {
-      go("/admin/settings", "error", "Please enter numbers only for the time settings.");
-    }
-    if (key === "reminder_hours" && !/^\s*\d+(\s*,\s*\d+)*\s*$/.test(value)) {
-      go("/admin/settings", "error", "Reminder hours should look like 24,1");
-    }
-    saveSetting(key, value);
-  }
+  const input = Object.fromEntries(Object.keys(DEFAULT_SETTINGS).map((key) => [key, str(form, key)]));
+  const settings = attempt(() => validateSettings(input), "/admin/settings");
+  transaction(() => {
+    for (const [key, value] of Object.entries(settings)) saveSetting(key, value);
+  });
   go("/admin/settings", "success", "Settings saved.");
 }
 

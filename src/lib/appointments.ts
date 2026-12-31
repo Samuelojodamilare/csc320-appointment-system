@@ -18,6 +18,8 @@ export const APPOINTMENT_SELECT = `
   JOIN services s ON s.id = a.service_id
   LEFT JOIN provider_profiles pp ON pp.user_id = a.provider_id`;
 
+export const MAX_NOTE_LENGTH = 500;
+
 export function getAppointment(id: number): AppointmentRow | undefined {
   return one<AppointmentRow>(`${APPOINTMENT_SELECT} WHERE a.id = ?`, id);
 }
@@ -37,6 +39,7 @@ function newReference(db: DatabaseSync): string {
 
 function checkSlot(providerId: number, duration: number, date: string, time: string, clientId: number, excludeId?: number) {
   if (!isValidDate(date) || !isValidTime(time)) throw new AppError("Please pick a date and a time.");
+  if (!one("SELECT 1 FROM users WHERE id = ? AND is_active = 1", providerId)) throw new AppError("This provider is not available for bookings at the moment.");
   const { slots } = getAvailableSlots({ providerId, durationMinutes: duration, date, clientId, excludeAppointmentId: excludeId });
   if (!slots.includes(time)) {
     throw new AppError("Sorry, that time is no longer free. It may have just been booked, or it clashes with another appointment. Please pick another time.");
@@ -45,6 +48,9 @@ function checkSlot(providerId: number, duration: number, date: string, time: str
 
 /** Books an appointment after checking for clashes inside one transaction. */
 export function bookAppointment(client: User, serviceId: number, date: string, time: string, notes: string): number {
+  // Browsers send a line break as two characters but count it as one.
+  const note = notes.replaceAll("\r\n", "\n").trim();
+  if (note.length > MAX_NOTE_LENGTH) throw new AppError(`Please keep the reason for the visit to ${MAX_NOTE_LENGTH} characters or fewer.`);
   return transaction((db) => {
     const service = db.prepare("SELECT * FROM services WHERE id = ? AND is_active = 1").get(serviceId) as Service | undefined;
     if (!service) throw new AppError("That service is not available.");
@@ -58,7 +64,7 @@ export function bookAppointment(client: User, serviceId: number, date: string, t
         `INSERT INTO appointments(reference_code, client_id, provider_id, service_id, start_at, end_at, notes)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run(ref, client.id, service.provider_id, service.id, start, end, notes.trim() || null);
+      .run(ref, client.id, service.provider_id, service.id, start, end, note || null);
     const id = Number(result.lastInsertRowid);
     const provider = db.prepare("SELECT full_name, email FROM users WHERE id = ?").get(service.provider_id) as { full_name: string; email: string };
 

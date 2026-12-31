@@ -3,7 +3,7 @@
 ## 1. Project title
 OASMS — Online Appointment Scheduling and Management System, with a planned AI-assisted booking enhancement.
 
-This is an individual CSC 320 Software Laboratory class project with a two-week development timeframe.
+This is a group project: CSC 320 Software Laboratory — Group 10, with a two-week development timeframe.
 
 ## 2. Problem statement
 Appointment booking handled through phone calls, paper diaries or informal messages can create delays, missed appointments, conflicting bookings and poor visibility of provider availability. Clients may find it difficult to identify a suitable service or time, while staff spend time coordinating schedules manually.
@@ -26,14 +26,14 @@ To deliver a secure, easy-to-use appointment scheduling application that reduces
 | Authentication for Client, Provider and Admin | Implemented; security improvements planned |
 | Provider-managed services | Partial: add, hide and show; editing planned |
 | Provider-managed weekly hours and days off | Implemented |
-| Slot search and booking | Implemented; input-validation fixes planned |
+| Slot search and booking | Implemented |
 | Double-booking prevention for provider and client | Implemented |
 | Cancel and reschedule within a cutoff | Implemented |
 | Appointment history log | Implemented |
 | In-app notifications and reminders | Implemented; unattended reminders need an external schedule |
 | Email | Partial: recorded in the outbox, not delivered |
 | Admin users, settings, reports and appointment list | Implemented; improvements planned |
-| Automated tests in the repository | Not implemented; planned |
+| Automated tests in the repository | Implemented; extended as features change |
 | Premium Lavender interface | Not implemented; approved and planned |
 | AI booking assistant | Not implemented; planned enhancement |
 
