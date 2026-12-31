@@ -1,4 +1,4 @@
-# Page Specifications — Premium Lavender
+# Page Specifications — Vibrant Premium Lavender
 
 Routes are those of the existing application. "Current" is what works today; "Planned" is approved work that keeps the current behaviour. Every page handles loading, empty, error, success and permission states as relevant, and shows only working controls.
 
@@ -24,11 +24,11 @@ Routes are those of the existing application. "Current" is what works today; "Pl
 | Route | Current | Planned |
 |---|---|---|
 | `/dashboard` | Next appointment, counts, notifications and upcoming list | Clearer priority for the next appointment; correct counts |
-| `/book` | Service cards; no time preselected unless the client chose it on the landing page | Name search if useful; clearer cards |
-| `/book?service=…&date=…` | Date choices, date input, free times and note | No preselected time; desktop summary; explicit selected state |
-| `/book?service=…&date=…&time=…` | Not implemented | Separate review step with service, provider, date, time, duration, location and note, then Confirm booking |
+| `/book` | Step 1: service cards with icon, provider, place and next free time | Layout and journey approved; colours and branding awaiting review (Checkpoint 2) |
+| `/book?service=…&date=…` | Step 2: five-week calendar with free counts, times grouped by morning, afternoon and evening, and a summary that follows the choice. No time is preselected, and times are locked while another day loads. `page=N` turns the calendar when the booking limit reaches past five weeks | Layout and journey approved; colours and branding awaiting review (Checkpoint 2) |
+| `/book?service=…&date=…&time=…` | Step 3: review with service, provider, date, time, length, place and optional note, what happens next, then Confirm booking. Opens only if the time is free | Layout and journey approved; colours and branding awaiting review (Checkpoint 2) |
 
-A taken slot returns the client to refreshed times with an explanation. Confirmation is shown on `/appointments/[id]`.
+A taken slot returns the client to refreshed times with an explanation. The note is kept when the client changes the service or time (`draft=<id>`, see `src/lib/notice.ts`). Confirmation is shown once at the top of `/appointments/[id]`, with the reference.
 
 ## Provider pages
 | Route | Current | Planned |

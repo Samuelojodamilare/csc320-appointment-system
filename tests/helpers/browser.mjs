@@ -70,6 +70,10 @@ export class Browser {
   slots() {
     return [...this.html.matchAll(/name="time"[^>]*value="([^"]+)"/g)].map((m) => m[1]);
   }
+  /** Chooses a time on the booking page, which opens the review step. */
+  pickTime(time) {
+    return this.get(`${this.url}&time=${time}`);
+  }
   /** Current values of a form's visible text inputs. */
   values(marker) {
     return Object.fromEntries([...this.form(marker).form.matchAll(/<input[^>]*name="([a-z_]+)"[^>]*value="([^"]*)"/g)].map((m) => [m[1], decode(m[2])]));

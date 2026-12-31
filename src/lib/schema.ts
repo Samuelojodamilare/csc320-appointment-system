@@ -1,4 +1,4 @@
-// Database schema for OASMS. Executed on every start with IF NOT EXISTS,
+// Database schema for Temora. Executed on every start with IF NOT EXISTS,
 // so a fresh database file is created automatically.
 export const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS users (

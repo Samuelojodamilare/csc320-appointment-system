@@ -3,7 +3,7 @@
 **Status: planned enhancement, not implemented.** The assistant is available to Clients only.
 
 ## Presentation
-Client-only expanded assistant page or panel, with a compact labelled floating entry point that does not cover primary buttons. On mobile use a full-height view with close/back and accessible composer. Use Premium Lavender tokens: white assistant messages, soft lavender user messages, structured cards for actions. Keep manual booking accessible. No fictional live availability or claims of successful bookings.
+Client-only expanded assistant page or panel, with a compact labelled floating entry point that does not cover primary buttons. On mobile use a full-height view with close/back and accessible composer. Use Vibrant Premium Lavender tokens: white assistant messages, soft lavender user messages, structured cards for actions. Keep manual booking accessible. No fictional live availability or claims of successful bookings.
 
 ## Interaction states
 | State | Screen response |

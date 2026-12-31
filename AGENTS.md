@@ -1,7 +1,7 @@
 # AGENTS.md — AI Coding Agent Instructions
 
 ## Project
-OASMS (Online Appointment Scheduling and Management System) is an existing general-purpose appointment scheduling web application. It is the CSC 320 Software Laboratory class project of **Group 10**, with a two-week development timeframe. The goal is to improve and complete the existing application, not to build a new one.
+Temora (academic title: Appointment Scheduling and Management System, ASMS) is an existing general-purpose appointment scheduling web application. It is the CSC 320 Software Laboratory class project of **Group 10**, with a two-week development timeframe. The goal is to improve and complete the existing application, not to build a new one.
 
 ## Read before coding
 1. `docs/DEVELOPMENT_ROADMAP.md` (current status, approved decisions and daily plan)
@@ -41,7 +41,8 @@ OASMS (Online Appointment Scheduling and Management System) is an existing gener
 - The test suites use temporary databases automatically. For other experiments, set `DATABASE_PATH` to a temporary file.
 
 ## UI implementation rules
-- The approved direction is Premium Lavender: light, premium, minimal and modern, with Inter and Lucide.
+- The approved direction is Vibrant Premium Lavender: light, premium and modern, with rich purple, meaningful accents, Inter and Lucide.
+- Product names come from `src/lib/brand.ts`. Do not rename the database, cookies, environment variables or repository.
 - `docs/DESIGN_SYSTEM.md` is the source of truth for styling. Implement shared tokens and components first.
 - Present the landing page, booking interface, Client dashboard and Admin dashboard for review **as each is completed**. Do not apply the patterns to the remaining screens until the owner approves them.
 - Show the stored status `booked` as "Confirmed". Do not change the stored value.

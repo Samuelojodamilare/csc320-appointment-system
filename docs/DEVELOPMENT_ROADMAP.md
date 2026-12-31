@@ -4,7 +4,7 @@ This plan improves and completes the existing application. Each day needs the ow
 
 ## Approved decisions
 1. Keep Next.js, TypeScript, SQLite and the existing authentication and sessions.
-2. No Tailwind CSS. Use the existing CSS architecture with Premium Lavender tokens.
+2. No Tailwind CSS. Use the existing CSS architecture with Vibrant Premium Lavender tokens.
 3. `lucide-react` may be added for icons.
 4. Show "Confirmed" in the interface; keep `booked` in the database.
 5. Providers control their own services and availability.
@@ -26,6 +26,7 @@ This plan improves and completes the existing application. Each day needs the ow
 | 2 | Complete | D1–D5 fixed; automated test suites added |
 | 3 | Complete | 88 unit and database tests and 118 workflow checks pass; D6–D15 fixed |
 | 4 | Approved (Checkpoint 1, Revision 2 with refinements) | Design foundation and landing page, revised to the owner's visual reference; 96 unit and database tests and 141 workflow checks pass |
+| 5 | Layout and journey approved; colours and branding awaiting review (Checkpoint 2) | Booking in three steps with a review step and confirmation; Vibrant Premium Lavender palette and Temora branding across the application; 99 unit and database tests and 154 workflow checks pass |
 
 ## Known issues
 
@@ -46,7 +47,7 @@ This plan improves and completes the existing application. Each day needs the ow
 | D13 | Expired sessions are not removed | Low | 3 | **Fixed** |
 | D14 | There is no custom error page | Low | 3 | **Fixed** |
 | D15 | Cancellation reasons and account text fields have no server-side length limit | Low | 3 | **Fixed** |
-| D16 | Form errors clear typed values (listed as D14 before Day 3) | Medium | 4–9, with each screen | Fixed for login and registration; open for other forms |
+| D16 | Form errors clear typed values (listed as D14 before Day 3) | Medium | 4–9, with each screen | Fixed for login, registration and booking; open for other forms |
 | D17 | Service names, service descriptions and day-off reasons have no server-side length limit | Low | 9, with service editing | Open |
 
 D1, D2, D4 and D5 were each reproduced by failing tests before the fix. D3 was verified with `git check-ignore`. D6–D13 and D15 were also reproduced by failing tests before the fix. D14 was checked in a browser; an automated test confirms that error responses reveal no internal details.

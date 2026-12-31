@@ -6,3 +6,5 @@ data/*.db-*
 !.env.example
 *.tsbuildinfo
 next-env.d.ts
+# Third-party reference images: kept locally, not published
+docs/design-references/

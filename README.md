@@ -1,8 +1,10 @@
-# OASMS — Online Appointment Scheduling and Management System
+# Temora — Appointment Scheduling and Management System (ASMS)
 
-OASMS is a general-purpose web application for booking, rescheduling and cancelling appointments, managing provider availability, sending appointment reminders, reviewing appointment history and administering scheduling operations.
+*Make time for what matters.*
 
-This is a group project: **CSC 320 Software Laboratory — Group 10**, with a two-week development timeframe. The planned next improvements are the approved Premium Lavender user interface and an integrated AI-assisted booking experience.
+Temora is a general-purpose web application for booking, rescheduling and cancelling appointments, managing provider availability, sending appointment reminders, reviewing appointment history and administering scheduling operations.
+
+This is a group project: **CSC 320 Software Laboratory — Group 10**, with a two-week development timeframe. The planned next improvements are the approved Vibrant Premium Lavender user interface and an integrated AI-assisted booking experience.
 
 ## Current features
 
@@ -36,7 +38,7 @@ Preserve all three roles. Providers control their own services and availability;
 | Frontend and backend | Next.js App Router, TypeScript and server actions |
 | Database | SQLite using Node.js built-in support |
 | Authentication | Existing session and role checks in src/lib/auth.ts |
-| UI styling | Plain CSS in src/app/globals.css; Premium Lavender design tokens. Tailwind CSS is not used |
+| UI styling | Plain CSS in src/app/globals.css; Vibrant Premium Lavender design tokens. Tailwind CSS is not used |
 | Typography and icons | Inter and Lucide (`lucide-react`) |
 | AI integration (planned) | OpenAI from the server, subject to API access and configuration |
 
@@ -126,18 +128,19 @@ Sign in → configure services and availability → review assigned appointments
 ### Administrator
 Sign in → manage users and settings → review appointments and usage reports → monitor reminders and email outbox.
 
-## Approved UI/UX direction — Premium Lavender
+## Approved UI/UX direction — Vibrant Premium Lavender
 
 The application should feel like a premium, light, modern scheduling product. Client, Provider and Admin screens must use consistent design tokens while retaining distinct role-specific navigation and actions.
 
 | Token | Colour | Usage |
 |---|---|---|
-| Primary | `#7661A8` | Primary buttons, links and active controls |
-| Deep Plum | `#49375F` | Headings and emphasis |
-| Soft Lavender | `#EAE3F5` | Selected states and highlights |
-| Lavender Mist | `#F6F3FA` | Page backgrounds |
-| White | `#FFFFFF` | Cards and form surfaces |
-| Charcoal Plum | `#302B35` | Body text |
+| Primary Purple | `#7546C9` | Primary buttons, links and active controls |
+| Deep Plum | `#36204F` | Headings and emphasis |
+| Rich Lavender | `#A278E8` | Decoration and outlines, not text |
+| Soft Lavender | `#E7DAFC` | Selected states and highlights |
+| Page Background | `#F8F5FF` | Page backgrounds |
+| Surface | `#FFFFFF` | Cards and form surfaces |
+| Peach, mint, periwinkle | See the design system | Service icons, dashboard counts and highlights |
 
 - Inter typography, Lucide icons, subtle borders and restrained shadows.
 - Consistent reusable forms, buttons, cards, status badges and navigation.
@@ -216,7 +219,7 @@ The specifications were reconciled with the existing application on Day 1. They 
 
 1. Keep the automated tests passing and extend them with each change.
 2. Complete security and reliability improvements.
-3. Apply Premium Lavender screen by screen, with review checkpoints.
+3. Apply Vibrant Premium Lavender screen by screen, with review checkpoints.
 4. Integrate AI-assisted booking after manual booking is reliable.
 5. Complete regression testing, documentation and demonstration preparation.
 

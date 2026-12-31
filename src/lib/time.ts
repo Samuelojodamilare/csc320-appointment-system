@@ -46,6 +46,12 @@ export const formatDate = (local: string) =>
 /** "Thu, 7 Jan": for dates close enough not to need the year. */
 export const formatDayMonth = (local: string) => formatDate(local).replace(/ \d{4}$/, "");
 
+/** "28 Dec to 31 Jan 2027": the first and last of a run of dates. */
+export function formatPeriod(dates: string[]): string {
+  const [first, last] = [dateParts(dates[0]), dateParts(dates[dates.length - 1])];
+  return `${first.day} ${first.month} to ${last.day} ${last.month} ${dates[dates.length - 1].slice(0, 4)}`;
+}
+
 export const formatTime = (local: string) =>
   fmt({ hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(toMs(local.includes("T") ? local : `2000-01-01T${local}`)));
 

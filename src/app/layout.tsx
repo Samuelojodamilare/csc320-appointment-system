@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 // Kept in the project (SIL Open Font License) so builds work without internet.
 const inter = localFont({ src: "./fonts/inter-latin.woff2", weight: "100 900", display: "swap", variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "OASMS - Online Appointment Scheduling and Management System",
-  description: "Book, manage, cancel and track appointments online.",
+  title: `${BRAND.name} - ${BRAND.tagline}`,
+  applicationName: BRAND.name,
+  description: `Book, manage, cancel and track appointments online. ${BRAND.project}.`,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

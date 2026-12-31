@@ -17,10 +17,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Search
   const now = nowLocal();
   const n = (sql: string, ...p: (string | number)[]) => one<{ n: number }>(sql, ...p)?.n ?? 0;
   const stats = [
-    ["Clients", n("SELECT COUNT(*) AS n FROM users WHERE role = 'client'")],
-    ["Providers", n("SELECT COUNT(*) AS n FROM users WHERE role = 'provider'")],
-    ["Appointments today", n("SELECT COUNT(*) AS n FROM appointments WHERE substr(start_at,1,10) = ? AND status <> 'cancelled'", today)],
-    ["Upcoming bookings", n("SELECT COUNT(*) AS n FROM appointments WHERE status = 'booked' AND start_at > ?", now)],
+    ["Clients", n("SELECT COUNT(*) AS n FROM users WHERE role = 'client'"), ""],
+    ["Providers", n("SELECT COUNT(*) AS n FROM users WHERE role = 'provider'"), ""],
+    ["Appointments today", n("SELECT COUNT(*) AS n FROM appointments WHERE substr(start_at,1,10) = ? AND status <> 'cancelled'", today), "hue-lavender"],
+    ["Upcoming bookings", n("SELECT COUNT(*) AS n FROM appointments WHERE status = 'booked' AND start_at > ?", now), "hue-periwinkle"],
   ];
   const byStatus = all<{ status: string; n: number }>("SELECT status, COUNT(*) AS n FROM appointments GROUP BY status");
   const total = byStatus.reduce((s, r) => s + r.n, 0) || 1;
@@ -47,8 +47,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Search
       </div>
       <Flash sp={sp} />
       <div className="grid grid-4" style={{ marginBottom: 18 }}>
-        {stats.map(([label, value]) => (
-          <div className="stat" key={label}>
+        {stats.map(([label, value, hue]) => (
+          <div className={`stat ${hue}`} key={label}>
             <div className="stat-value">{value}</div>
             <div className="stat-label">{label}</div>
           </div>

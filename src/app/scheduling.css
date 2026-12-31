@@ -1,5 +1,5 @@
 /* Service cards and calendar, shared by the landing and booking pages.
-   Visual references: docs/design-references (service-card, calendar) */
+   Rules: docs/DESIGN_SYSTEM.md */
 
 /* Service cards */
 .service-grid { display: grid; gap: 20px; }
@@ -8,14 +8,14 @@
 .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .offer { position: relative; display: flex; flex-direction: column; padding: 8px; border: 1px solid var(--border); border-radius: 26px; background: var(--surface); transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s; }
-.offer:hover, .offer:focus-within { transform: translateY(-4px); border-color: #bcaedb; box-shadow: var(--shadow-raised); }
-.offer-art { position: relative; display: grid; place-items: center; height: 136px; overflow: hidden; border-radius: 19px; background: radial-gradient(120% 110% at 50% 0%, var(--accent), var(--background) 75%); }
-.offer-art::before, .offer-art::after { content: ""; position: absolute; left: 50%; top: 50%; border: 1px solid rgb(118 97 168 / 22%); border-radius: 50%; translate: -50% -50%; transition: scale 0.5s var(--ease); }
+.offer:hover, .offer:focus-within { transform: translateY(-4px); border-color: color-mix(in srgb, var(--hue-mid) 55%, transparent); box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--hue-ink) 60%, transparent); }
+.offer-art { position: relative; display: grid; place-items: center; height: 136px; overflow: hidden; border-radius: 19px; background: linear-gradient(165deg, var(--hue-bg), color-mix(in srgb, var(--hue-bg) 55%, var(--surface))); }
+.offer-art::before, .offer-art::after { content: ""; position: absolute; left: 50%; top: 50%; border: 1px solid color-mix(in srgb, var(--hue-mid) 32%, transparent); border-radius: 50%; translate: -50% -50%; transition: scale 0.5s var(--ease); }
 .offer-art::before { width: 100px; height: 100px; background: rgb(255 255 255 / 55%); }
-.offer-art::after { width: 156px; height: 156px; border-color: rgb(118 97 168 / 14%); }
+.offer-art::after { width: 156px; height: 156px; border-color: color-mix(in srgb, var(--hue-mid) 22%, transparent); }
 .offer:hover .offer-art::before, .offer:focus-within .offer-art::before { scale: 1.08; }
 .offer:hover .offer-art::after, .offer:focus-within .offer-art::after { scale: 1.16; }
-.offer-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(160deg, #8a76bb, var(--primary-hover)); color: #fff; box-shadow: 0 10px 20px -8px rgb(73 55 95 / 55%); }
+.offer-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(160deg, var(--hue-mid), var(--hue-ink)); color: #fff; box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--hue-ink) 75%, transparent); }
 .offer-body { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 20px 16px 8px; }
 .offer .offer-name { margin: 0 0 6px; font-size: 1.25rem; line-height: 26px; letter-spacing: -0.02em; }
 .offer-text { margin-bottom: 16px; color: var(--muted); }
@@ -37,8 +37,8 @@
 .calendar-week { color: var(--text); font-size: 0.875rem; line-height: 32px; font-weight: 500; text-align: center; }
 .calendar-grid { flex: 1; grid-auto-rows: minmax(76px, 1fr); padding-bottom: 12px; }
 .cell { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 4px 0; border: 1px solid transparent; border-radius: 14px; color: var(--text); font: inherit; line-height: 24px; font-variant-numeric: tabular-nums; text-align: center; }
-a.cell, button.cell { border-color: #d3c6e8; background: var(--accent); cursor: pointer; transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.18s var(--ease); }
-a.cell:hover, button.cell:hover { border-color: var(--primary); background: #ddd2ee; color: var(--text); text-decoration: none; }
+a.cell, button.cell { border-color: #d2bcf5; background: var(--accent); cursor: pointer; transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.18s var(--ease); }
+a.cell:hover, button.cell:hover { border-color: var(--primary); background: var(--accent-hover); color: var(--text); text-decoration: none; }
 a.cell:active, button.cell:active { transform: scale(0.96); }
 a.cell:focus-visible, button.cell:focus-visible { border-radius: 14px; }
 .cell-number { font-size: 1.125rem; font-weight: 600; white-space: nowrap; }
@@ -47,7 +47,7 @@ a.cell:focus-visible, button.cell:focus-visible { border-radius: 14px; }
 .cell-closed { color: var(--muted); }
 .cell-closed .cell-number { font-weight: 400; }
 .cell-free { color: var(--plum); font-size: 0.875rem; line-height: 20px; font-weight: 500; white-space: nowrap; }
-.cell[aria-pressed="true"], .cell[aria-current], .cell[aria-pressed="true"]:hover, .cell[aria-current]:hover { border-color: var(--primary); background: var(--primary); color: #fff; box-shadow: 0 10px 18px -10px rgb(73 55 95 / 70%); }
+.cell[aria-pressed="true"], .cell[aria-current], .cell[aria-pressed="true"]:hover, .cell[aria-current]:hover { border-color: var(--primary); background: var(--sheen) var(--primary); color: #fff; box-shadow: 0 10px 18px -8px rgb(117 70 201 / 75%); }
 .cell[aria-pressed="true"] .cell-free, .cell[aria-current] .cell-free { color: #fff; }
 .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; font-size: 0.875rem; line-height: 20px; }
 .legend li { display: flex; align-items: center; gap: 8px; }

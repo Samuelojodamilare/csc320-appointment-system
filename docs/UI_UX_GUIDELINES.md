@@ -1,6 +1,6 @@
 # UI/UX Guidelines
 
-The approved identity is **Premium Lavender**: light, premium, minimal, modern, lavender/plum, warm near-white surfaces, Inter and Lucide icons. The owner's [visual reference](design-references/landing-page-reference.png) guides composition, scale and depth on every page, and the approved landing page is the standard that later pages follow. DESIGN_SYSTEM.md explains how it is applied and defines tokens, motion and component contracts; PAGE_SPECIFICATIONS.md defines screens; USER_FLOWS.md defines journeys; AI_INTERFACE_SPECIFICATION.md defines the assistant.
+The approved identity is **Vibrant Premium Lavender**: light, premium and modern, with rich purple, lavender and plum on white surfaces, meaningful peach, mint and periwinkle accents, Inter and Lucide icons. The approved landing page is the standard that later pages follow. DESIGN_SYSTEM.md explains how it is applied and defines tokens, motion and component contracts; PAGE_SPECIFICATIONS.md defines screens; USER_FLOWS.md defines journeys; AI_INTERFACE_SPECIFICATION.md defines the assistant.
 
 ## Experience priorities
 1. Make service discovery and booking straightforward; retain clear service/date/time/provider context.

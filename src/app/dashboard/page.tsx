@@ -39,15 +39,15 @@ export default async function Dashboard() {
           </Link>
         </div>
         <div className="grid grid-4" style={{ marginBottom: 18 }}>
-          <div className="stat">
+          <div className="stat hue-periwinkle">
             <div className="stat-value">{countUpcoming(user.id, now)}</div>
             <div className="stat-label">Upcoming</div>
           </div>
-          <div className="stat">
+          <div className="stat hue-mint">
             <div className="stat-value">{counts?.done ?? 0}</div>
             <div className="stat-label">Completed</div>
           </div>
-          <div className="stat">
+          <div className="stat hue-peach">
             <div className="stat-value">{counts?.cancelled ?? 0}</div>
             <div className="stat-label">Cancelled</div>
           </div>
@@ -127,11 +127,11 @@ export default async function Dashboard() {
         </div>
       )}
       <div className="grid grid-4" style={{ marginBottom: 18 }}>
-        <div className="stat">
+        <div className="stat hue-lavender">
           <div className="stat-value">{todays.length}</div>
           <div className="stat-label">Today</div>
         </div>
-        <div className="stat">
+        <div className="stat hue-periwinkle">
           <div className="stat-value">{countAfterToday(user.id, today)}</div>
           <div className="stat-label">Coming up</div>
         </div>

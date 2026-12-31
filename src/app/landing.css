@@ -1,5 +1,5 @@
 /* Public landing page. Tokens and motion come from globals.css.
-   Visual reference: docs/design-references/landing-page-reference.png */
+   Rules: docs/DESIGN_SYSTEM.md */
 .section { padding: 112px 0; }
 .section-inner { max-width: 1184px; margin: 0 auto; padding: 0 var(--page-pad); }
 .section-mist { background: var(--background); }
@@ -11,8 +11,8 @@
 .tone { color: var(--primary); }
 .section-head .tone { display: inline-block; }
 
-/* Hero */
-.hero { position: relative; isolation: isolate; padding: 88px 0 0; }
+/* Hero: faint colour behind the grid, kept light so text contrast is unchanged */
+.hero { position: relative; isolation: isolate; padding: 88px 0 0; background-image: radial-gradient(42% 460px at 12% 60px, rgb(223 229 255 / 85%), transparent), radial-gradient(40% 420px at 90% 40px, rgb(255 228 214 / 60%), transparent), radial-gradient(60% 620px at 50% 0, rgb(231 218 252 / 80%), transparent); }
 .hero::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 620px; background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px); background-size: 72px 72px; background-position: center top; -webkit-mask-image: radial-gradient(60% 70% at 50% 30%, #000 0%, transparent 100%); mask-image: radial-gradient(60% 70% at 50% 30%, #000 0%, transparent 100%); opacity: 0.6; }
 .hero-copy { max-width: 860px; margin: 0 auto 64px; text-align: center; }
 .hero h1 { color: var(--text); font-size: clamp(2.625rem, 1.2rem + 5.6vw, 5.25rem); line-height: 1.02; letter-spacing: -0.05em; margin: 0 0 24px; }
@@ -25,8 +25,8 @@
 .preview { display: grid; grid-template-columns: minmax(0, 384px) minmax(0, 1fr); gap: 24px; align-items: stretch; }
 .panel { position: relative; overflow: hidden; border-radius: 28px; }
 .panel h2 { font-size: 1.75rem; line-height: 34px; letter-spacing: -0.03em; }
-.panel-plum { background: var(--plum); padding: 32px 20px 0; display: flex; flex-direction: column; }
-.panel-plum > h2 { color: #fff; text-align: center; margin: 0 0 24px; }
+.panel-strong { background: var(--strong) var(--primary); padding: 32px 20px 0; display: flex; flex-direction: column; }
+.panel-strong > h2 { color: #fff; text-align: center; margin: 0 0 24px; }
 .booking-card { position: relative; flex: 1; background: var(--surface); border-radius: 20px 20px 0 0; padding: 20px; scroll-margin-top: 88px; }
 .booking-card::before { content: ""; position: absolute; z-index: 0; left: 16px; right: 16px; top: -10px; height: 10px; border-radius: 14px 14px 0 0; background: rgb(255 255 255 / 28%); }
 .booking-card label { margin-top: 0; }
@@ -45,14 +45,14 @@
 .time-grid button { min-height: 44px; border-radius: 12px; font-size: 0.875rem; font-weight: 500; }
 .day-strip button:hover, .time-grid button:hover { border-color: var(--primary); background: var(--accent); color: var(--plum); }
 .day-strip button:active, .time-grid button:active { transform: scale(0.96); }
-.day-strip button[aria-pressed="true"], .time-grid button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.day-strip button[aria-pressed="true"], .time-grid button[aria-pressed="true"] { background: var(--sheen) var(--primary); border-color: var(--primary); color: #fff; }
 .day-strip button:focus-visible { border-radius: 14px; }
 .time-grid button:focus-visible { border-radius: 12px; }
 .more-times { width: 100%; min-height: 40px; margin-top: 4px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
 .more-times:hover { color: var(--primary-hover); text-decoration: underline; }
 .booking-card .btn-block { margin-top: 12px; }
 
-.panel-lavender { background: var(--accent); display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 28px; padding: 40px 24px 0 0; }
+.panel-lavender { background: linear-gradient(150deg, var(--accent), var(--periwinkle-bg)); display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 28px; padding: 40px 24px 0 0; }
 .calendar-window { position: relative; display: flex; flex-direction: column; background: var(--surface); border-radius: 0 20px 0 0; box-shadow: var(--shadow-raised); }
 .calendar-window::before { content: ""; position: absolute; left: 0; right: 20px; top: -12px; height: 12px; border-radius: 0 16px 0 0; background: rgb(255 255 255 / 55%); }
 .calendar-copy { align-self: center; padding-bottom: 40px; }
@@ -60,7 +60,7 @@
 .calendar-copy > p { color: var(--text); }
 .calendar-copy .legend { flex-direction: column; }
 .reminder-chip { display: flex; align-items: center; gap: 10px; margin: 24px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-raised); font-size: 0.875rem; line-height: 20px; font-weight: 500; animation: pop 0.5s var(--ease) 1.1s backwards; }
-.reminder-chip svg { color: var(--primary); }
+.reminder-chip .hue-disc { width: 36px; height: 36px; border-radius: 11px; }
 .panel-empty { display: block; padding: 72px 32px; text-align: center; }
 
 .more { margin: 40px 0 0; text-align: center; }
@@ -68,13 +68,12 @@
 /* Three steps */
 #how-it-works { padding-top: 0; }
 .step-panels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.step-panel { display: flex; flex-direction: column; overflow: hidden; min-height: 380px; padding: 32px 28px 0; border-radius: 28px; background: var(--background); }
-.step-panel-mid { background: var(--accent); }
+.step-panel { display: flex; flex-direction: column; overflow: hidden; min-height: 380px; padding: 32px 28px 0; border-radius: 28px; background: linear-gradient(165deg, var(--hue-bg), color-mix(in srgb, var(--hue-bg) 60%, var(--surface))); }
 .step-panel h3 { font-size: 1.375rem; line-height: 30px; letter-spacing: -0.02em; margin-bottom: 8px; }
 .step-panel p { margin: 0 0 28px; color: var(--text); }
 .step-art { margin-top: auto; display: grid; align-content: start; gap: 10px; min-height: 176px; padding: 18px 18px 0; border-radius: 18px 18px 0 0; background: var(--surface); box-shadow: var(--shadow-raised); font-size: 0.875rem; font-weight: 500; }
 .art-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
-.art-row svg { color: var(--primary); }
+.art-row svg { color: var(--hue-ink); }
 .art-times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .art-times span { padding: 9px 0; border: 1px solid var(--border); border-radius: 12px; text-align: center; font-variant-numeric: tabular-nums; }
 
@@ -84,7 +83,6 @@
 .after-list { list-style: none; margin: 0; padding: 0; }
 .after-list li { display: flex; gap: 20px; padding: 24px 0; border-top: 1px solid var(--border); }
 .after-list li:first-child { border-top: 0; }
-.after-list svg { color: var(--primary); margin-top: 2px; }
 .after-list p { margin: 0; color: var(--muted); }
 
 /* Staff and closing */
@@ -93,7 +91,7 @@
 .staff-role { padding-left: 32px; border-left: 1px solid var(--border); }
 .staff-role svg { color: var(--primary); margin-bottom: 16px; }
 .staff-role p { margin: 0; color: var(--muted); }
-.closing { display: flex; justify-content: space-between; align-items: center; gap: 32px; padding: 64px; border-radius: 28px; background: var(--plum); }
+.closing { display: flex; justify-content: space-between; align-items: center; gap: 32px; padding: 64px; border-radius: 28px; background: radial-gradient(60% 160% at 100% 0%, rgb(162 120 232 / 75%), transparent), linear-gradient(120deg, var(--plum), #5a2fa8) var(--plum); }
 .closing h2 { max-width: 560px; color: #fff; }
 .closing .btn { flex-shrink: 0; }
 
@@ -102,7 +100,7 @@
   .hero { padding-top: 64px; }
   .hero-copy { margin-bottom: 48px; }
   .preview { grid-template-columns: minmax(0, 1fr); }
-  .panel-plum { padding: 32px 32px 0; }
+  .panel-strong { padding: 32px 32px 0; }
   .time-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .booking-card { padding: 24px; }
   .step-panels { grid-template-columns: minmax(0, 1fr); }
@@ -125,7 +123,7 @@
   .hero-actions .btn { width: 100%; }
   .preview { gap: 16px; }
   .panel, .step-panel, .closing { border-radius: 24px; }
-  .panel-plum { padding: 28px 12px 0; }
+  .panel-strong { padding: 28px 12px 0; }
   .booking-card { padding: 20px 16px; }
   .time-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .panel-lavender { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px 0 0 12px; }

@@ -1,9 +1,9 @@
 # API Specification
 
-OASMS uses server-rendered pages and **server actions**, not a public REST API. This document lists the actions, the one HTTP endpoint and the planned AI interface.
+Temora uses server-rendered pages and **server actions**, not a public REST API. This document lists the actions, the one HTTP endpoint and the planned AI interface.
 
 ## 1. Server actions (`src/app/actions.ts`)
-All fields arrive as form data. Actions redirect with a one-time message: the text is in a 60-second HTTP-only cookie, and the address holds only a random `notice` ID that must match it. After a login or registration error, the cookie also carries the typed values, never passwords.
+All fields arrive as form data. Actions redirect with a one-time message: the text is in a 60-second HTTP-only cookie (10 minutes when it also carries typed values), and the address holds only a random `notice` ID that must match it. After a login or registration error, the cookie also carries the typed values, never passwords.
 
 | Action | Role | Fields |
 |---|---|---|
@@ -11,6 +11,7 @@ All fields arrive as form data. Actions redirect with a one-time message: the te
 | `registerAction` | Public | `full_name`, `email`, `phone`, `password`, `confirm`, optional `next` |
 | `logoutAction` | Any session | None |
 | `bookAction` | Client | `service_id`, `date`, `time`, `notes` |
+| `reviseBookingAction` | Client | step (`service` or `time`), `service_id`, `date`, `notes`; saves nothing, returns to that step and keeps the note |
 | `cancelAction` | Any, with ownership check | `appointment_id`, `reason` |
 | `rescheduleAction` | Any, with ownership check | `appointment_id`, `date`, `time` |
 | `markAction` | Provider, Admin | `appointment_id`, `outcome` |

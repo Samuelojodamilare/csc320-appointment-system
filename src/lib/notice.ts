@@ -9,6 +9,8 @@ import { cookies } from "next/headers";
 
 const COOKIE = "oasms_notice";
 const MAX_AGE_SECONDS = 60;
+/** Typed details last longer, so a booking note survives while another time is chosen. */
+const VALUES_MAX_AGE_SECONDS = 600;
 
 export interface Notice {
   kind: "error" | "success";
@@ -29,7 +31,7 @@ export async function saveNotice(notice: Notice): Promise<string> {
     sameSite: "lax",
     path: "/",
     secure: process.env.COOKIE_SECURE === "true",
-    maxAge: MAX_AGE_SECONDS,
+    maxAge: notice.values ? VALUES_MAX_AGE_SECONDS : MAX_AGE_SECONDS,
   });
   return id;
 }

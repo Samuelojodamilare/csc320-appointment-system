@@ -1,16 +1,16 @@
 import Link from "next/link";
 import LinkLabel from "@/components/LinkLabel";
-import ServiceIcon from "@/components/ServiceIcon";
+import ServiceIcon, { serviceHue } from "@/components/ServiceIcon";
 import { SEARCH_DAYS, type BookableService, type OpenDay } from "@/lib/openings";
 import { formatDayMonth, formatTime } from "@/lib/time";
 
 /** A bookable service with its next free time. The whole card is one link. */
 export default function ServiceCard({ service, next, href, as: Heading = "h3" }: { service: BookableService; next?: OpenDay; href: string; as?: "h2" | "h3" }) {
   return (
-    <article className="offer">
+    <article className={`offer ${serviceHue(service)}`}>
       <span className="offer-art" aria-hidden>
         <span className="offer-icon">
-          <ServiceIcon name={service.name} details={`${service.specialty} ${service.description}`} size={26} />
+          <ServiceIcon service={service} />
         </span>
       </span>
       <div className="offer-body">

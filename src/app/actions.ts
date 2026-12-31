@@ -8,7 +8,7 @@ import { clearLoginFailures, loginPausedMinutes, recordLoginFailure } from "@/li
 import { saveNotice } from "@/lib/notice";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { runReminders } from "@/lib/reminders";
-import { safeReturnPath, withReturnPath } from "@/lib/return-path";
+import { bookingPath, safeReturnPath, withReturnPath } from "@/lib/return-path";
 import { DEFAULT_SETTINGS, saveSetting, validateSettings } from "@/lib/settings";
 import { isValidDate, isValidTime } from "@/lib/time";
 import { AppError } from "@/lib/types";
@@ -90,13 +90,24 @@ export async function logoutAction() {
 
 // ---------- Appointments ----------
 
+const bookingFields = (form: FormData) => ({ service: num(form, "service_id"), date: str(form, "date"), time: str(form, "time") });
+
 export async function bookAction(form: FormData) {
-  const user = await requireUser(["client"]);
-  const serviceId = num(form, "service_id");
-  const date = str(form, "date");
-  const back = `/book?service=${serviceId}&date=${date}`;
-  const id = await attempt(() => bookAppointment(user, serviceId, date, str(form, "time"), str(form, "notes")), back);
-  return go(`/appointments/${id}`, "success", "Your appointment is booked. A confirmation has been sent.");
+  const chosen = bookingFields(form);
+  const user = await requireUser(["client"], safeReturnPath(bookingPath(chosen)) ?? "/book");
+  const notes = str(form, "notes");
+  // The review step sends the client back to the free times if this one has gone.
+  const id = await attempt(() => bookAppointment(user, chosen.service, chosen.date, chosen.time, notes), bookingPath(chosen), { notes });
+  return go(`/appointments/${id}`, "success", "Your appointment is booked. A confirmation has been sent.", { booked: "yes" });
+}
+
+/** Goes back a step from the review and keeps the note. */
+export async function reviseBookingAction(step: "service" | "time", form: FormData) {
+  const { service, date } = bookingFields(form);
+  await requireUser(["client"]);
+  const notes = str(form, "notes").slice(0, LIMITS.note);
+  const draft = notes ? await saveNotice({ kind: "success", message: "", values: { notes } }) : undefined;
+  redirect(bookingPath(step === "service" ? { draft } : { service, date, draft }));
 }
 
 export async function cancelAction(form: FormData) {

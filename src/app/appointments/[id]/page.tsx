@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cancelAction, markAction } from "@/app/actions";
+import BookingConfirmed from "@/components/BookingConfirmed";
 import Shell from "@/components/Shell";
-import { Flash, StatusBadge, type SearchParams } from "@/components/ui";
+import { Flash, param, StatusBadge, type SearchParams } from "@/components/ui";
 import { canView, getAppointment } from "@/lib/appointments";
 import { requireUser } from "@/lib/auth";
 import { all } from "@/lib/db";
+import { readNotice } from "@/lib/notice";
 import { getNumberSetting } from "@/lib/settings";
 import { formatDateTime, formatStamp, formatTime, minutesBetween, nowLocal } from "@/lib/time";
 import { LIMITS } from "@/lib/validation";
+import "./confirmed.css";
 
 export default async function AppointmentDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SearchParams }) {
   const user = await requireUser();
@@ -22,6 +25,7 @@ export default async function AppointmentDetail({ params, searchParams }: { para
      WHERE e.appointment_id = ? ORDER BY e.id`,
     a.id,
   );
+  const notice = await readNotice(param(sp, "notice"));
   const now = nowLocal();
   const cutoff = getNumberSetting("cancellation_cutoff_hours");
   const isFuture = a.start_at > now;
@@ -42,7 +46,7 @@ export default async function AppointmentDetail({ params, searchParams }: { para
           <p className="muted mono">{a.reference_code}</p>
         </div>
       </div>
-      <Flash sp={sp} />
+      {notice?.values?.booked && a.status === "booked" ? <BookingConfirmed appointment={a} message={notice.message} /> : <Flash sp={sp} />}
       <div className="grid grid-2">
         <div className="card">
           <h2>Details</h2>

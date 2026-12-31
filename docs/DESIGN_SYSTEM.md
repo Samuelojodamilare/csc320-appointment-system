@@ -1,76 +1,107 @@
-# Design System — Premium Lavender
+# Design System — Vibrant Premium Lavender
 
 ## Approved direction
-A premium, light, modern scheduling product for general-purpose services. Use lavender and deep plum with warm, near-white surfaces. Make it original, restrained, calm and professional; do not copy proprietary interfaces or fall back to generic blue-and-white dashboards.
+A premium, light, modern scheduling product for general-purpose services. Use rich purple, lavender and deep plum on white and near-white surfaces, with restrained peach, mint and periwinkle accents that carry meaning. Make it original, restrained, calm and professional; do not copy proprietary interfaces or fall back to generic blue-and-white dashboards.
 
-### Visual reference
-![Landing page reference](design-references/landing-page-reference.png)
+### Brand
+| Item | Value |
+|---|---|
+| Product name | Temora, written "temora." in lowercase only in the wordmark (`Wordmark.tsx`); the dot is `rich` |
+| Tagline | Make time for what matters. |
+| Academic title | Appointment Scheduling and Management System (ASMS) |
+| Course | CSC 320 Software Laboratory — Group 10 |
 
-[The reference image](design-references/landing-page-reference.png) was supplied by the owner and guides every page. Take its composition, scale, spacing and depth; take colour from the tokens below. Its brand, sample text, dates, people and events are not OASMS content and must never appear in the application.
+These names live in `src/lib/brand.ts`; interface code reads them from there. The organisation name beside the wordmark is a setting an administrator controls. The database, cookies, environment variables, package and repository keep their existing names.
 
-| In the reference | In OASMS |
+### Layout patterns
+The owner's reference images guided these patterns. They show other companies' products, so they are kept out of the repository (`docs/design-references/` is ignored by Git) and are never to be reproduced.
+
+| Pattern | In Temora |
 |---|---|
 | Very large, tight, centred heading | Hero heading in two tones: charcoal, then primary |
 | Pill buttons, filled beside outlined | All `.btn` buttons |
-| Coloured panels with the product running off the edge | `.panel` and `.step-panel`: plum, lavender or mist, 28px radius, white product surface cut off at the bottom |
+| Coloured panels with the product running off the edge | `.panel` and `.step-panel`: tonal gradient, 28px radius, white product surface cut off at the bottom |
 | Booking card beside a month calendar | `SchedulePreview.tsx`, fed by live availability |
-| White page, wide margins, few borders | White sections 112px apart; one mist section |
-| Peach panel | Not used; the approved palette stays lavender and plum |
-
-### Supplementary references
-These refine single components. They do not replace the approved landing page, and none is to be reproduced.
-
-| Image | Taken from it | Left out |
-|---|---|---|
-| [Navigation](design-references/navigation-reference.png) | Larger, darker links and a stronger brand | Announcement bar, square buttons |
-| [Service card](design-references/service-card-reference.png) | Icon disc in a softly lit area, large title, quiet description | Charts, thick gradient borders |
-| [Calendar](design-references/calendar-reference.png) | Large bold dates, tinted open days, a legend in words, roomy time buttons | Peach tones, waitlist, provider photos |
-| [Mobile](design-references/mobile-reference.png) | Compact cards and tighter vertical rhythm | Phone frames, ratings, dark navy |
+| White page, wide margins, few borders | White sections 112px apart; one tinted section |
+| Service card | Icon disc in a softly lit area, large title, quiet description |
+| Calendar | Large bold dates, tinted open days, a legend in words, roomy time buttons |
+| Phone layout | Compact cards and tighter vertical rhythm |
 
 ## Status
-The foundation was built on Day 4 with the existing plain CSS architecture; Tailwind CSS is not used. The landing page (Checkpoint 1, Revision 2 with minor refinements) is approved. **It is the standard for every later page**: two-tone headings, Premium Lavender palette, product-led panels, the tinted calendar, pill buttons and the motion rules below. New pages reuse its classes and components instead of inventing variants.
+The foundation was built on Day 4 with the existing plain CSS architecture; Tailwind CSS is not used. The landing page (Checkpoint 1, Revision 2 with minor refinements) is approved. **It is the standard for every later page**: two-tone headings, Vibrant Premium Lavender palette, product-led panels, the tinted calendar, pill buttons and the motion rules below. New pages reuse its classes and components instead of inventing variants.
 
 | Part | Where |
 |---|---|
+| Brand names and wordmark | `src/lib/brand.ts`, `src/components/Wordmark.tsx`, `src/app/icon.svg` |
 | Tokens and shared classes | `src/app/globals.css` |
 | Landing page layout | `src/app/landing.css`, `src/app/page.tsx` |
 | Header, navigation, footer | `src/components/Shell.tsx`, `SiteMenu.tsx` |
 | Alert, badge, table, calendar tile | `src/components/ui.tsx` |
 | Loading states for buttons and links | `src/components/SubmitButton.tsx`, `LinkLabel.tsx` |
+| Booking steps, calendar, times and confirmation | `src/app/book/`, `BookingSteps.tsx`, `BookingCalendar.tsx`, `TimePicker.tsx`, `BookingConfirmed.tsx` |
 | Interactive schedule preview | `src/components/SchedulePreview.tsx` |
 | Service card and calendar styles, shared by landing and booking | `src/app/scheduling.css`, `src/components/ServiceCard.tsx`, `calendar.tsx` |
-| Service icons, chosen from the provider's own words | `src/lib/service-icons.ts`, `src/components/ServiceIcon.tsx` |
+| Service icons and colours, chosen from the provider's own words | `src/lib/service-icons.ts`, `src/components/ServiceIcon.tsx` |
 | Scroll reveal | `src/components/Reveal.tsx` |
 | Inter (Latin, self-hosted, SIL Open Font License) | `src/app/fonts/` |
 
-All pages use the new colours, type and shared components. Only the landing page has a new layout; the others follow at their checkpoints. Until Day 7, Provider and Admin keep a top navigation instead of the planned sidebar.
+All pages use the new colours, type and shared components. Only the landing page has a new layout; the others follow at their checkpoints. The booking pages (Day 5) follow it. Their layout and journey are approved; the Vibrant Premium Lavender colours and Temora branding await review. Until Day 7, Provider and Admin keep a top navigation instead of the planned sidebar.
 
 ## 1. Semantic colour tokens
 Define CSS variables centrally in `src/app/globals.css`, replacing the existing values. Keep existing class names where practical so working pages are not broken. Components must use semantic tokens rather than arbitrary hex values.
 
 | Token | Hex | Use |
 |---|---|---|
-| primary | #7661A8 | Primary actions, links, selected controls |
-| primary-hover | #66518F | Hover/pressed actions |
-| plum | #49375F | Headings and strong emphasis |
-| accent | #EAE3F5 | Selected backgrounds and subtle highlights |
-| background | #F6F3FA | Application canvas |
+| primary | #7546C9 | Primary actions, links, selected controls |
+| primary-hover | #5F34AD | Hover/pressed actions, active navigation text |
+| plum | #36204F | Headings and strong emphasis |
+| rich | #A278E8 | Decoration, borders of tinted items. Never text or white text on it |
+| accent | #E7DAFC | Selected backgrounds and subtle highlights |
+| accent-hover | #D9C6F9 | Hover on accent; borders of accent areas |
+| background | #F8F5FF | Application canvas |
 | surface | #FFFFFF | Cards, dialogs, inputs |
-| text | #302B35 | Main copy |
-| muted | #716B78 | Secondary copy |
-| border | #E7E1ED | Decorative dividers |
-| control-border | #8A7F98 | Input and interactive boundaries when needed |
-| focus | #7661A8 | Visible keyboard focus ring |
-| success-bg | #E5F3EB | Confirmed status |
-| success-text | #276749 | Confirmed text |
-| warning-bg | #FFF2DE | Warnings and no-show status |
-| warning-text | #875A16 | Warning text |
-| danger-bg | #FCE9EA | Cancelled and error states |
-| danger-text | #A33B45 | Error text |
-| neutral-bg | #EFEAF5 | Completed status |
-| neutral-text | #49375F | Completed text |
+| text | #2A1F38 | Main copy |
+| muted | #66597A | Secondary copy |
+| border | #E5DBF6 | Decorative dividers |
+| control-border | #8872A8 | Input and interactive boundaries when needed |
+| focus | #7546C9 | Visible keyboard focus ring |
+| success-bg / success-text | #D5F4E4 / #12633F | Confirmed status |
+| warning-bg / warning-text | #FFEACB / #7D4A08 | Warnings and no-show status |
+| danger-bg / danger-text | #FFE2E6 / #AD2840 | Cancelled and error states |
+| neutral-bg / neutral-text | #ECE2FC / #36204F | Completed status |
 
-Primary buttons use white text; headings use plum or charcoal. Use accent for selected date/slot backgrounds with dark text and a clear border. Use non-colour cues (labels, checkmarks, icons) for state. Do not invent a pending status; the stored value `booked` is displayed as Confirmed. Check text contrast (WCAG AA: 4.5:1 normal, 3:1 large) and meaningful control/focus contrast (3:1); adjust tokens centrally if needed. Do not use pale lavender for readable text. On `accent` backgrounds use `plum` or `text`: `primary` (4.15:1) and `muted` (4.12:1) fall below 4.5:1 there.
+### Accents
+Each accent has a tint (`-bg`), a middle tone that holds a white icon (`-mid`) and an ink that is readable on the tint and on white (`-ink`).
+
+| Accent | bg | mid | ink | Meaning |
+|---|---|---|---|---|
+| Lavender | #E7DAFC | #8B5BE0 | #5F34AD | General, today, health services |
+| Peach | #FFE4D6 | #D9652F | #9C4115 | Reminders, cancelled counts, fitness and hands-on services |
+| Mint | #D5F4E8 | #179070 | #0D6650 | Done, confirmed, counselling and finance services |
+| Periwinkle | #DFE5FF | #6072E4 | #3A4CB4 | Upcoming and schedule, advising, legal and computer services |
+
+Add `hue-peach`, `hue-mint`, `hue-periwinkle` or `hue-lavender` to an element and use `--hue-bg`, `--hue-mid` and `--hue-ink` inside it. A service gets its icon and colour together from `service-icons.ts`, so it looks the same everywhere.
+
+- Accents mark icons, service cards, dashboard counts and small highlights. Buttons, links, selected states and navigation stay purple. Counts with no such meaning stay white.
+- Colour never carries meaning alone; a label or icon is always present.
+- No more than one strong purple area per view section, and no solid dark plum panels. The booking summary is a white card with a purple header.
+
+### Gradients
+Tonal only (within one colour, or lavender into periwinkle), and always over a solid fallback colour: `--strong` for headers and strong panels, `--sheen` over `primary` for buttons and selected states.
+
+### Measured contrast
+| Pair | Ratio |
+|---|---|
+| White on primary; on the lightest part of a button; of a strong panel | 6.04; 4.92; 5.62 |
+| Primary on background; on accent | 5.61; 4.55 |
+| Muted on white; background; accent | 6.41; 5.95; 4.83 |
+| Accent inks on their tints: peach, mint, periwinkle | 5.45; 5.91; 5.84 |
+| White icon on accent middle tones (lowest, peach) | 3.59 (icons need 3) |
+| Status text on its background (lowest, danger) | 5.48 |
+| Control border on white; on background; on accent | 4.18; 3.88; 3.15 (controls need 3) |
+| Rich on white | 3.29, so decoration only |
+
+Primary buttons use white text; headings use plum or charcoal. Use accent for selected date/slot backgrounds with dark text and a clear border. Use non-colour cues (labels, checkmarks, icons) for state. Do not invent a pending status; the stored value `booked` is displayed as Confirmed. Check text contrast (WCAG AA: 4.5:1 normal, 3:1 large) and meaningful control/focus contrast (3:1); adjust tokens centrally if needed. Do not use pale lavender for readable text. On `accent`, prefer `plum`, `text` or `primary-hover`; `primary` (4.55:1) passes narrowly.
 
 ## 2. Type and spacing
 Inter with system sans-serif fallback. Use 32/40px semibold page titles on desktop, 24/32px on mobile; 20/28px section titles; 16/24px card titles; 14–16px body; 12–14px metadata; 14px medium labels/buttons. Use tabular numerals for time and counts. The landing hero scales from 42px on phones to 84px on desktop, line height 1.02, letter spacing -0.05em; landing section headings scale from 30px to 48px. Two-tone headings use `text` and `primary`, on white or `background` only. Avoid all-caps paragraphs and excessive weight changes.
@@ -79,7 +110,7 @@ Inter with system sans-serif fallback. Use 32/40px semibold page titles on deskt
 
 ## 3. Layout system
 - Client and public content max width 1120px; public top navigation 80px tall with 16px links; signed-in navigation 72px with 15px links.
-- Provider and Admin desktop sidebar 240px with text and Lucide icons, white surface, current item tinted lavender. Top bar 64px, main content flexible.
+- Provider and Admin desktop sidebar 240px with text and Lucide icons, white surface, current item tinted lavender with a `rich` outline and `primary-hover` text. Top bar 64px, main content flexible.
 - Below 1024px sidebar becomes labelled menu/drawer; below 768px booking grid and dashboard sections stack. Desktop booking: selection column plus 320px summary; on mobile summary follows inputs.
 - Service grid: three columns desktop, two tablet, one mobile. Admin metrics: four, two, then one or two according to readable width. Tables may scroll within a labelled region or become cards. No page-level horizontal overflow at 360px.
 - Use images selectively for landing/service discovery only if useful. Prefer original or licensed realistic professional-service imagery; never add fabricated endorsements or decorative photos to admin screens.
@@ -90,11 +121,11 @@ Inter with system sans-serif fallback. Use 32/40px semibold page titles on deskt
 | Button | Primary filled, secondary outlined, ghost, destructive; 44px tall, 54px for the main action, at least 44px touch targets where practical; hover/pressed/focus/disabled/loading. Loading preserves width and disables duplicate submit. |
 | Field | Visible label, required indicator where needed, 44px control, helper/error linked to input; preserve typed values on recoverable failure. |
 | Card | White surface, light border; use heading, essentials and one main action; no fake links. |
-| Service card | Icon disc in a lavender area (a side strip on phones), 20px name, provider, duration and place, next free time in 16px; the whole card is one link. |
+| Service card | Icon disc in an area of the service's colour (a side strip on phones), 20px name, provider, duration and place, next free time in 16px; the whole card is one link. |
 | Badge | Confirmed green, Completed neutral/plum, Cancelled red, No show amber; always text. |
 | Calendar | 18px semibold dates and 14px counts. Open days are tinted with the number of free times; the selected day is solid primary with white text; closed days are plain and muted; today is underlined. A legend explains this in words. On phones cells are 56px tall and show only the number; past days disabled; keyboard operable; don't claim future dates unavailable until checked. |
 | Slot selector | Group by morning/afternoon when useful; show actual server-returned slots, explicit selected state, provider/time zone visible. On conflict remove stale slot and return to selection. |
-| Step indicator | Service → Date & time → Review; highlight current step with text and accessible label. Back preserves input; changing service/date invalidates stale slots. |
+| Step indicator | Service → Date and time → Review; finished steps show a check and link back; highlight current step with text and accessible label. Back preserves input; changing service/date invalidates stale slots. |
 | Dialog/drawer | Labelled title, Escape, visible close, focus trap/return; cancellation confirms consequences. On phone use full-width panel if needed. |
 | Table | Clear headers, 14px text, status label, explicit row actions, filters, loading/empty/error; no fake sorting/pagination. |
 | Skeleton | Match final layout; show state without shifting controls; honour reduced motion. |
@@ -115,7 +146,9 @@ Motion shows where things come from and what changed. It uses CSS only, with `In
 | Button | Colour 0.2s, arrow moves 4px, press scales to 0.97 |
 | Mobile menu | Fades and slides 8px; a closed menu cannot be reached by keyboard |
 | Loading | Spinner replaces the arrow or label, and "Loading" or "Please wait" is announced |
-| Booking steps and confirmation | To be built with those screens on Day 5: short fade between steps, one check mark on success |
+| Booking steps | Each step rises in over 0.45s and the progress line fills; the new title takes keyboard focus |
+| Booking choices | Times fade in for a new day; the summary value pops when it changes |
+| Booking confirmation | One check mark draws itself, once |
 
 Animate `transform` and `opacity`; use `--ease` for movement. Nothing loops except loading indicators. With `prefers-reduced-motion`, entrances, reveals and lifts are off and loading becomes a slow fade. Without JavaScript all content is visible.
 

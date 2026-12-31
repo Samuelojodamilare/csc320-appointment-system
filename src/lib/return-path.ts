@@ -3,6 +3,14 @@
 
 const BOOKING_PATH = /^\/book(\?service=\d{1,9}(&date=\d{4}-\d{2}-\d{2}(&time=\d{2}:\d{2})?)?)?$/;
 
+/** Address of a booking step. "draft" is the id of a saved note; "page" only turns the calendar. */
+export function bookingPath(step: { service?: string | number; date?: string; time?: string; draft?: string; page?: number }): string {
+  const query = Object.entries(step)
+    .filter(([, value]) => value !== undefined && value !== "")
+    .map(([key, value]) => `${key}=${encodeURIComponent(String(value)).replaceAll("%3A", ":")}`);
+  return query.length > 0 ? `/book?${query.join("&")}` : "/book";
+}
+
 /** Returns the path when it is a booking page, otherwise null. */
 export const safeReturnPath = (path: string): string | null => (BOOKING_PATH.test(path) ? path : null);
 

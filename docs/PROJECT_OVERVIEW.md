@@ -1,7 +1,7 @@
 # Project Overview
 
 ## 1. Project title
-OASMS — Online Appointment Scheduling and Management System, with a planned AI-assisted booking enhancement.
+Temora — Appointment Scheduling and Management System (ASMS), with a planned AI-assisted booking enhancement.
 
 This is a group project: CSC 320 Software Laboratory — Group 10, with a two-week development timeframe.
 
@@ -34,7 +34,7 @@ To deliver a secure, easy-to-use appointment scheduling application that reduces
 | Email | Partial: recorded in the outbox, not delivered |
 | Admin users, settings, reports and appointment list | Implemented; improvements planned |
 | Automated tests in the repository | Implemented; extended as features change |
-| Premium Lavender interface | Not implemented; approved and planned |
+| Vibrant Premium Lavender interface | Tokens applied everywhere; landing and booking redesigned; other pages planned |
 | AI booking assistant | Not implemented; planned enhancement |
 
 ## 6. Boundaries

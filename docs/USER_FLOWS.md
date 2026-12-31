@@ -3,13 +3,14 @@
 These flows match the existing application. Planned changes are marked.
 
 ## 1. Client booking
-Landing → register or sign in → Dashboard → Book appointment → choose service → choose date → choose a free time and add an optional note → Confirm booking → server recheck and save → appointment page with reference.
+Landing → register or sign in → Dashboard → Book appointment → choose service → choose day and free time → review and add an optional note → Confirm booking → server recheck and save → appointment page with reference.
 
-- **Planned:** a separate review step between choosing a time and confirming, with no time preselected.
+- **No time is preselected,** and nothing is saved before Confirm booking.
+- **Going back** from the review to change the service or time keeps the note.
 - **No slots:** the reason is shown and the client chooses another date.
-- **Slot taken:** nothing is saved; refreshed times are shown.
+- **Slot taken:** nothing is saved; refreshed times are shown and the note is kept.
 - **Changing service or date** loads new times and discards the old selection.
-- **Not signed in, or session expired:** opening a booking page asks the client to log in or register, then returns to the chosen service and day. **Planned:** also keep the chosen time and note when the session expires during confirmation.
+- **Not signed in, or session expired:** opening a booking page asks the client to log in or register, then returns to the chosen service, day and time. If the session expires during confirmation the note is not kept.
 
 ## 2. Managing an appointment
 My appointments → Upcoming, History or All → View.

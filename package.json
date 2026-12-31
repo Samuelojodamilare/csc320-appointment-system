@@ -2,7 +2,7 @@
   "name": "csc320-appointment-system",
   "version": "1.0.0",
   "private": true,
-  "description": "OASMS - Online Appointment Scheduling and Management System (CSC 320 Software Laboratory — Group 10)",
+  "description": "Temora - Appointment Scheduling and Management System (ASMS) (CSC 320 Software Laboratory — Group 10)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

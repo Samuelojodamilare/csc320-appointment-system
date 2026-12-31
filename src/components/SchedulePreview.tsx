@@ -72,7 +72,7 @@ export default function SchedulePreview({ services, dates, timeLabels, today, so
 
   return (
     <div className="preview">
-      <section className="panel panel-plum rise" style={{ "--i": 4 } as React.CSSProperties} aria-labelledby="preview-title">
+      <section className="panel panel-strong rise" style={{ "--i": 4 } as React.CSSProperties} aria-labelledby="preview-title">
         <h2 id="preview-title">Find your time</h2>
         <div className="booking-card" ref={card}>
           <label htmlFor="preview-service">Service</label>

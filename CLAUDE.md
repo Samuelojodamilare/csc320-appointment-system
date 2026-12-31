@@ -1,6 +1,6 @@
 # Claude Code — project instructions
 
-OASMS is an **existing, working application**. Improve and complete it; do not rebuild it.
+Temora is an **existing, working application**. Improve and complete it; do not rebuild it.
 
 1. Read [AGENTS.md](AGENTS.md) in full before implementation. It is the authoritative development contract.
 2. Read the documents it links that are relevant to the task, and inspect the existing code, before editing.

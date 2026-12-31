@@ -1,8 +1,10 @@
 import { Bell, CalendarCheck, LogOut } from "lucide-react";
 import Link from "next/link";
 import { logoutAction } from "@/app/actions";
+import Wordmark from "@/components/Wordmark";
 import SiteMenu, { type NavLink } from "@/components/SiteMenu";
 import { one } from "@/lib/db";
+import { BRAND } from "@/lib/brand";
 import { getSettings } from "@/lib/settings";
 import type { Role, User } from "@/lib/types";
 
@@ -47,7 +49,7 @@ export default function Shell({ user, fullWidth = false, children }: { user: Use
             <span className="brand-mark">
               <CalendarCheck size={18} aria-hidden />
             </span>
-            OASMS
+            <Wordmark />
             <span className="brand-org">{org}</span>
           </Link>
           <SiteMenu links={user ? LINKS[user.role] : PUBLIC_LINKS} unread={unread}>
@@ -91,8 +93,12 @@ export default function Shell({ user, fullWidth = false, children }: { user: Use
       </main>
       <footer className="foot">
         <div className="foot-inner">
-          <span>OASMS · Online Appointment Scheduling and Management System</span>
-          <span>CSC 320 Software Laboratory — Group 10</span>
+          <span>
+            <strong>{BRAND.name}</strong> · {BRAND.tagline}
+          </span>
+          <span>
+            {BRAND.project} · {BRAND.course}
+          </span>
         </div>
       </footer>
     </>

@@ -1,4 +1,4 @@
--- OASMS database schema (SQLite)
+-- Temora database schema (SQLite)
 
 CREATE TABLE IF NOT EXISTS users (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,

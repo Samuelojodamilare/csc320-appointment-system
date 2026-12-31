@@ -5,12 +5,12 @@ import LinkLabel from "@/components/LinkLabel";
 import Reveal from "@/components/Reveal";
 import SchedulePreview, { type PreviewDate, type PreviewService } from "@/components/SchedulePreview";
 import ServiceCard from "@/components/ServiceCard";
-import ServiceIcon from "@/components/ServiceIcon";
+import ServiceIcon, { serviceHue } from "@/components/ServiceIcon";
 import Shell from "@/components/Shell";
 import { getCurrentUser } from "@/lib/auth";
 import { calendarWeeks, listBookableServices, nextOpenDays, SEARCH_DAYS, type BookableService, type OpenDay } from "@/lib/openings";
 import { getNumberSetting, getReminderHours, getSettings } from "@/lib/settings";
-import { dateParts, formatDayMonth, formatTime, todayLocal } from "@/lib/time";
+import { dateParts, formatDayMonth, formatPeriod, formatTime, todayLocal } from "@/lib/time";
 import "./scheduling.css";
 import "./landing.css";
 
@@ -56,7 +56,9 @@ export default async function Home() {
           <Preview offers={offers}>
             {reminders.length > 0 && (
               <p className="reminder-chip">
-                <BellRing size={18} aria-hidden />
+                <span className="hue-disc hue-peach">
+                  <BellRing size={18} aria-hidden />
+                </span>
                 <span>In-app reminders {listOf(reminders)} before</span>
               </p>
             )}
@@ -102,19 +104,19 @@ export default async function Home() {
             </p>
           </Reveal>
           <Reveal as="ol" className="step-panels">
-            <li className="step-panel">
+            <li className="step-panel hue-periwinkle">
               <h3>1. Choose a service</h3>
               <p>Compare what each provider offers, how long it takes and where it happens.</p>
               <div className="step-art" aria-hidden>
                 {offers.slice(0, 3).map(({ service: s }) => (
-                  <span className="art-row" key={s.id}>
-                    <ServiceIcon name={s.name} details={`${s.specialty} ${s.description}`} size={18} />
+                  <span className={`art-row ${serviceHue(s)}`} key={s.id}>
+                    <ServiceIcon service={s} size={18} />
                     {s.name}
                   </span>
                 ))}
               </div>
             </li>
-            <li className="step-panel step-panel-mid">
+            <li className="step-panel">
               <h3>2. Pick a free time</h3>
               <p>Every time is checked again when you confirm, so two people cannot take the same slot.</p>
               <div className="step-art art-times" aria-hidden>
@@ -123,7 +125,7 @@ export default async function Home() {
                 ))}
               </div>
             </li>
-            <li className="step-panel">
+            <li className="step-panel hue-mint">
               <h3>3. Get your confirmation</h3>
               <p>Everything about your appointment is saved in your account.</p>
               <div className="step-art" aria-hidden>
@@ -148,21 +150,27 @@ export default async function Home() {
           </Reveal>
           <Reveal as="ul" className="after-list">
             <li>
-              <CalendarClock size={24} strokeWidth={1.75} aria-hidden />
+              <span className="hue-disc hue-periwinkle">
+                <CalendarClock size={22} aria-hidden />
+              </span>
               <div>
                 <h3>Move or cancel it yourself</h3>
                 <p>{cutoff > 0 ? `Change your appointment online up to ${plural(cutoff, "hour")} before it starts.` : "Change your appointment online at any time before it starts."}</p>
               </div>
             </li>
             <li>
-              <BellRing size={24} strokeWidth={1.75} aria-hidden />
+              <span className="hue-disc hue-peach">
+                <BellRing size={22} aria-hidden />
+              </span>
               <div>
                 <h3>Get reminded in the app</h3>
                 <p>{reminders.length > 0 ? `Reminders are set for ${listOf(reminders)} before your appointment.` : "Updates about your appointment appear in your account."}</p>
               </div>
             </li>
             <li>
-              <History size={24} strokeWidth={1.75} aria-hidden />
+              <span className="hue-disc">
+                <History size={22} aria-hidden />
+              </span>
               <div>
                 <h3>Look back at every visit</h3>
                 <p>Each appointment keeps its full history: when it was booked, moved, cancelled or completed.</p>
@@ -223,7 +231,6 @@ function Preview({ offers, children }: { offers: Offer[]; children: React.ReactN
   const services: PreviewService[] = offers.map(({ service: s, days }) => ({ id: s.id, name: s.name, provider: s.provider_name, minutes: s.duration_minutes, location: s.location, days }));
   const dates: PreviewDate[] = calendarWeeks().map((date) => ({ date, ...dateParts(date), label: formatDayMonth(date) }));
   const times = new Set(offers.flatMap((o) => o.days.flatMap((d) => d.slots)));
-  const [first, last] = [dates[0], dates[dates.length - 1]];
   return (
     <SchedulePreview
       services={services}
@@ -231,7 +238,7 @@ function Preview({ offers, children }: { offers: Offer[]; children: React.ReactN
       timeLabels={Object.fromEntries([...times].map((t) => [t, formatTime(t)]))}
       today={todayLocal()}
       soonestId={soonest.service.id}
-      period={`${first.day} ${first.month} to ${last.day} ${last.month} ${last.date.slice(0, 4)}`}
+      period={formatPeriod(dates.map((d) => d.date))}
     >
       {children}
     </SchedulePreview>

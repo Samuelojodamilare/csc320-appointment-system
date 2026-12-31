@@ -4,14 +4,14 @@
 Verify that booking workflows are correct, secure and usable, focusing on access control, slot calculation, overlapping bookings and, later, the AI hand-off.
 
 ## 2. Current state
-| Command | What it does | Result on Day 4 |
+| Command | What it does | Result on Day 5 |
 |---|---|---|
-| `npm test` | 96 unit, database and script tests, including races between separate processes | 96 passed, 0 failed, 0 skipped |
-| `npm run test:workflow` | Builds the app, then runs 141 checks through real forms and different configurations | 141 passed, 0 failed, 0 skipped |
+| `npm test` | 99 unit, database and script tests, including races between separate processes | 99 passed, 0 failed, 0 skipped |
+| `npm run test:workflow` | Builds the app, then runs 154 checks through real forms and different configurations | 154 passed, 0 failed, 0 skipped |
 | `npm run typecheck` | TypeScript check | Passed |
 
-- The runner reports 145 for the workflow suite, because it also counts the four enclosing tests.
-- The workflow suite keeps all 61 Day 1 baseline checks.
+- The runner reports 158 for the workflow suite, because it also counts the four enclosing tests.
+- The workflow suite keeps all 61 Day 1 baseline checks. Since Day 5 the booking ones pass through the review step; what they assert is unchanged.
 - The [documentation page](documentation-page/index.html) reports 22 earlier scenarios as passed. That script is not in the repository, so those results cannot be reproduced from it.
 
 ## 3. Approach
@@ -70,6 +70,9 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | BOOK-09 | Deactivated provider booked directly | Refused | Pass (D2 fixed) |
 | BOOK-10 | Note over 500 characters sent directly | Refused | Pass (D4 fixed) |
 | BOOK-11 | Impossible date sent directly | Clear message | Pass (D5 fixed) |
+| BOOK-13 | Choose a time | Review shows the details; nothing saved until confirmed; confirmation shown once | Pass |
+| BOOK-14 | Time taken while reviewing | Returned to refreshed times; note kept, and only in the same browser | Pass (D16, this form) |
+| BOOK-15 | Session ends before confirming | Log in, then back to the chosen time | Pass |
 | RES-01 | Reschedule to a free slot | Moved and logged | Pass |
 | RES-02 | Reschedule to a taken slot | Refused; original unchanged | Pass |
 | CLOSE-01 | Provider closes a started appointment | Status updated | Pass |

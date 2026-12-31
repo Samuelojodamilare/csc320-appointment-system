@@ -100,12 +100,24 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   const free = client.slots();
   await check("free slots are shown", free.length > 0);
   await fatima.get(`/book?service=1&date=${D1}`);
+  await fatima.pickTime(free[1]);
   const oldPage = fatima.form("Confirm booking");
-  await client.submit("Confirm booking", { time: free[1], notes: "Workflow test" });
+  await client.pickTime(free[1]);
+  await check("the review step shows the choice before anything is saved", ["General consultation", "Dr. Amaka Obi", "Confirm booking", "Nothing is booked until you confirm"].every((t) => client.text.includes(t)) && client.slots().join() === free[1] && !db("SELECT 1 FROM appointments WHERE start_at = ? AND service_id = 1", `${D1}T${free[1]}`));
+  await client.submit("Confirm booking", { notes: "Workflow test" });
   const id = client.url.match(/appointments\/(\d+)/)?.[1];
   await check("booking is confirmed", id && client.text.includes("Your appointment is booked"), client.url);
-  await fatima.submit(oldPage, { time: free[1] });
+  await check("the confirmation shows the reference and time", client.text.includes("all set") && client.text.includes(db("SELECT reference_code FROM appointments WHERE id = ?", id).reference_code));
+  await client.get(`/appointments/${id}`);
+  await check("the confirmation is shown only once", !client.text.includes("all set"));
+  await fatima.submit(oldPage, { time: free[1], notes: "Keep this note" });
   await check("double booking from an old page is refused", fatima.text.includes("no longer free"));
+  await check("a refused booking returns to the free times with the taken one gone", fatima.slots().length > 0 && !fatima.slots().includes(free[1]) && !/name="time"[^>]*checked/.test(fatima.html));
+  const draft = fatima.html.match(/name="draft" value="([^"]+)"/)?.[1];
+  await fatima.get(`/book?service=1&date=${D1}&time=${free[2]}&draft=${draft}`);
+  await check("D16: the note is kept when another time is chosen", /<textarea[^>]*>\s*Keep this note<\/textarea>/.test(fatima.html) && !fatima.text.includes("no longer free"));
+  await client.get(`/book?service=1&date=${D1}&draft=${draft}`);
+  await check("a note cannot be read from another browser", !client.html.includes("Keep this note"));
   await fatima.get(`/book?service=1&date=${D1}`);
   await check("a taken slot disappears", !fatima.slots().includes(free[1]));
 
@@ -165,8 +177,9 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await client.get("/book");
   await check("clients see the new service", client.text.includes("Workflow service"));
   await client.get(`/book?service=${db("SELECT id FROM services WHERE name = 'Workflow service'").id}&date=${D2}`);
-  const hiddenPage = client.form("Confirm booking");
   const hiddenTime = client.slots()[0];
+  await client.pickTime(hiddenTime);
+  const hiddenPage = client.form("Confirm booking");
   await provider.get(AV);
   await provider.submit(provider.rowForm("Workflow service"));
   await client.get("/book");
@@ -204,7 +217,8 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await save({ cancellation_cutoff_hours: "720" });
   await check("settings are saved", admin.text.includes("Settings saved"));
   await client.get(`/book?service=1&date=${D1}`);
-  await client.submit("Confirm booking", { time: client.slots()[0] });
+  await client.pickTime(client.slots()[0]);
+  await client.submit("Confirm booking");
   await check("the client cutoff follows the settings", client.text.includes("can no longer be changed online"));
   await save({});
 
@@ -220,8 +234,9 @@ test("workflows", { timeout: 90_000 }, async (t) => {
 
   // ---- Double submission ----
   await fatima.get(`/book?service=1&date=${D2}`);
-  const twice = fatima.form("Confirm booking");
   const time = fatima.slots()[0];
+  await fatima.pickTime(time);
+  const twice = fatima.form("Confirm booking");
   const tabs = [visitor(), visitor(), visitor()];
   for (const tab of tabs) tab.cookie = fatima.cookie;
   await Promise.all(tabs.map((tab) => tab.submit(twice, { time })));
@@ -239,8 +254,9 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await save({});
 
   await fatima.get(`/book?service=3&date=${D1}`);
-  const bakarePage = fatima.form("Confirm booking");
   const bakareTime = fatima.slots()[0];
+  await fatima.pickTime(bakareTime);
+  const bakarePage = fatima.form("Confirm booking");
   await admin.get("/admin/users");
   await admin.submit(admin.rowForm("t.bakare@demo.test"));
   await fatima.submit(bakarePage, { time: bakareTime });
@@ -249,10 +265,13 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await admin.submit(admin.rowForm("t.bakare@demo.test"));
 
   await fatima.get(`/book?service=1&date=${D1}`);
-  await fatima.submit("Confirm booking", { time: fatima.slots()[0], notes: "x".repeat(501) });
+  await fatima.pickTime(fatima.slots()[0]);
+  await fatima.submit("Confirm booking", { notes: "x".repeat(501) });
+  await check("D16: an overlong note is returned to be shortened", fatima.html.includes("x".repeat(501)) && fatima.text.includes("Confirm booking"));
   await check("D4: a 501-character note is refused", fatima.text.includes("500 characters") && db("SELECT MAX(LENGTH(notes)) AS n FROM appointments").n <= 500);
 
   await fatima.get(`/book?service=1&date=${D1}`);
+  await fatima.pickTime(fatima.slots()[0]);
   const [y, m] = day(0).split("-").map(Number);
   const impossible = `${m === 12 ? y + 1 : y}-${String((m % 12) + 1).padStart(2, "0")}-00`;
   await fatima.submit("Confirm booking", { date: impossible, time: "10:00" });
@@ -294,7 +313,8 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await check("D15: a 121-character location is refused", admin.text.includes("120 characters") && !account(newUser.email));
 
   await fatima.get(`/book?service=1&date=${D1}`);
-  await fatima.submit("Confirm booking", { time: fatima.slots()[0] });
+  await fatima.pickTime(fatima.slots()[0]);
+  await fatima.submit("Confirm booking");
   const longId = fatima.url.match(/appointments\/(\d+)/)[1];
   await fatima.submit('name="reason"', { reason: "x".repeat(501) });
   await check("D15: a 501-character cancellation reason is refused", fatima.text.includes("500 characters") && db("SELECT status FROM appointments WHERE id = ?", longId).status === "booked");
@@ -352,13 +372,34 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await check("after logging in the visitor returns to the chosen service and day", v.url === offer && v.slots().length > 0, `${v.url} ${first}`);
   await check("no booking time is chosen for the client", !/name="time"[^>]*checked/.test(v.html) && !/checked[^>]*name="time"/.test(v.html));
   const slot = v.slots().at(-1);
-  const checkedTimes = (html) => (html.match(/<input[^>]*name="time"[^>]*>/g) ?? []).filter((i) => /\schecked/.test(i)).map((i) => i.match(/value="([^"]+)"/)[1]);
   const picker = visitor();
   await picker.get(`${offer}&time=${slot}`);
   await picker.submit('name="password"', { email: "fatima@demo.test", password: "password123" });
-  await check("a time chosen on the landing page survives logging in", picker.url === `${offer}&time=${slot}` && checkedTimes(picker.html).join() === slot, `${picker.url} ${checkedTimes(picker.html)}`);
+  await check("a time chosen on the landing page survives logging in", picker.url === `${offer}&time=${slot}` && picker.slots().join() === slot && picker.text.includes("Confirm booking"), `${picker.url} ${picker.slots()}`);
   await picker.get(`${offer}&time=03:07`);
-  await check("a chosen time that is not free is explained and not selected", picker.text.includes("no longer free") && checkedTimes(picker.html).length === 0);
+  await check("a chosen time that is not free is explained and not selected", picker.text.includes("no longer free") && picker.slots().length > 1 && !/name="time"[^>]*checked/.test(picker.html));
+
+  // ---- Day 5: booking steps ----
+  await save({ booking_horizon_days: "90" });
+  await picker.get("/book?service=1");
+  await check("booking opens on the first day with free times", picker.slots().length > 0 && /aria-current="true"/.test(picker.html));
+  const later = picker.html.match(/<a[^>]*aria-label="Later weeks"[^>]*>/)?.[0].match(/href="([^"]+)"/)?.[1].replaceAll("&amp;", "&");
+  const before = picker.slots().join();
+  await picker.get(later ?? "/book");
+  await check("turning the calendar keeps the chosen day", later && picker.slots().join() === before && !/aria-current="true"/.test(picker.html), later);
+  await picker.get("/book?service=1&page=999");
+  await check("a calendar page beyond the booking limit shows the last one", picker.status === 200 && !picker.html.includes('aria-label="Later weeks"'));
+  await save({});
+  await picker.get("/book?service=1&page=x");
+  await check("a nonsense calendar page is ignored", picker.status === 200 && picker.slots().length > 0);
+  await picker.get(`/book?service=1&date=not-a-date&time=${slot}`);
+  await check("a time without a valid date never reaches the review", !picker.text.includes("Confirm booking"));
+  await picker.get(offer);
+  await picker.pickTime(slot);
+  const expired = picker.form("Confirm booking");
+  const signedOut = visitor();
+  await signedOut.submit(expired);
+  await check("confirming after the session ends asks to log in and keeps the time", signedOut.url.startsWith("/login?next=") && decodeURIComponent(signedOut.url).includes(`time=${slot}`), signedOut.url);
   await fatima.get("/login?next=%2Fbook");
   await check("a signed-in client following a login link goes to booking", fatima.url === "/book", fatima.url);
 
