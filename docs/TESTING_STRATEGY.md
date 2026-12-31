@@ -4,13 +4,13 @@
 Verify that booking workflows are correct, secure and usable, focusing on access control, slot calculation, overlapping bookings and, later, the AI hand-off.
 
 ## 2. Current state
-| Command | What it does | Result on Day 5 |
+| Command | What it does | Result on Day 6 |
 |---|---|---|
-| `npm test` | 99 unit, database and script tests, including races between separate processes | 99 passed, 0 failed, 0 skipped |
-| `npm run test:workflow` | Builds the app, then runs 154 checks through real forms and different configurations | 154 passed, 0 failed, 0 skipped |
+| `npm test` | 109 unit, database and script tests, including races between separate processes | 109 passed, 0 failed, 0 skipped |
+| `npm run test:workflow` | Builds the app, then runs 174 checks through real forms and different configurations | 174 passed, 0 failed, 0 skipped |
 | `npm run typecheck` | TypeScript check | Passed |
 
-- The runner reports 158 for the workflow suite, because it also counts the four enclosing tests.
+- The runner reports 178 for the workflow suite, because it also counts the four enclosing tests.
 - The workflow suite keeps all 61 Day 1 baseline checks. Since Day 5 the booking ones pass through the review step; what they assert is unchanged.
 - The [documentation page](documentation-page/index.html) reports 22 earlier scenarios as passed. That script is not in the repository, so those results cannot be reproduced from it.
 
@@ -82,6 +82,11 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | REM-03 | Endpoint with no safe secret configured | `503` for every request | Pass (D7 fixed) |
 | REM-04 | Scripts with settings in `.env.local` | Settings used; terminal values win | Pass (D8 fixed) |
 | DASH-01 | 12 upcoming appointments | Client and Provider counts show 12 | Pass (D10 fixed) |
+| DASH-02 | Client dashboard | Own appointments only, in order; counts match the database | Pass |
+| DASH-03 | New client's dashboard | Zero counts and a route to booking | Pass |
+| DASH-04 | Appointments cannot be loaded | That section shows an error with Try again; the rest works | Pass (checked by hand) |
+| PROF-01 | Change name, sending another email and role | Only the name changes, for each role | Pass |
+| PROF-02 | Change password | Needs the current one; other devices logged out | Pass |
 | ADMIN-01 | View all appointments | All clients shown | Pass |
 | ADMIN-02 | Add a provider | Provider can log in | Pass |
 | ADMIN-03 | Change the cutoff | Applied to clients | Pass |
@@ -98,6 +103,7 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 |---|---|---|
 | UI-01 | 360, 768 and 1280px | No page overflow or clipped controls |
 | UI-02 | Keyboard only | Visible focus; dialogs close with Escape and return focus |
+| UI-09 | Account menu, each role | Opens with click, Enter or Down arrow; arrows, Home and End move; Escape, outside click or an action closes it; focus returns to the button |
 | UI-03 | Controls and status badges | Consistent tokens, text labels and readable contrast |
 | UI-04 | Loading, empty and error states | Clear message and recovery |
 | UI-05 | Rapid clicks on Confirm booking | One appointment |

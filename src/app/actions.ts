@@ -7,6 +7,7 @@ import { getDb, one, run, transaction } from "@/lib/db";
 import { clearLoginFailures, loginPausedMinutes, recordLoginFailure } from "@/lib/login-limit";
 import { saveNotice } from "@/lib/notice";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { changeName, changePassword } from "@/lib/profile";
 import { runReminders } from "@/lib/reminders";
 import { bookingPath, safeReturnPath, withReturnPath } from "@/lib/return-path";
 import { DEFAULT_SETTINGS, saveSetting, validateSettings } from "@/lib/settings";
@@ -86,6 +87,20 @@ export async function registerAction(form: FormData) {
 export async function logoutAction() {
   await endSession();
   redirect("/login");
+}
+
+export async function changeNameAction(form: FormData) {
+  const user = await requireUser();
+  const name = str(form, "full_name");
+  await attempt(() => changeName(user, name), "/profile", { full_name: name });
+  return go("/profile", "success", "Your name has been updated.");
+}
+
+export async function changePasswordAction(form: FormData) {
+  const user = await requireUser();
+  await attempt(() => changePassword(user, { current: str(form, "current"), password: str(form, "password"), confirm: str(form, "confirm") }), "/profile");
+  await startSession(user.id);
+  return go("/profile", "success", "Your password has been changed. Other devices have been logged out.");
 }
 
 // ---------- Appointments ----------

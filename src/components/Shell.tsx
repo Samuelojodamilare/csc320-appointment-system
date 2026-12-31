@@ -1,6 +1,7 @@
-import { Bell, CalendarCheck, LogOut } from "lucide-react";
+import { Bell, CalendarCheck, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { logoutAction } from "@/app/actions";
+import AccountMenu from "@/components/AccountMenu";
 import Wordmark from "@/components/Wordmark";
 import SiteMenu, { type NavLink } from "@/components/SiteMenu";
 import { one } from "@/lib/db";
@@ -59,9 +60,13 @@ export default function Shell({ user, fullWidth = false, children }: { user: Use
                   {user.full_name}
                   <span className="user-role">{user.role}</span>
                 </span>
+                <Link href="/profile" className="userlink">
+                  <UserRound size={18} aria-hidden />
+                  My profile
+                </Link>
                 <Link href="/notifications" className="userlink">
                   <Bell size={18} aria-hidden />
-                  Alerts
+                  Notifications
                   {unread > 0 && (
                     <span className="count" aria-label={`${unread} unread`}>
                       {unread}
@@ -86,6 +91,7 @@ export default function Shell({ user, fullWidth = false, children }: { user: Use
               </div>
             )}
           </SiteMenu>
+          {user && <AccountMenu name={user.full_name} email={user.email} role={user.role} unread={unread} />}
         </div>
       </header>
       <main id="main" tabIndex={-1} className={fullWidth ? undefined : "container"}>

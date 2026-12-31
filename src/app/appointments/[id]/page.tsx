@@ -4,12 +4,12 @@ import { cancelAction, markAction } from "@/app/actions";
 import BookingConfirmed from "@/components/BookingConfirmed";
 import Shell from "@/components/Shell";
 import { Flash, param, StatusBadge, type SearchParams } from "@/components/ui";
-import { canView, getAppointment } from "@/lib/appointments";
+import { canChange, canView, getAppointment } from "@/lib/appointments";
 import { requireUser } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { readNotice } from "@/lib/notice";
 import { getNumberSetting } from "@/lib/settings";
-import { formatDateTime, formatStamp, formatTime, minutesBetween, nowLocal } from "@/lib/time";
+import { formatDateTime, formatStamp, formatTime, hours, nowLocal } from "@/lib/time";
 import { LIMITS } from "@/lib/validation";
 import "./confirmed.css";
 
@@ -29,8 +29,7 @@ export default async function AppointmentDetail({ params, searchParams }: { para
   const now = nowLocal();
   const cutoff = getNumberSetting("cancellation_cutoff_hours");
   const isFuture = a.start_at > now;
-  const withinCutoff = minutesBetween(now, a.start_at) < cutoff * 60;
-  const canChange = a.status === "booked" && isFuture && (user.role !== "client" || !withinCutoff);
+  const changeable = canChange(user, a, now);
   const canMark = a.status === "booked" && !isFuture && (user.role === "admin" || user.id === a.provider_id);
 
   return (
@@ -95,7 +94,7 @@ export default async function AppointmentDetail({ params, searchParams }: { para
         </div>
       </div>
 
-      {canChange && (
+      {changeable && (
         <div className="grid grid-2">
           <div className="card">
             <h2>Reschedule</h2>
@@ -117,9 +116,9 @@ export default async function AppointmentDetail({ params, searchParams }: { para
           </div>
         </div>
       )}
-      {a.status === "booked" && isFuture && user.role === "client" && withinCutoff && (
+      {a.status === "booked" && isFuture && user.role === "client" && !changeable && (
         <div className="alert alert-info">
-          This appointment starts in less than {cutoff} hour(s), so it can no longer be changed online. Please contact {a.provider_name}.
+          This appointment starts in less than {hours(cutoff)}, so it can no longer be changed online. Please contact {a.provider_name}.
         </div>
       )}
       {canMark && (

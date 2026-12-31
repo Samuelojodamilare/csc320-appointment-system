@@ -2,107 +2,29 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import { AppointmentTable, StatusBadge } from "@/components/ui";
-import { APPOINTMENT_SELECT, countAfterToday, countUpcoming } from "@/lib/appointments";
+import { APPOINTMENT_SELECT, countAfterToday } from "@/lib/appointments";
 import { requireUser } from "@/lib/auth";
 import { all, one } from "@/lib/db";
 import { runReminders } from "@/lib/reminders";
-import { formatDateTime, formatStamp, formatTime, nowLocal, todayLocal } from "@/lib/time";
+import { formatTime, nowLocal, todayLocal } from "@/lib/time";
 import type { AppointmentRow } from "@/lib/types";
+import ClientDashboard from "./ClientDashboard";
 
 export default async function Dashboard() {
   const user = await requireUser();
   if (user.role === "admin") redirect("/admin");
-  runReminders();
-  const now = nowLocal();
-  const today = todayLocal();
-
   if (user.role === "client") {
-    const upcoming = all<AppointmentRow>(`${APPOINTMENT_SELECT} WHERE a.client_id = ? AND a.status = 'booked' AND a.end_at >= ? ORDER BY a.start_at LIMIT 5`, user.id, now);
-    const counts = one<{ done: number; cancelled: number }>(
-      "SELECT SUM(status = 'completed') AS done, SUM(status = 'cancelled') AS cancelled FROM appointments WHERE client_id = ?",
-      user.id,
-    );
-    const notes = all<{ id: number; title: string; message: string; created_at: string; is_read: number }>(
-      "SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 4",
-      user.id,
-    );
-    const next = upcoming[0];
     return (
       <Shell user={user}>
-        <div className="page-head">
-          <div>
-            <h1>Hello, {user.full_name.split(" ")[0]}</h1>
-            <p className="muted">Here is what is coming up.</p>
-          </div>
-          <Link href="/book" className="btn">
-            + Book appointment
-          </Link>
-        </div>
-        <div className="grid grid-4" style={{ marginBottom: 18 }}>
-          <div className="stat hue-periwinkle">
-            <div className="stat-value">{countUpcoming(user.id, now)}</div>
-            <div className="stat-label">Upcoming</div>
-          </div>
-          <div className="stat hue-mint">
-            <div className="stat-value">{counts?.done ?? 0}</div>
-            <div className="stat-label">Completed</div>
-          </div>
-          <div className="stat hue-peach">
-            <div className="stat-value">{counts?.cancelled ?? 0}</div>
-            <div className="stat-label">Cancelled</div>
-          </div>
-        </div>
-        <div className="grid grid-2">
-          <div className="card">
-            <h2>Next appointment</h2>
-            {next ? (
-              <>
-                <p style={{ fontSize: "1.1rem", fontWeight: 600 }}>{formatDateTime(next.start_at)}</p>
-                <p>
-                  {next.service_name} with {next.provider_name}
-                  <br />
-                  <span className="muted small">{next.location}</span>
-                </p>
-                <div className="row">
-                  <StatusBadge status={next.status} />
-                  <span className="mono muted">{next.reference_code}</span>
-                </div>
-                <Link href={`/appointments/${next.id}`} className="btn btn-outline btn-small" style={{ marginTop: 12 }}>
-                  View or change
-                </Link>
-              </>
-            ) : (
-              <div className="empty">
-                You have no upcoming appointments. <Link href="/book">Book one now</Link>.
-              </div>
-            )}
-          </div>
-          <div className="card">
-            <div className="spread">
-              <h2>Latest notifications</h2>
-              <Link href="/notifications" className="small">
-                See all
-              </Link>
-            </div>
-            {notes.length === 0 && <div className="empty">Nothing yet.</div>}
-            {notes.map((n) => (
-              <div key={n.id} className={`note ${n.is_read ? "" : "unread"}`}>
-                <strong>{n.title}</strong>
-                <div className="small">{n.message}</div>
-                <div className="small muted">{formatStamp(n.created_at)}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="card">
-          <h2>Upcoming appointments</h2>
-          <AppointmentTable rows={upcoming} role="client" />
-        </div>
+        <ClientDashboard user={user} />
       </Shell>
     );
   }
 
   // Provider dashboard
+  runReminders();
+  const now = nowLocal();
+  const today = todayLocal();
   const todays = all<AppointmentRow>(`${APPOINTMENT_SELECT} WHERE a.provider_id = ? AND substr(a.start_at,1,10) = ? AND a.status <> 'cancelled' ORDER BY a.start_at`, user.id, today);
   const week = all<AppointmentRow>(
     `${APPOINTMENT_SELECT} WHERE a.provider_id = ? AND a.status = 'booked' AND substr(a.start_at,1,10) > ? ORDER BY a.start_at LIMIT 10`,

@@ -25,8 +25,8 @@ Status: **Done** = implemented and exercised in the Day 1 baseline; **Partial**;
 | PR-C07 | Cancel an eligible appointment with a reason | Must | Done |
 | PR-C08 | Reschedule an eligible appointment | Must | Done |
 | PR-C09 | Receive in-app notifications and reminders | Must | Done |
-| PR-C10 | Review all details in a separate step before confirming | Must | Planned |
-| PR-C11 | Update basic profile information | Could | Optional |
+| PR-C10 | Review all details in a separate step before confirming | Must | Done |
+| PR-C11 | Update own name and password on a profile page (every role) | Should | Done |
 
 ### Provider
 | ID | Requirement | Priority | Status |

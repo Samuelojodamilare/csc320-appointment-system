@@ -55,6 +55,13 @@ export function formatPeriod(dates: string[]): string {
 export const formatTime = (local: string) =>
   fmt({ hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(toMs(local.includes("T") ? local : `2000-01-01T${local}`)));
 
+/** How far away an appointment is, in words: "Tomorrow", "In 5 days". */
+export function howSoon(start: string, now = nowLocal()): string {
+  if (start <= now) return "Happening now";
+  const days = Math.round(minutesBetween(now.slice(0, 10), start.slice(0, 10)) / 1440);
+  return days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
+}
+
 /** The parts of a date shown on a calendar tile. */
 export function dateParts(date: string) {
   const d = new Date(toMs(date));
@@ -84,3 +91,6 @@ export function isValidDate(s: string): boolean {
   return !Number.isNaN(ms) && fromMs(ms).slice(0, 10) === s;
 }
 export const isValidTime = (s: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+
+/** "1 hour", "2 hours". */
+export const hours = (n: number) => `${n} hour${n === 1 ? "" : "s"}`;

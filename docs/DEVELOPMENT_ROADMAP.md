@@ -26,7 +26,8 @@ This plan improves and completes the existing application. Each day needs the ow
 | 2 | Complete | D1–D5 fixed; automated test suites added |
 | 3 | Complete | 88 unit and database tests and 118 workflow checks pass; D6–D15 fixed |
 | 4 | Approved (Checkpoint 1, Revision 2 with refinements) | Design foundation and landing page, revised to the owner's visual reference; 96 unit and database tests and 141 workflow checks pass |
-| 5 | Layout and journey approved; colours and branding awaiting review (Checkpoint 2) | Booking in three steps with a review step and confirmation; Vibrant Premium Lavender palette and Temora branding across the application; 99 unit and database tests and 154 workflow checks pass |
+| 5 | Approved (Checkpoint 2) | Booking in three steps with a review step and confirmation; Vibrant Premium Lavender palette and Temora branding across the application; shared account menu in the header; 100 unit and database tests and 160 workflow checks pass |
+| 6 | Approved (Checkpoint 3) | Profile page for every role; Client dashboard redesigned; 109 unit and database tests and 174 workflow checks pass |
 
 ## Known issues
 
@@ -76,7 +77,7 @@ At each checkpoint the owner sees the working screen at 360px and 1280px. Feedba
 
 ## Priority if time is short
 **Protect:** booking integrity, access control, tests, and usable screens for all three roles.
-**Cut first:** profile page, report date ranges, admin user editing, then AI polish.
+**Cut first:** report date ranges, admin user editing, then AI polish.
 
 If AI access is unavailable by Day 10, report the assistant as incomplete, use the time for regression and polish, and do not simulate it as real.
 

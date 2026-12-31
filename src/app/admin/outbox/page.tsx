@@ -35,30 +35,32 @@ export default async function OutboxPage({ searchParams }: { searchParams: Searc
         {reminders.length === 0 ? (
           <div className="empty">No reminders yet.</div>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Appointment</th>
-                <th>Client</th>
-                <th>Starts</th>
-                <th>Reminder</th>
-                <th>Logged</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reminders.map((r) => (
-                <tr key={r.id}>
-                  <td className="mono">{r.reference_code}</td>
-                  <td>{r.client_name}</td>
-                  <td>{formatDateTime(r.start_at)}</td>
-                  <td>
-                    {r.hours_before}h before · <span className={`badge ${r.status === "sent" ? "badge-completed" : "badge-no_show"}`}>{r.status}</span>
-                  </td>
-                  <td className="small">{formatStamp(r.created_at)}</td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Appointment</th>
+                  <th>Client</th>
+                  <th>Starts</th>
+                  <th>Reminder</th>
+                  <th>Logged</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {reminders.map((r) => (
+                  <tr key={r.id}>
+                    <td className="mono">{r.reference_code}</td>
+                    <td>{r.client_name}</td>
+                    <td>{formatDateTime(r.start_at)}</td>
+                    <td>
+                      {r.hours_before}h before · <span className={`badge ${r.status === "sent" ? "badge-completed" : "badge-no_show"}`}>{r.status}</span>
+                    </td>
+                    <td className="small">{formatStamp(r.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
       <div className="card">

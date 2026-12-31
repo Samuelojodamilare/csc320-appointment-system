@@ -16,6 +16,7 @@ These rules describe the existing implementation unless marked **Planned**.
 Numbers must be whole. If one value is invalid, none are saved.
 
 ## Accounts and login
+- People change only their own name and password. Changing the password needs the current one, and logs out every other device. Five wrong current passwords pause password changes for 15 minutes without blocking login.
 - New passwords need at least 8 characters. Spaces at the start and end are removed and do not count.
 - Five failed logins for one email within 15 minutes pause that email for 15 minutes. Trying again does not extend the pause, and a successful login clears the count.
 - Unknown emails are treated the same way, so the message does not reveal which accounts exist.

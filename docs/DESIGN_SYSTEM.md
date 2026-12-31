@@ -35,10 +35,13 @@ The foundation was built on Day 4 with the existing plain CSS architecture; Tail
 | Brand names and wordmark | `src/lib/brand.ts`, `src/components/Wordmark.tsx`, `src/app/icon.svg` |
 | Tokens and shared classes | `src/app/globals.css` |
 | Landing page layout | `src/app/landing.css`, `src/app/page.tsx` |
-| Header, navigation, footer | `src/components/Shell.tsx`, `SiteMenu.tsx` |
+| Header, navigation, footer | `src/components/Shell.tsx`, `SiteMenu.tsx`, `AccountMenu.tsx` |
 | Alert, badge, table, calendar tile | `src/components/ui.tsx` |
 | Loading states for buttons and links | `src/components/SubmitButton.tsx`, `LinkLabel.tsx` |
 | Booking steps, calendar, times and confirmation | `src/app/book/`, `BookingSteps.tsx`, `BookingCalendar.tsx`, `TimePicker.tsx`, `BookingConfirmed.tsx` |
+| Client dashboard | `src/app/dashboard/ClientDashboard.tsx`, `dashboard.css`, `src/lib/client-dashboard.ts` |
+| Profile | `src/app/profile/` |
+| Loading and failure of one section | `src/components/SectionBoundary.tsx` |
 | Interactive schedule preview | `src/components/SchedulePreview.tsx` |
 | Service card and calendar styles, shared by landing and booking | `src/app/scheduling.css`, `src/components/ServiceCard.tsx`, `calendar.tsx` |
 | Service icons and colours, chosen from the provider's own words | `src/lib/service-icons.ts`, `src/components/ServiceIcon.tsx` |
@@ -110,6 +113,7 @@ Inter with system sans-serif fallback. Use 32/40px semibold page titles on deskt
 
 ## 3. Layout system
 - Client and public content max width 1120px; public top navigation 80px tall with 16px links; signed-in navigation 72px with 15px links.
+- Signed-in header from 1024px: logo and organisation left, links centred, account menu right. The links move slightly right of centre only when the organisation name would otherwise be cut off; the name is hidden below 1240px. Below 1024px the labelled menu lists the same actions, so the account menu is hidden.
 - Provider and Admin desktop sidebar 240px with text and Lucide icons, white surface, current item tinted lavender with a `rich` outline and `primary-hover` text. Top bar 64px, main content flexible.
 - Below 1024px sidebar becomes labelled menu/drawer; below 768px booking grid and dashboard sections stack. Desktop booking: selection column plus 320px summary; on mobile summary follows inputs.
 - Service grid: three columns desktop, two tablet, one mobile. Admin metrics: four, two, then one or two according to readable width. Tables may scroll within a labelled region or become cards. No page-level horizontal overflow at 360px.
@@ -126,6 +130,12 @@ Inter with system sans-serif fallback. Use 32/40px semibold page titles on deskt
 | Calendar | 18px semibold dates and 14px counts. Open days are tinted with the number of free times; the selected day is solid primary with white text; closed days are plain and muted; today is underlined. A legend explains this in words. On phones cells are 56px tall and show only the number; past days disabled; keyboard operable; don't claim future dates unavailable until checked. |
 | Slot selector | Group by morning/afternoon when useful; show actual server-returned slots, explicit selected state, provider/time zone visible. On conflict remove stale slot and return to selection. |
 | Step indicator | Service → Date and time → Review; finished steps show a check and link back; highlight current step with text and accessible label. Back preserves input; changing service/date invalidates stale slots. |
+| Dashboard count | Tinted card in its accent colour, 56px icon, 36px number, label; the whole card opens the matching list. Real counts only |
+| Next appointment | The page's one strong purple panel: 104px date tile, service, time, provider, place, how soon, two actions. Reschedule shows only while the rules allow it |
+| Appointment row | Date tile and icon in the service's colour, provider, time, status, actions. On phones it becomes a stacked card, never a scrolling table |
+| Notification | 40px icon by kind (booked and completed mint, rescheduled periwinkle, reminder and cancelled peach), two lines, time. Unread: tint, bolder title, dot and spoken "unread" |
+| Section states | Empty: icon, one sentence, one action. Loading: tinted blocks the size of the content. Error: message and Try again inside the section |
+| Account menu | One component for all roles. 38px avatar with initials (titles left out), name, chevron; a red dot means unread. Panel 288px, 20px radius, raised shadow: identity, then 44px items; Log out last, after a divider, in `danger-text`. Uses the menu button pattern: arrows, Home, End, Escape; focus returns to the button. |
 | Dialog/drawer | Labelled title, Escape, visible close, focus trap/return; cancellation confirms consequences. On phone use full-width panel if needed. |
 | Table | Clear headers, 14px text, status label, explicit row actions, filters, loading/empty/error; no fake sorting/pagination. |
 | Skeleton | Match final layout; show state without shifting controls; honour reduced motion. |
@@ -144,9 +154,11 @@ Motion shows where things come from and what changed. It uses CSS only, with `In
 | Scroll reveal | `Reveal`: once per group, 0.6s. Content already on screen is never hidden |
 | Card hover | Lift 4px with a raised shadow; rings around the icon widen slightly |
 | Button | Colour 0.2s, arrow moves 4px, press scales to 0.97 |
+| Account menu | Fades and slides 6px, scale 0.98 to 1, 0.2s, both ways; the chevron turns. A closed menu cannot be reached by keyboard |
 | Mobile menu | Fades and slides 8px; a closed menu cannot be reached by keyboard |
 | Loading | Spinner replaces the arrow or label, and "Loading" or "Please wait" is announced |
 | Booking steps | Each step rises in over 0.45s and the progress line fills; the new title takes keyboard focus |
+| Dashboard entrance | Sections rise in once over 0.45s, 50ms apart; count cards lift 3px on hover |
 | Booking choices | Times fade in for a new day; the summary value pops when it changes |
 | Booking confirmation | One check mark draws itself, once |
 

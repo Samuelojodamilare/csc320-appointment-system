@@ -433,6 +433,62 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await check("D6: letter case and spaces do not avoid the limit", (await signInWith(" EIGHT@Example.test ", "12345678")).text.includes("Too many failed attempts"));
   await check("D6: other accounts can still log in", (await signIn("fatima@demo.test")).text.includes("Hello, Fatima"));
 
+  // ---- Account menu ----
+  for (const [who, email, role] of [["Client", "client@demo.test", "client"], ["Provider", "dr.obi@demo.test", "provider"], ["Admin", "admin@demo.test", "admin"]]) {
+    const v = await signIn(email);
+    const menu = v.html.match(/<div class="account"[\s\S]*?<\/form>/)?.[0] ?? "";
+    await check(`${who} account menu shows who is signed in`, menu.includes(email) && menu.includes(`role-chip">${role}<`) && /class="avatar"[^>]*>[A-Z]{1,2}</.test(menu));
+    await check(`${who} account menu has working actions only`, menu.includes('href="/notifications"') && menu.includes("Log out") && menu.includes('href="/profile"'));
+  }
+
+  // ---- Client dashboard ----
+  const dash = await signIn("fatima@demo.test");
+  const own = (extra) => db(`SELECT COUNT(*) AS n FROM appointments a JOIN users u ON u.id = a.client_id WHERE u.email = 'fatima@demo.test' AND ${extra}`).n;
+  await check("dashboard counts match the database", dash.text.includes(` ${own("a.status = 'completed'")} Completed`) && dash.text.includes(` ${own("a.status = 'cancelled'")} Cancelled`));
+  const fresh = visitor();
+  await fresh.get("/register");
+  await fresh.submit('name="confirm"', { full_name: "Dr. Zainab Musa", email: "zainab@example.test", phone: "", password: "password123", confirm: "password123" });
+  await check("a new client sees a helpful empty dashboard", ["Hello, Zainab", " 0 Upcoming", "Nothing booked yet", "Find a time", "Welcome (unread)"].every((t) => fresh.text.includes(t)), fresh.text.slice(0, 400));
+  await check("the dashboard offers only links that work", (await Promise.all([...new Set([...dash.html.matchAll(/<a[^>]*href="(\/[^"#]*)"/g)].map((m) => m[1].replaceAll("&amp;", "&")))].map(async (href) => { const v = visitor(); v.cookie = dash.cookie; return (await v.get(href)).status; }))).every((s) => s === 200));
+
+  await dash.get("/dashboard");
+  const noteLink = dash.html.match(/href="(\/notifications\?open=(\d+)#note-\d+)"/);
+  const full = noteLink && db("SELECT message FROM notifications WHERE id = ?", Number(noteLink[2])).message;
+  if (noteLink) await dash.get(noteLink[1].split("#")[0]);
+  await check("a dashboard notification opens in full", Boolean(noteLink) && dash.text.includes(full) && dash.html.includes(`id="note-${noteLink[2]}"`) && (dash.html.match(/class="[^"]*note-opened/g) ?? []).length === 1);
+  await dash.get("/notifications?open=1' OR 1=1");
+  await check("a bad notification link still shows the page", dash.status === 200 && !/class="[^"]*note-opened/.test(dash.html));
+
+  // ---- Profile ----
+  {
+    const v = visitor();
+    await v.get("/profile");
+    await check("profile needs a login", v.url.startsWith("/login"));
+  }
+  for (const [who, email] of [["client", "zainab@example.test"], ["provider", "h.yusuf@demo.test"], ["admin", "admin@demo.test"]]) {
+    const v = await signIn(email);
+    await v.get("/profile");
+    const old = v.values("Save name").full_name;
+    await v.submit("Save name", { full_name: `${old} Test`, email: "stolen@example.test", role: "admin", id: 1 });
+    const now = db("SELECT full_name, role FROM users WHERE email = ?", email);
+    await check(`${who} can change their name but not their email or role`, v.text.includes("Your name has been updated") && now?.full_name === `${old} Test` && now.role === who && !db("SELECT 1 FROM users WHERE email = 'stolen@example.test'"));
+    await v.submit("Save name", { full_name: old });
+  }
+  const pf = await signIn("zainab@example.test");
+  await pf.get("/profile");
+  await check("every profile password field can be shown, and starts hidden", ["current password", "new password", "confirm new password"].every((l) => pf.html.includes(`aria-label="Show ${l}"`)) && (pf.html.match(/type="password"/g) ?? []).length === 3);
+  const phone = await signIn("zainab@example.test");
+  const laptop = await signIn("zainab@example.test");
+  await laptop.get("/profile");
+  await laptop.submit('name="current"', { current: "not it", password: "brand new pass", confirm: "brand new pass" });
+  await check("a wrong current password is refused", laptop.text.includes("current password is not correct") && !laptop.html.includes("brand new pass"));
+  const oldCookie = laptop.cookie;
+  await laptop.submit('name="current"', { current: "password123", password: "brand new pass", confirm: "brand new pass" });
+  await check("a password change keeps this device logged in with a new session", laptop.text.includes("password has been changed") && laptop.cookie !== oldCookie);
+  await phone.get("/dashboard");
+  await check("a password change logs out other devices", phone.url.startsWith("/login"));
+  await check("only the new password works afterwards", !(await signIn("zainab@example.test")).cookie && (await signInWith("zainab@example.test", "brand new pass")).text.includes("Hello, Zainab"));
+
   // ---- Log out ----
   const session = client.cookie;
   await client.get("/dashboard");

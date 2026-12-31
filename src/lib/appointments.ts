@@ -4,7 +4,7 @@ import { all, one, transaction } from "./db";
 import { logEvent, notify, queueEmail } from "./notify";
 import { getNumberSetting } from "./settings";
 import { getAvailableSlots } from "./slots";
-import { addMinutes, formatDateTime, isValidDate, isValidTime, minutesBetween, nowLocal } from "./time";
+import { addMinutes, formatDateTime, hours, isValidDate, isValidTime, minutesBetween, nowLocal } from "./time";
 import { AppError, type AppointmentRow, type Service, type User } from "./types";
 import { LIMITS, limitText } from "./validation";
 
@@ -86,9 +86,15 @@ function assertCanChange(user: User, a: AppointmentRow, verb: string) {
   if (user.role === "client") {
     const cutoff = getNumberSetting("cancellation_cutoff_hours");
     if (minutesBetween(now, a.start_at) < cutoff * 60) {
-      throw new AppError(`Appointments can only be ${verb} up to ${cutoff} hour(s) before the start time. Please contact the provider.`);
+      throw new AppError(`Appointments can only be ${verb} up to ${hours(cutoff)} before the start time. Please contact the provider.`);
     }
   }
+}
+
+/** Whether the change and cancel actions would be accepted now. The actions check again. */
+export function canChange(user: User, a: AppointmentRow, now = nowLocal()): boolean {
+  if (!canView(user, a) || a.status !== "booked" || a.start_at <= now) return false;
+  return user.role !== "client" || minutesBetween(now, a.start_at) >= getNumberSetting("cancellation_cutoff_hours") * 60;
 }
 
 export function cancelAppointment(user: User, id: number, reasonText: string) {

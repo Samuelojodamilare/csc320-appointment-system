@@ -48,4 +48,6 @@ Open assistant → describe the need → answer one focused question if details 
 - A chat message is never treated as confirmation.
 
 ## 7. Access
+Every role can open My profile from the account menu to change their own name or password.
+
 Signed-out users are sent to login. Users who open a page for another role are sent to their own dashboard. Appointments a user may not view show the not-found page.

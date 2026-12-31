@@ -30,15 +30,25 @@ export interface AccountInput {
   password: string;
 }
 
+export function validateName(value: string): string {
+  const name = limitText(value, LIMITS.name, "the full name");
+  if (name.length < LIMITS.nameMin) throw new AppError("Please enter the full name.");
+  return name;
+}
+
+export function validatePassword(value: string): string {
+  const password = limitText(value, LIMITS.password, "the password");
+  if (password.length < LIMITS.passwordMin) throw new AppError(`Password must be at least ${LIMITS.passwordMin} characters.`);
+  return password;
+}
+
 /** Checks the details of a new account and returns clean values, or throws a friendly error. */
 export function validateAccount(input: AccountInput): AccountInput {
-  const fullName = limitText(input.fullName, LIMITS.name, "the full name");
-  if (fullName.length < LIMITS.nameMin) throw new AppError("Please enter the full name.");
+  const fullName = validateName(input.fullName);
   const email = limitText(input.email, LIMITS.email, "the email address").toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AppError("Please enter a valid email address.");
   const phone = input.phone.trim();
   if (phone && !/^[0-9+ ]{7,15}$/.test(phone)) throw new AppError("Please enter a valid phone number.");
-  const password = limitText(input.password, LIMITS.password, "the password");
-  if (password.length < LIMITS.passwordMin) throw new AppError(`Password must be at least ${LIMITS.passwordMin} characters.`);
+  const password = validatePassword(input.password);
   return { fullName, email, phone, password };
 }

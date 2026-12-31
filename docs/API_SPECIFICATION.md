@@ -10,6 +10,8 @@ All fields arrive as form data. Actions redirect with a one-time message: the te
 | `loginAction` | Public | `email`, `password`, optional `next` (booking pages only) |
 | `registerAction` | Public | `full_name`, `email`, `phone`, `password`, `confirm`, optional `next` |
 | `logoutAction` | Any session | None |
+| `changeNameAction` | Any, own account only | `full_name`; anything else sent is ignored |
+| `changePasswordAction` | Any, own account only | `current`, `password`, `confirm`; ends every session of the user, then starts a new one on this device |
 | `bookAction` | Client | `service_id`, `date`, `time`, `notes` |
 | `reviseBookingAction` | Client | step (`service` or `time`), `service_id`, `date`, `notes`; saves nothing, returns to that step and keeps the note |
 | `cancelAction` | Any, with ownership check | `appointment_id`, `reason` |
