@@ -1,7 +1,7 @@
 "use client";
 
 import { CloudAlert } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { Component, startTransition, Suspense, type ReactNode } from "react";
 
 function Problem({ what, reset }: { what: string; reset: () => void }) {
@@ -38,7 +38,12 @@ interface Props {
 /** Lets one part of a page load, or fail, without taking the rest with it. */
 export default class SectionBoundary extends Component<Props, { failed: boolean }> {
   state = { failed: false };
-  static getDerivedStateFromError = () => ({ failed: true });
+  static getDerivedStateFromError(error: unknown) {
+    // Redirects after a form travel as errors in Next.js. They are passed on, or the
+    // section would report a failure although the action worked.
+    unstable_rethrow(error);
+    return { failed: true };
+  }
   render() {
     if (this.state.failed) return <Problem what={this.props.what} reset={() => this.setState({ failed: false })} />;
     return <Suspense fallback={this.props.loading}>{this.props.children}</Suspense>;

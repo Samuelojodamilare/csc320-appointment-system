@@ -4,13 +4,13 @@
 Verify that booking workflows are correct, secure and usable, focusing on access control, slot calculation, overlapping bookings and, later, the AI hand-off.
 
 ## 2. Current state
-| Command | What it does | Result on Day 7 |
+| Command | What it does | Result on Day 8 |
 |---|---|---|
-| `npm test` | 111 unit, database and script tests, including races between separate processes | 111 passed, 0 failed, 0 skipped |
-| `npm run test:workflow` | Builds the app, then runs 192 checks through real forms and different configurations | 192 passed, 0 failed, 0 skipped |
+| `npm test` | 138 unit, database and script tests, including races between separate processes | 138 passed, 0 failed, 0 skipped |
+| `npm run test:workflow` | Builds the app, then runs 245 checks through real forms and different configurations | 245 passed, 0 failed, 0 skipped |
 | `npm run typecheck` | TypeScript check | Passed |
 
-- The runner reports 196 for the workflow suite, because it also counts the four enclosing tests.
+- The runner reports 249 for the workflow suite, because it also counts the four enclosing tests.
 - The workflow suite keeps all 61 Day 1 baseline checks. Since Day 5 the booking ones pass through the review step; what they assert is unchanged.
 - The [documentation page](documentation-page/index.html) reports 22 earlier scenarios as passed. That script is not in the repository, so those results cannot be reproduced from it.
 
@@ -54,10 +54,20 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | SVC-01 | Provider adds a service | Visible to clients | Pass |
 | SVC-02 | Provider hides a service | Not offered | Pass |
 | SVC-03 | Client submits a provider action | Rejected | Pass |
+| SVC-04 | Provider edits a service | Saved; clients see it; booked appointments keep their times | Pass |
+| SVC-05 | Name, description or length outside the limits | Refused; typed values kept | Pass (D17 fixed) |
+| SVC-06 | Edit another provider's service | Page not found; nothing changes | Pass |
+| SVC-07 | Rename a service | Existing appointments keep the old name in lists, search, details and reminders; new bookings use the new one | Pass (D19 fixed) |
+| DATA-01 | Open a database from the previous version | Upgraded in place; every record kept; opening it again changes nothing | Pass |
 | AV-01 | Slot within working hours, including a second window | Offered | Pass |
 | AV-02 | Slot outside working hours | Refused | Pass |
 | AV-03 | Day off | No slots; reopening restores them | Pass |
 | AV-04 | Overlapping working hours | Refused | Pass |
+| AV-05 | Block a day that has confirmed appointments | Warning with their number first; after confirming, blocked for new bookings; nothing cancelled; the appointments are listed | Pass |
+| AV-06 | Reason over 200 characters, or the same day twice | Refused | Pass (D17 fixed) |
+| AV-07 | Remove working hours that hold confirmed appointments | Same warning; the appointments stay confirmed | Pass |
+| AV-08 | Another booking arrives while the warning is open | The warning is shown again with it | Pass |
+| AV-09 | Block a past day | Refused | Pass |
 | BOOK-01 | Client books an available slot | Saved as `booked` | Pass |
 | BOOK-02 | Past date or beyond the horizon | Refused | Pass |
 | BOOK-03 | Hidden service booked directly | Refused | Pass |
@@ -77,6 +87,10 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | RES-02 | Reschedule to a taken slot | Refused; original unchanged | Pass |
 | CLOSE-01 | Provider closes a started appointment | Status updated | Pass |
 | CLOSE-02 | Close before the start time | Refused | Pass |
+| CLOSE-03 | Record an outcome from the dashboard | A dialog names the appointment and says it is final; returns to the dashboard | Pass |
+| CLOSE-04 | Change a recorded outcome, or record one as a client | Refused | Pass |
+| LIST-01 | More than 200 appointments | Every record is reached once; search and status kept between pages | Pass (D18 fixed) |
+| LIST-02 | Page number that does not exist | The nearest real page opens | Pass |
 | REM-01 | Run reminders twice | Each sent once | Pass |
 | REM-02 | Reminder endpoint without the secret | `401` | Pass |
 | REM-03 | Endpoint with no safe secret configured | `503` for every request | Pass (D7 fixed) |
@@ -89,6 +103,10 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | PROF-02 | Change password | Needs the current one; other devices logged out | Pass |
 | DASH-05 | Admin overview | Figures and charts match the database and each other; every link opens | Pass |
 | DASH-06 | Admin overview with no appointments, no providers, or many providers | Helpful empty states; extra providers folded | Pass (checked by hand) |
+| DASH-07 | Provider dashboard | Figures match the database; Waiting for an outcome is defined as for admins | Pass |
+| DASH-08 | Today with completed, cancelled, unmarked, current and coming appointments | All shown in order; only one is "next" | Pass |
+| DASH-09 | Choose one of the next seven days | That day's appointments, or why there are none | Pass |
+| DASH-10 | Provider with no hours or services, or a day off today | Helpful empty states | Pass (checked by hand) |
 | ADMIN-01 | View all appointments | All clients shown | Pass |
 | ADMIN-02 | Add a provider | Provider can log in | Pass |
 | ADMIN-03 | Change the cutoff | Applied to clients | Pass |
@@ -112,6 +130,8 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | UI-06 | Change service or date after choosing a time | Old selection cleared |
 | UI-07 | Review of the four checkpoint screens | Approved before roll-out |
 | UI-08 | AI chat asks to book without the button | No write |
+| UI-10 | Submit a form inside a page section | The section stays; no false error (D20) |
+| UI-11 | All Client pages at 360, 390, 768 and 1024px, repeated and under load | No horizontal overflow (Q1; Day 12) |
 
 Day 1 result for UI-01: fails on the Admin overview (47px at 360px, 3px at 768px) and Provider availability (10px at 360px). All other pages passed.
 

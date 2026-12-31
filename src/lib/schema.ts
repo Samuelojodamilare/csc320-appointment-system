@@ -1,5 +1,6 @@
 // Database schema for Temora. Executed on every start with IF NOT EXISTS,
-// so a fresh database file is created automatically.
+// so a fresh database file is created automatically. Changes to existing tables
+// go in upgrade.ts as well, because IF NOT EXISTS leaves an existing table as it is.
 export const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS users (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,6 +52,7 @@ CREATE TABLE IF NOT EXISTS appointments (
   client_id      INTEGER NOT NULL REFERENCES users(id),
   provider_id    INTEGER NOT NULL REFERENCES users(id),
   service_id     INTEGER NOT NULL REFERENCES services(id),
+  service_name   TEXT,
   start_at       TEXT    NOT NULL,
   end_at         TEXT    NOT NULL,
   status         TEXT    NOT NULL DEFAULT 'booked'

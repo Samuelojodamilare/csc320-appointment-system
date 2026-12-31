@@ -3,15 +3,15 @@ import Link from "next/link";
 import { logoutAction } from "@/app/actions";
 import { cookies } from "next/headers";
 import AccountMenu from "@/components/AccountMenu";
-import { AdminDrawer, AdminSidebar } from "@/components/AdminNav";
+import { StaffDrawer, StaffSidebar } from "@/components/StaffNav";
 import Wordmark from "@/components/Wordmark";
 import SiteMenu, { type NavLink } from "@/components/SiteMenu";
 import { one } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { SIDEBAR_COOKIE } from "@/lib/sidebar";
 import { getSettings } from "@/lib/settings";
-import type { Role, User } from "@/lib/types";
-import "./admin-nav.css";
+import type { User } from "@/lib/types";
+import "./staff-nav.css";
 
 const PUBLIC_LINKS: NavLink[] = [
   { href: "/#services", label: "Services" },
@@ -19,19 +19,11 @@ const PUBLIC_LINKS: NavLink[] = [
   { href: "/#staff", label: "For staff" },
 ];
 
-/** Administrators use the sidebar in AdminNav instead. */
-const LINKS: Record<Exclude<Role, "admin">, NavLink[]> = {
-  client: [
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/book", label: "Book appointment" },
-    { href: "/appointments", label: "My appointments" },
-  ],
-  provider: [
-    { href: "/dashboard", label: "Today" },
-    { href: "/appointments", label: "Appointments" },
-    { href: "/provider/availability", label: "Availability & services" },
-  ],
-};
+const CLIENT_LINKS: NavLink[] = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/book", label: "Book appointment" },
+  { href: "/appointments", label: "My appointments" },
+];
 
 /** The account actions, as listed inside the small-screen menus. */
 function AccountLinks({ user, unread }: { user: User; unread: number }) {
@@ -90,27 +82,27 @@ function Footer() {
   );
 }
 
-/** Page frame. "fullWidth" lets a page lay out its own full-width sections. */
+/** Page frame: a sidebar for providers and administrators, a top navigation for everyone else. "fullWidth" lets a page lay out its own full-width sections. */
 export default async function Shell({ user, fullWidth = false, children }: { user: User | null; fullWidth?: boolean; children: React.ReactNode }) {
   const org = getSettings().organisation_name;
   const unread = user ? (one<{ n: number }>("SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0", user.id)?.n ?? 0) : 0;
-  if (user?.role === "admin") {
+  if (user && user.role !== "client") {
     const folded = (await cookies()).get(SIDEBAR_COOKIE)?.value === "folded";
     return (
       <>
         <a className="skip-link" href="#main">
           Skip to main content
         </a>
-        <div className="admin-frame">
-          <AdminSidebar startFolded={folded} />
-          <div className="admin-page">
+        <div className="staff-frame">
+          <StaffSidebar role={user.role} startFolded={folded} />
+          <div className="staff-page">
             <header className="topbar">
-              <div className="topbar-inner topbar-admin">
-                <Brand href="/admin" />
+              <div className="topbar-inner topbar-staff">
+                <Brand href={user.role === "admin" ? "/admin" : "/dashboard"} />
                 <span className="topbar-org">{org}</span>
-                <AdminDrawer unread={unread}>
+                <StaffDrawer role={user.role} unread={unread}>
                   <AccountLinks user={user} unread={unread} />
-                </AdminDrawer>
+                </StaffDrawer>
                 <AccountMenu name={user.full_name} email={user.email} role={user.role} unread={unread} />
               </div>
             </header>
@@ -137,7 +129,7 @@ export default async function Shell({ user, fullWidth = false, children }: { use
             <Wordmark />
             <span className="brand-org">{org}</span>
           </Link>
-          <SiteMenu links={user ? LINKS[user.role] : PUBLIC_LINKS} unread={unread}>
+          <SiteMenu links={user ? CLIENT_LINKS : PUBLIC_LINKS} unread={unread}>
             {user ? (
               <AccountLinks user={user} unread={unread} />
             ) : (

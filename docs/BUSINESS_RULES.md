@@ -92,8 +92,13 @@ Only `booked` appointments can change, and only to one of the other three. Close
 - The change is atomic: if the new time is unavailable, the original booking is unchanged.
 - Old reminder records are cleared and the change is added to the history.
 
+## Closing booked time
+- A provider may block today or a later day and may remove working hours, even with confirmed appointments in them.
+- The server refuses until the provider has been shown every affected appointment (`src/lib/availability.ts`).
+- Affected appointments stay confirmed and unchanged until each is rescheduled or cancelled.
+
 ## Closing appointments
-Only the assigned provider or an admin may mark an appointment completed or no-show, and only after its start time.
+Only the assigned provider or an admin may mark an appointment completed or no-show, and only after its start time. The outcome is final: it cannot be changed or undone. The interface asks for confirmation first.
 
 ## Reminders
 - Each appointment gets each reminder at most once.

@@ -1,28 +1,39 @@
 "use client";
 
-import { BellRing, CalendarCheck, CalendarDays, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Settings, UsersRound, X, type LucideIcon } from "lucide-react";
+import { BellRing, BriefcaseBusiness, CalendarCheck, CalendarClock, CalendarDays, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Settings, UsersRound, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Wordmark from "@/components/Wordmark";
 import { SIDEBAR_COOKIE } from "@/lib/sidebar";
 
-const LINKS: [string, string, LucideIcon][] = [
-  ["/admin", "Overview", LayoutDashboard],
-  ["/appointments", "All appointments", CalendarDays],
-  ["/admin/users", "Users", UsersRound],
-  ["/admin/outbox", "Reminders & emails", BellRing],
-  ["/admin/settings", "Settings", Settings],
-];
+export type StaffRole = "provider" | "admin";
 
-/** "/appointments/12" belongs to All appointments; "/admin/users" does not belong to Overview. */
+/** The first link is the home page of the role. What each role may do is checked on the server, page by page. */
+const LINKS: Record<StaffRole, [string, string, LucideIcon][]> = {
+  provider: [
+    ["/dashboard", "Today", LayoutDashboard],
+    ["/appointments", "Appointments", CalendarDays],
+    ["/provider/availability", "Availability", CalendarClock],
+    ["/provider/services", "Services", BriefcaseBusiness],
+  ],
+  admin: [
+    ["/admin", "Overview", LayoutDashboard],
+    ["/appointments", "All appointments", CalendarDays],
+    ["/admin/users", "Users", UsersRound],
+    ["/admin/outbox", "Reminders & emails", BellRing],
+    ["/admin/settings", "Settings", Settings],
+  ],
+};
+
+/** "/appointments/12" belongs to the appointments link; "/admin/users" does not belong to Overview. */
 const isCurrent = (href: string, path: string) => path === href || (href !== "/admin" && path.startsWith(`${href}/`));
 
-function Links() {
+function Links({ role }: { role: StaffRole }) {
   const path = usePathname();
   return (
     <nav className="side-nav" aria-label="Main">
-      {LINKS.map(([href, label, Icon]) => (
+      {LINKS[role].map(([href, label, Icon]) => (
         <Link key={href} href={href} aria-current={isCurrent(href, path) ? "page" : undefined}>
           <Icon size={20} aria-hidden />
           <span className="side-label">{label}</span>
@@ -32,9 +43,9 @@ function Links() {
   );
 }
 
-function Brand() {
+function Brand({ role }: { role: StaffRole }) {
   return (
-    <Link href="/admin" className="brand" aria-label="Temora, admin overview">
+    <Link href={LINKS[role][0][0]} className="brand" aria-label={`Temora, ${LINKS[role][0][1]}`}>
       <span className="brand-mark">
         <CalendarCheck size={18} aria-hidden />
       </span>
@@ -44,7 +55,7 @@ function Brand() {
 }
 
 /** Desktop sidebar. Folded, it shows icons and names each one on hover or focus. */
-export function AdminSidebar({ startFolded }: { startFolded: boolean }) {
+export function StaffSidebar({ role, startFolded }: { role: StaffRole; startFolded: boolean }) {
   const [folded, setFolded] = useState(startFolded);
   // A page restored by the Back button may have been rendered before the last change.
   useLayoutEffect(() => setFolded(document.cookie.includes(`${SIDEBAR_COOKIE}=folded`)), []);
@@ -54,19 +65,21 @@ export function AdminSidebar({ startFolded }: { startFolded: boolean }) {
   };
   const Icon = folded ? PanelLeftOpen : PanelLeftClose;
   return (
-    <aside id="admin-sidebar" className={`sidebar ${folded ? "is-folded" : ""}`} aria-label="Admin sidebar">
-      <Brand />
-      <Links />
-      <button type="button" className="side-toggle" aria-expanded={!folded} aria-controls="admin-sidebar" onClick={toggle}>
-        <Icon size={20} aria-hidden />
-        <span className="side-label">{folded ? "Expand sidebar" : "Collapse sidebar"}</span>
-      </button>
+    <aside id="staff-sidebar" className={`sidebar ${folded ? "is-folded" : ""}`} aria-label="Sidebar">
+      <div className="side-top">
+        <Brand role={role} />
+        <button type="button" className="side-toggle" aria-expanded={!folded} aria-controls="staff-sidebar" onClick={toggle}>
+          <Icon size={20} aria-hidden />
+          <span className="side-label">{folded ? "Expand sidebar" : "Collapse sidebar"}</span>
+        </button>
+      </div>
+      <Links role={role} />
     </aside>
   );
 }
 
 /** Small screens: a Menu button that opens the same links, and the account actions, in a drawer. */
-export function AdminDrawer({ unread, children }: { unread: number; children: React.ReactNode }) {
+export function StaffDrawer({ role, unread, children }: { role: StaffRole; unread: number; children: React.ReactNode }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const path = usePathname();
@@ -84,7 +97,7 @@ export function AdminDrawer({ unread, children }: { unread: number; children: Re
         className="menu-toggle"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls="admin-drawer"
+        aria-controls="staff-drawer"
         onClick={() => {
           drawer.current?.showModal();
           drawer.current?.querySelector<HTMLElement>(".drawer-close")?.focus();
@@ -101,9 +114,9 @@ export function AdminDrawer({ unread, children }: { unread: number; children: Re
       </button>
       <dialog
         ref={drawer}
-        id="admin-drawer"
+        id="staff-drawer"
         className="drawer"
-        aria-label="Admin menu"
+        aria-label="Menu"
         onClose={() => setOpen(false)}
         onClick={(e) => {
           if (e.target === drawer.current || (e.target as HTMLElement).closest("a")) close();
@@ -111,12 +124,12 @@ export function AdminDrawer({ unread, children }: { unread: number; children: Re
       >
         <div className="drawer-body">
           <div className="drawer-head">
-            <Brand />
+            <Brand role={role} />
             <button type="button" className="drawer-close" aria-label="Close menu" onClick={close}>
               <X size={20} aria-hidden />
             </button>
           </div>
-          <Links />
+          <Links role={role} />
           {children}
         </div>
       </dialog>

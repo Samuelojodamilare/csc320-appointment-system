@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cancelAction, markAction } from "@/app/actions";
+import { cancelAction } from "@/app/actions";
 import BookingConfirmed from "@/components/BookingConfirmed";
+import OutcomeButton from "@/components/OutcomeButton";
 import Shell from "@/components/Shell";
 import { Flash, param, StatusBadge, type SearchParams } from "@/components/ui";
 import { canChange, canView, getAppointment } from "@/lib/appointments";
@@ -31,6 +32,8 @@ export default async function AppointmentDetail({ params, searchParams }: { para
   const isFuture = a.start_at > now;
   const changeable = canChange(user, a, now);
   const canMark = a.status === "booked" && !isFuture && (user.role === "admin" || user.id === a.provider_id);
+
+  const outcome = { id: a.id, client: a.client_name, service: a.service_name, when: formatDateTime(a.start_at), reference: a.reference_code };
 
   return (
     <Shell user={user}>
@@ -124,22 +127,10 @@ export default async function AppointmentDetail({ params, searchParams }: { para
       {canMark && (
         <div className="card">
           <h2>Close this appointment</h2>
-          <p className="muted small">Record whether the client attended.</p>
+          <p className="muted small">Record whether the client attended. This is final and cannot be changed later.</p>
           <div className="row">
-            <form action={markAction}>
-              <input type="hidden" name="appointment_id" value={a.id} />
-              <input type="hidden" name="outcome" value="completed" />
-              <button className="btn btn-green" type="submit">
-                Mark completed
-              </button>
-            </form>
-            <form action={markAction}>
-              <input type="hidden" name="appointment_id" value={a.id} />
-              <input type="hidden" name="outcome" value="no_show" />
-              <button className="btn btn-outline" type="submit">
-                Mark no-show
-              </button>
-            </form>
+            <OutcomeButton outcome="completed" {...outcome} />
+            <OutcomeButton outcome="no_show" {...outcome} />
           </div>
         </div>
       )}

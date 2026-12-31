@@ -35,13 +35,16 @@ The foundation was built on Day 4 with the existing plain CSS architecture; Tail
 | Brand names and wordmark | `src/lib/brand.ts`, `src/components/Wordmark.tsx`, `src/app/icon.svg` |
 | Tokens and shared classes | `src/app/globals.css` |
 | Landing page layout | `src/app/landing.css`, `src/app/page.tsx` |
-| Header, navigation, footer | `src/components/Shell.tsx`, `SiteMenu.tsx`, `AccountMenu.tsx`; Admin sidebar and drawer: `AdminNav.tsx`, `admin-nav.css` |
+| Header, navigation, footer | `src/components/Shell.tsx`, `SiteMenu.tsx`, `AccountMenu.tsx`; Provider and Admin sidebar and drawer: `StaffNav.tsx`, `staff-nav.css` |
 | Alert, badge, table, calendar tile | `src/components/ui.tsx` |
 | Loading states for buttons and links | `src/components/SubmitButton.tsx`, `LinkLabel.tsx` |
 | Booking steps, calendar, times and confirmation | `src/app/book/`, `BookingSteps.tsx`, `BookingCalendar.tsx`, `TimePicker.tsx`, `BookingConfirmed.tsx` |
 | Dashboard parts shared by roles | `src/components/Tally.tsx`, `src/app/dashboard/dashboard.css` |
 | Admin overview | `src/app/admin/page.tsx`, `AdminCharts.tsx`, `admin.css`, `src/lib/admin-dashboard.ts` |
 | Client dashboard | `src/app/dashboard/ClientDashboard.tsx`, `dashboard.css`, `src/lib/client-dashboard.ts` |
+| Provider dashboard | `src/app/dashboard/ProviderDashboard.tsx`, `provider.css`, `src/lib/provider-dashboard.ts` |
+| Availability and Services pages | `src/app/provider/`, `provider-pages.css` |
+| Shared pieces | `VisitRow.tsx` (appointment row), `OutcomeButton.tsx` and `ConfirmClosing.tsx` (confirmation dialogs), `ScrollRow.tsx` (row that scrolls sideways), `Pager.tsx`, `LiveRefresh.tsx`, all in `src/components/` |
 | Profile | `src/app/profile/` |
 | Loading and failure of one section | `src/components/SectionBoundary.tsx` |
 | Interactive schedule preview | `src/components/SchedulePreview.tsx` |
@@ -50,7 +53,7 @@ The foundation was built on Day 4 with the existing plain CSS architecture; Tail
 | Scroll reveal | `src/components/Reveal.tsx` |
 | Inter (Latin, self-hosted, SIL Open Font License) | `src/app/fonts/` |
 
-All pages use the new colours, type and shared components. Only the landing page has a new layout; the others follow at their checkpoints. The booking pages (Day 5) follow it. Their layout, colours and branding are approved. Admin has a sidebar; Provider moves from the top navigation to the same sidebar framework on Day 8.
+All pages use the new colours, type and shared components. Only the landing page has a new layout; the others follow at their checkpoints. The booking pages (Day 5) follow it. Their layout, colours and branding are approved. Provider and Admin share a sidebar; Client uses the top navigation.
 
 ## 1. Semantic colour tokens
 Define CSS variables centrally in `src/app/globals.css`, replacing the existing values. Keep existing class names where practical so working pages are not broken. Components must use semantic tokens rather than arbitrary hex values.
@@ -119,8 +122,8 @@ Inter with system sans-serif fallback. Use 32/40px semibold page titles on deskt
 ## 3. Layout system
 - Client and public content max width 1120px; public top navigation 80px tall with 16px links; signed-in navigation 72px with 15px links.
 - Signed-in header from 1024px: logo and organisation left, links centred, account menu right. The links move slightly right of centre only when the organisation name would otherwise be cut off; the name is hidden below 1240px. Below 1024px the labelled menu lists the same actions, so the account menu is hidden.
-- Admin sidebar: 248px, or 76px when folded to icons; white surface, Lucide icons, current item tinted lavender with a `rich` outline and `primary-hover` text. Folded items show their name on hover and focus. Admin page layouts respond to the room beside the sidebar (`@container page`), not to the window. Client uses the top navigation; Provider does until its sidebar is built on Day 8 with the same framework.
-- Below 1024px the navigation becomes a labelled menu (a drawer for Admin); below 768px booking grid and dashboard sections stack. Desktop booking: selection column plus 320px summary; on mobile summary follows inputs.
+- Provider and Admin sidebar: 248px, or 76px when folded to icons; white surface, Lucide icons, current item tinted lavender with a `rich` outline and `primary-hover` text. The 44px fold control is beside the logo, or below it when folded. Folded items show their name on hover and focus. Staff page layouts respond to the room beside the sidebar (`@container page`), not to the window. Client uses the top navigation.
+- Below 1024px the navigation becomes a labelled menu (a drawer for Provider and Admin); below 768px booking grid and dashboard sections stack. Desktop booking: selection column plus 320px summary; on mobile summary follows inputs.
 - Service grid: three columns desktop, two tablet, one mobile. Admin metrics: four, two, then one or two according to readable width. Tables may scroll within a labelled region or become cards. No page-level horizontal overflow at 360px.
 - Use images selectively for landing/service discovery only if useful. Prefer original or licensed realistic professional-service imagery; never add fabricated endorsements or decorative photos to admin screens.
 
@@ -138,6 +141,11 @@ Inter with system sans-serif fallback. Use 32/40px semibold page titles on deskt
 | Dashboard count | Tinted card in its accent colour, 56px icon, 36px number, label; the whole card opens the matching list. Real counts only |
 | Next appointment | The page's one strong purple panel: 104px date tile, service, time, provider, place, how soon, two actions. Reschedule shows only while the rules allow it |
 | Appointment row | Date tile and icon in the service's colour, provider, time, status, actions. On phones it becomes a stacked card, never a scrolling table |
+| Day schedule | Rows in time order: time, service, client, status, View. One purple row marks the appointment in progress, or else the next one. A dashed line marks the present time. Cancelled ones stay, struck through |
+| Day card | Weekday, date, bookings and hours. Lavender when booked, peach on a day off, dashed when closed, solid purple when chosen. On small screens the row scrolls, with faded edges, arrow buttons and a hint |
+| Outcome dialog | Names client, service, time and reference and says the choice is final. Focus starts on Go back; Escape and a click outside close it |
+| Closing warning | Same dialog style. Says how many confirmed appointments are affected and that they stay booked, lists up to five and counts the rest. Focus starts on Go back |
+| Pages of a list | "Showing 21 to 40 of 230", Previous, the page number, Next |
 | Notification | 40px icon by kind (booked and completed mint, rescheduled periwinkle, reminder and cancelled peach), two lines, time. Unread: tint, bolder title, dot and spoken "unread" |
 | Section states | Empty: icon, one sentence, one action. Loading: tinted blocks the size of the content. Error: message and Try again inside the section |
 | Account menu | One component for all roles. 38px avatar with initials (titles left out), name, chevron; a red dot means unread. Panel 288px, 20px radius, raised shadow: identity, then 44px items; Log out last, after a divider, in `danger-text`. Uses the menu button pattern: arrows, Home, End, Escape; focus returns to the button. |

@@ -13,7 +13,8 @@ const MAX_AGE_SECONDS = 60;
 const VALUES_MAX_AGE_SECONDS = 600;
 
 export interface Notice {
-  kind: "error" | "success";
+  /** "confirm" asks a question the page shows itself; its message is not displayed. */
+  kind: "error" | "success" | "confirm";
   message: string;
   values?: Record<string, string>;
 }
@@ -42,7 +43,7 @@ export async function readNotice(id: string): Promise<Notice | null> {
   try {
     const saved = JSON.parse((await cookies()).get(COOKIE)?.value ?? "");
     if (saved.id !== id || typeof saved.message !== "string") return null;
-    return { kind: saved.kind === "success" ? "success" : "error", message: saved.message, values: saved.values ?? {} };
+    return { kind: saved.kind === "success" || saved.kind === "confirm" ? saved.kind : "error", message: saved.message, values: saved.values ?? {} };
   } catch {
     return null;
   }

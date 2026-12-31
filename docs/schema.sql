@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS appointments (
   client_id      INTEGER NOT NULL REFERENCES users(id),
   provider_id    INTEGER NOT NULL REFERENCES users(id),
   service_id     INTEGER NOT NULL REFERENCES services(id),
+  service_name   TEXT,
   start_at       TEXT    NOT NULL,
   end_at         TEXT    NOT NULL,
   status         TEXT    NOT NULL DEFAULT 'booked'

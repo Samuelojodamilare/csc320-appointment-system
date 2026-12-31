@@ -1,14 +1,5 @@
 /* Admin overview. Shared dashboard parts are in ../dashboard/dashboard.css. */
-.admin-dash { grid-template-columns: minmax(0, 1fr); }
-.welcome-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
-.welcome-actions form { margin: 0; }
-.meaning { margin: 2px 0 0; color: var(--muted); font-size: 0.875rem; line-height: 20px; }
 
-.tallies-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-.tallies-4 .tally { padding: 20px; column-gap: 14px; align-content: start; }
-.tallies-4 .tally-icon { grid-row: auto; width: 48px; height: 48px; border-radius: 16px; }
-.tallies-4 .tally-label { grid-column: 1 / -1; margin-top: 14px; font-weight: 600; }
-.tally-hint { grid-column: 1 / -1; font-size: 0.8125rem; line-height: 20px; }
 
 /* Work that is still open */
 .watch { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; }
@@ -84,10 +75,8 @@
 .recent th:last-child { text-align: right; }
 
 .bone-chart { min-height: 420px; }
-.tallies-4 .bone { min-height: 146px; }
 
 /* These follow the room beside the sidebar, so they react when it is folded. */
-@container page (min-width: 981px) { .welcome-actions { flex-shrink: 0; flex-wrap: nowrap; } }
 @container page (max-width: 1120px) {
   .recent table { font-size: 0.875rem; }
   .recent th, .recent td { padding-left: 6px; padding-right: 6px; }
@@ -98,9 +87,6 @@
 }
 
 @container page (max-width: 980px) {
-  .admin-dash .welcome { flex-direction: column; align-items: stretch; gap: 20px; }
-  .welcome-actions { justify-content: flex-start; }
-  .tallies-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .charts { grid-template-columns: minmax(0, 1fr); }
   .donut-row { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 32px; }
   .legend { grid-template-columns: minmax(0, 1fr); }
@@ -119,14 +105,9 @@
   .cell-actions { grid-column: 1 / -1; }
 }
 @container page (max-width: 767px) {
-  .charts, .watch, .tallies-4 { gap: 12px; }
+  .charts, .watch { gap: 12px; }
   .watch { grid-template-columns: minmax(0, 1fr); }
   .watch li > * { padding: 14px 16px; }
-  .welcome-actions { flex-direction: column; }
-  .welcome-actions .btn { width: 100%; }
-  .tallies-4 .tally { grid-template-columns: auto minmax(0, 1fr); padding: 14px; }
-  .tallies-4 .tally-icon { width: 40px; height: 40px; margin: 0; border-radius: 13px; }
-  .tallies-4 .tally-label { margin-top: 10px; line-height: 20px; }
   .donut-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .donut { width: 184px; }
   .recent tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }

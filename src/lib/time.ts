@@ -62,6 +62,15 @@ export function howSoon(start: string, now = nowLocal()): string {
   return days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
 }
 
+/** "9 am", "1:30 pm": for tight spaces. */
+export const shortTime = (local: string) => formatTime(local).replace(":00", "");
+
+/** "20 minutes", "1 hour 5 minutes". */
+export function duration(minutes: number): string {
+  const [h, m] = [Math.floor(minutes / 60), minutes % 60];
+  return [h > 0 && hours(h), (m > 0 || h === 0) && `${m} minute${m === 1 ? "" : "s"}`].filter(Boolean).join(" ");
+}
+
 /** The parts of a date shown on a calendar tile. */
 export function dateParts(date: string) {
   const d = new Date(toMs(date));

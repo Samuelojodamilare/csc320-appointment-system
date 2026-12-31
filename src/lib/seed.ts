@@ -84,10 +84,10 @@ export function seedDatabase(db: DatabaseSync) {
       const id = Number(
         db
           .prepare(
-            `INSERT INTO appointments(reference_code, client_id, provider_id, service_id, start_at, end_at, status, notes, cancel_reason, cancelled_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO appointments(reference_code, client_id, provider_id, service_id, service_name, start_at, end_at, status, notes, cancel_reason, cancelled_by)
+             VALUES (?, ?, ?, ?, (SELECT name FROM services WHERE id = ?), ?, ?, ?, ?, ?, ?)`,
           )
-          .run(ref, client, provider, svc, start, addMinutes(start, mins), status, notes, cancelReason, cancelReason ? client : null).lastInsertRowid,
+          .run(ref, client, provider, svc, svc, start, addMinutes(start, mins), status, notes, cancelReason, cancelReason ? client : null).lastInsertRowid,
       );
       const ev = db.prepare("INSERT INTO appointment_events(appointment_id, actor_id, event_type, details) VALUES (?, ?, ?, ?)");
       ev.run(id, client, "created", "Booked online (demo data)");

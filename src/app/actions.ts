@@ -2,18 +2,19 @@
 
 import { redirect } from "next/navigation";
 import { bookAppointment, cancelAppointment, markAppointment, rescheduleAppointment } from "@/lib/appointments";
+import { blockDay, removeHours } from "@/lib/availability";
 import { endSession, requireUser, startSession } from "@/lib/auth";
 import { getDb, one, run, transaction } from "@/lib/db";
 import { clearLoginFailures, loginPausedMinutes, recordLoginFailure } from "@/lib/login-limit";
-import { saveNotice } from "@/lib/notice";
+import { saveNotice, type Notice } from "@/lib/notice";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { changeName, changePassword } from "@/lib/profile";
 import { runReminders } from "@/lib/reminders";
 import { bookingPath, safeReturnPath, withReturnPath } from "@/lib/return-path";
 import { DEFAULT_SETTINGS, saveSetting, validateSettings } from "@/lib/settings";
-import { isValidDate, isValidTime } from "@/lib/time";
+import { isValidTime } from "@/lib/time";
 import { AppError } from "@/lib/types";
-import { LIMITS, limitText, validateAccount } from "@/lib/validation";
+import { LIMITS, limitText, validateAccount, validateService } from "@/lib/validation";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(f.get(k));
@@ -22,7 +23,7 @@ const num = (f: FormData, k: string) => Number(f.get(k));
  * Redirects to a page that shows a one-time message. Always use as "return go(...)".
  * After an error, "values" fills the form in again; never include passwords.
  */
-async function go(path: string, kind: "error" | "success", message: string, values?: Record<string, string>): Promise<never> {
+async function go(path: string, kind: Notice["kind"], message: string, values?: Record<string, string>): Promise<never> {
   const id = await saveNotice({ kind, message, values });
   redirect(`${path}${path.includes("?") ? "&" : "?"}notice=${id}`);
 }
@@ -144,21 +145,24 @@ export async function markAction(form: FormData) {
   const user = await requireUser(["provider", "admin"]);
   const id = num(form, "appointment_id");
   const outcome = str(form, "outcome") === "no_show" ? "no_show" : "completed";
-  await attempt(() => markAppointment(user, id, outcome), `/appointments/${id}`);
-  return go(`/appointments/${id}`, "success", outcome === "completed" ? "Marked as completed." : "Marked as no-show.");
+  const back = str(form, "from") === "dashboard" ? "/dashboard" : `/appointments/${id}`;
+  await attempt(() => markAppointment(user, id, outcome), back);
+  return go(back, "success", outcome === "completed" ? "Marked as completed." : "Marked as no-show.");
 }
 
 // ---------- Provider: availability, time off, services ----------
 
-const AV = "/provider/availability";
+const HOURS = "/provider/availability";
+const SERVICES = "/provider/services";
 
 export async function addAvailabilityAction(form: FormData) {
   const user = await requireUser(["provider"]);
   const day = num(form, "day_of_week");
   const start = str(form, "start_time");
   const end = str(form, "end_time");
-  if (!(day >= 0 && day <= 6) || !isValidTime(start) || !isValidTime(end)) return go(AV, "error", "Please choose a day, start time and end time.");
-  if (start >= end) return go(AV, "error", "The end time must be after the start time.");
+  const refuse = (message: string) => go(HOURS, "error", message, { day_of_week: str(form, "day_of_week"), start_time: start, end_time: end });
+  if (!str(form, "day_of_week") || !(Number.isInteger(day) && day >= 0 && day <= 6) || !isValidTime(start) || !isValidTime(end)) return refuse("Please choose a day, start time and end time.");
+  if (start >= end) return refuse("The end time must be after the start time.");
   const overlap = one(
     "SELECT 1 FROM availability WHERE provider_id = ? AND day_of_week = ? AND start_time < ? AND ? < end_time",
     user.id,
@@ -166,63 +170,60 @@ export async function addAvailabilityAction(form: FormData) {
     end,
     start,
   );
-  if (overlap) return go(AV, "error", "These hours overlap hours you already have on that day.");
+  if (overlap) return refuse("These hours overlap hours you already have on that day.");
   run("INSERT INTO availability(provider_id, day_of_week, start_time, end_time) VALUES (?, ?, ?, ?)", user.id, day, start, end);
-  return go(AV, "success", "Working hours added.");
+  return go(HOURS, "success", "Working hours added.");
 }
+
+/** The affected appointments the provider was shown before confirming. */
+const seen = (form: FormData) => str(form, "seen").split(",").filter(Boolean).map(Number);
+
+const stillBooked = (n: number) => `${n} confirmed appointment${n === 1 ? " is still booked and has" : "s are still booked and have"} not been cancelled.`;
 
 export async function deleteAvailabilityAction(form: FormData) {
   const user = await requireUser(["provider"]);
-  run("DELETE FROM availability WHERE id = ? AND provider_id = ?", num(form, "id"), user.id);
-  return go(AV, "success", "Working hours removed. Existing bookings are not affected.");
+  const { done, affected } = await attempt(() => removeHours(user.id, num(form, "id"), seen(form)), HOURS);
+  if (!done) return go(HOURS, "confirm", "", { confirm: "hours", id: str(form, "id") });
+  return go(HOURS, "success", affected > 0 ? `Working hours removed. ${stillBooked(affected)} Find ${affected === 1 ? "it" : "them"} under Appointments to reschedule or cancel.` : "Working hours removed. Existing bookings are not affected.");
 }
 
 export async function addTimeOffAction(form: FormData) {
   const user = await requireUser(["provider"]);
-  const date = str(form, "off_date");
-  if (!isValidDate(date)) return go(AV, "error", "Please choose a date.");
-  if (one("SELECT 1 FROM time_off WHERE provider_id = ? AND off_date = ?", user.id, date)) return go(AV, "error", "That day is already blocked.");
-  run("INSERT INTO time_off(provider_id, off_date, reason) VALUES (?, ?, ?)", user.id, date, str(form, "reason") || null);
-  const clash = one<{ n: number }>(
-    "SELECT COUNT(*) AS n FROM appointments WHERE provider_id = ? AND status = 'booked' AND substr(start_at, 1, 10) = ?",
-    user.id,
-    date,
-  );
-  return go(
-    AV,
-    "success",
-    clash && clash.n > 0
-      ? `Day blocked. Note: you still have ${clash.n} booked appointment(s) that day. Cancel or reschedule them from your appointments list.`
-      : "Day blocked. Clients can no longer book you on that date.",
-  );
+  const typed = { off_date: str(form, "off_date"), reason: str(form, "reason") };
+  const { done, affected } = await attempt(() => blockDay(user.id, typed.off_date, typed.reason, seen(form)), HOURS, typed);
+  if (!done) return go(HOURS, "confirm", "", { confirm: "day", ...typed });
+  return go(HOURS, "success", affected > 0 ? `Day blocked for new bookings. ${stillBooked(affected)} Reschedule or cancel from the list under Days off.` : "Day blocked. Clients can no longer book you on that date.");
 }
 
 export async function deleteTimeOffAction(form: FormData) {
   const user = await requireUser(["provider"]);
   run("DELETE FROM time_off WHERE id = ? AND provider_id = ?", num(form, "id"), user.id);
-  return go(AV, "success", "The day is open for bookings again.");
+  return go(HOURS, "success", "The day is open for bookings again.");
 }
 
-export async function addServiceAction(form: FormData) {
+/** Adds a service, or saves changes to one when the form names it. */
+export async function saveServiceAction(form: FormData) {
   const user = await requireUser(["provider"]);
-  const name = str(form, "name");
-  const duration = num(form, "duration_minutes");
-  if (name.length < 3) return go(AV, "error", "Please enter a service name.");
-  if (!(duration >= 10 && duration <= 240)) return go(AV, "error", "Duration must be between 10 and 240 minutes.");
-  run(
-    "INSERT INTO services(provider_id, name, description, duration_minutes) VALUES (?, ?, ?, ?)",
-    user.id,
-    name,
-    str(form, "description") || null,
-    duration,
+  const id = str(form, "id");
+  const typed = { name: str(form, "name"), duration_minutes: str(form, "duration_minutes"), description: str(form, "description") };
+  const s = await attempt(
+    () => validateService({ name: typed.name, description: typed.description, minutes: typed.duration_minutes ? Number(typed.duration_minutes) : NaN }),
+    id ? `${SERVICES}/${Number(id)}` : `${SERVICES}/new`,
+    typed,
   );
-  return go(AV, "success", "Service added.");
+  if (!id) {
+    run("INSERT INTO services(provider_id, name, description, duration_minutes) VALUES (?, ?, ?, ?)", user.id, s.name, s.description || null, s.minutes);
+    return go(SERVICES, "success", "Service added.");
+  }
+  if (!one("SELECT 1 FROM services WHERE id = ? AND provider_id = ?", Number(id), user.id)) return go(SERVICES, "error", "That service was not found.");
+  run("UPDATE services SET name = ?, description = ?, duration_minutes = ? WHERE id = ? AND provider_id = ?", s.name, s.description || null, s.minutes, Number(id), user.id);
+  return go(SERVICES, "success", "Service updated. Appointments already booked keep their name and length.");
 }
 
 export async function toggleServiceAction(form: FormData) {
   const user = await requireUser(["provider"]);
   run("UPDATE services SET is_active = 1 - is_active WHERE id = ? AND provider_id = ?", num(form, "id"), user.id);
-  return go(AV, "success", "Service updated.");
+  return go(SERVICES, "success", "Service updated.");
 }
 
 // ---------- Admin ----------

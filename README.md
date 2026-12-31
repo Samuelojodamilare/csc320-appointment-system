@@ -187,6 +187,7 @@ project-root/
     components/         Page shell and shared UI
     lib/                Domain logic
       schema.ts         Database tables
+      upgrade.ts        Upgrades of an existing database
       seed.ts           Demo data
       slots.ts          Available-time calculation
       appointments.ts   Book, cancel, reschedule, close

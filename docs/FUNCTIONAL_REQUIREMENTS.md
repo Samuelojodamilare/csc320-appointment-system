@@ -15,10 +15,11 @@ Each section describes current behaviour. Items marked **Planned** or **Optional
 - Text fields have [length limits](BUSINESS_RULES.md#text-limits).
 
 ## 2. Service management
-- A service belongs to one provider: name (at least 3 characters), optional description, duration (10–240 minutes), active flag.
-- Providers add their own services and hide or show them. Admins do not manage services.
+- A service belongs to one provider: name (3–100 characters), optional description (up to 500), duration (10–240 whole minutes), active flag.
+- Providers add and edit their own services and hide or show them. Admins do not manage services.
 - Hidden services are not bookable; existing appointments remain.
-- **Planned:** editing. Services are not deleted.
+- A new name or length applies to new bookings only. Every existing appointment, past or coming, keeps the name and length it was booked with, also when it is rescheduled.
+- Services are not deleted.
 - Not implemented and not planned: price, buffer time and services shared by several providers. "Any available provider" does not apply, because each service has one provider.
 
 ## 3. User management
@@ -30,8 +31,9 @@ Each section describes current behaviour. Items marked **Planned** or **Optional
 ## 4. Availability management
 - Providers define weekly windows with a weekday, start and end; several windows per day are allowed.
 - End must be after start, and windows on the same day must not overlap.
-- Providers block or reopen whole days, with an optional reason that clients can see.
-- Blocking a day keeps existing bookings and warns the provider about them.
+- Providers block or reopen whole days, with an optional reason (up to 200 characters) that clients can see. Past days cannot be blocked.
+- Blocking a day, or removing working hours, never cancels or changes an existing booking. If confirmed appointments that have not finished are affected, the provider first sees how many and which, and has to confirm. An appointment booked while the warning is open is shown before anything closes.
+- Appointments left on a blocked day are listed under it until they are moved or cancelled.
 - Not implemented: partial-day blocks and effective date ranges.
 
 ## 5. Appointment booking
@@ -48,16 +50,16 @@ The note is limited to 500 characters on the server and in the browser. Dates mu
 Statuses are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md#appointment-status).
 
 ## 6. Managing appointments
-- Lists have Upcoming, History and All views, a status filter, and search by reference, client, provider or service. At most 200 rows are shown.
+- Lists have Upcoming, History and All views, a status filter, and search by reference, client, provider or service. They are shown in pages of 20 with the total; every record can be reached, and the search and filter are kept between pages.
 - Clients see their own appointments, providers see those assigned to them, and admins see all.
 - Permitted users cancel (reason required) or reschedule with the same provider and service.
 - Clients must act before the cutoff. Providers and admins may act until the start time.
-- The provider or an admin marks an appointment completed or no-show after it starts.
+- The provider or an admin marks an appointment completed or no-show after it starts. A dialog names the appointment and says the outcome is final.
 - **Planned:** admin filters for date, provider and service.
 
 ## 7. Dashboards
 - **Client:** next appointment, upcoming list, completed and cancelled counts, latest notifications.
-- **Provider:** today's schedule, coming appointments and a prompt to close past appointments.
+- **Provider:** the figures below, today's schedule, finished appointments to close, the next seven days, and summaries of working hours and services.
 - **Admin:** the figures below, the newest bookings and links to the admin pages.
 
 | Admin figure | What it counts |
@@ -69,6 +71,15 @@ Statuses are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md#appointment-status
 | Waiting for an outcome | Confirmed appointments that have ended but were not marked completed or no-show |
 | Appointments by status | Every appointment by its current status. Confirmed equals Upcoming plus Waiting for an outcome |
 | By provider | Every appointment assigned to each provider, split by status; bar lengths share one scale |
+
+| Provider figure | What it counts (own appointments only) |
+|---|---|
+| Today | Appointments dated today in any status except cancelled |
+| Upcoming | Confirmed appointments that have not ended |
+| Waiting for an outcome | The same definition as for admins |
+| Services offered | Services clients can book; hidden ones are mentioned below |
+
+"Waiting for an outcome" starts when the appointment ends. An outcome may already be recorded from its start time.
 
 No trends, percentages or comparisons with earlier periods are shown.
 

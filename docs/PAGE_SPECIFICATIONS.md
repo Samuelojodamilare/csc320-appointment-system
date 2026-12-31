@@ -3,16 +3,15 @@
 Routes are those of the existing application. "Current" is what works today; "Planned" is approved work that keeps the current behaviour. Every page handles loading, empty, error, success and permission states as relevant, and shows only working controls.
 
 ## Shared shells
-- **Client and Provider, current:** one top bar. From 1024px it has the logo and organisation name on the left, the role's links in the centre and the account menu on the right. Below 1024px a labelled menu holds the links, notifications and log out.
+- **Client, current:** one top bar. From 1024px it has the logo and organisation name on the left, the role's links in the centre and the account menu on the right. Below 1024px a labelled menu holds the links, notifications and log out.
 - **Account menu** (`AccountMenu.tsx`): initials, name and an unread dot; opens to name, email, role, My profile, Notifications with its count, and Log out. The small-screen menu has the same three actions.
 - **Planned, public and Client:** top navigation with a mobile menu and current-page indicator.
-- **Admin, current:** a sidebar on every page an administrator opens, including appointments, notifications and profile. From 1024px it can be folded to icons; the choice is remembered in the browser (`temora_sidebar` cookie, a display preference only). The top bar keeps the organisation name and the account menu. Below 1024px a labelled menu opens a drawer with the same five links, My profile, Notifications and Log out.
-- **Planned, Provider (Day 8):** the same sidebar framework as Admin, with Provider links and permissions, replaces the Provider top navigation. In both staff sidebars the fold control moves near the logo, so it stays in reach on long pages.
+- **Provider and Admin, current:** the same sidebar with the links of the role, on every page they open, including appointments, notifications and profile. From 1024px it can be folded to icons with the control beside the logo (below it when folded), which stays in view on long pages; the choice is remembered in the browser (`temora_sidebar` cookie, a display preference only). The top bar keeps the organisation name and the account menu. Below 1024px a labelled menu opens a drawer with the same links, My profile, Notifications and Log out.
 
 | Role | Navigation |
 |---|---|
 | Client | Dashboard, Book appointment, My appointments |
-| Provider | Today, Appointments, Availability & services |
+| Provider | Today, Appointments, Availability, Services |
 | Admin | Overview, All appointments, Users, Reminders & emails, Settings |
 
 ## Public pages
@@ -35,8 +34,10 @@ A taken slot returns the client to refreshed times with an explanation. The note
 ## Provider pages
 | Route | Current | Planned |
 |---|---|---|
-| `/dashboard` | Today's schedule, coming appointments, reminder to close past ones | Prominent link to appointments that need closing; correct counts |
-| `/provider/availability` | Weekly hours, days off, services | Hours grouped by day; service editing; usable at 360px |
+| `/dashboard` | Welcome with what is left today; counts of today, upcoming, waiting for an outcome and services offered, each opening its list; today's schedule in time order with every status, a line at the present time and the current or next appointment highlighted; a queue of finished appointments with Completed and No-show buttons, each asking for confirmation; the next seven days as cards. The page refreshes itself every minute while it is visible. `?day=YYYY-MM-DD` (one of the seven days) lists that day's appointments; otherwise the next four are shown; summaries of working hours and services. Empty, day-off, loading and error states per section | Approved (Checkpoint 5) |
+| `/provider/availability` | Weekly hours grouped by day with breaks between them, add and remove; block a day with an optional reason, reopen it; confirmed appointments still on a blocked day are listed with links. Blocking a day or removing hours that hold confirmed appointments first opens a warning with their number and details. Typed values are kept after an error | Approved (Checkpoint 5) |
+| `/provider/services` | A card per service with its length, description and whether clients can book it; Edit, Hide or Offer again | Approved (Checkpoint 5) |
+| `/provider/services/new`, `/provider/services/[id]` | Form to add or edit a service. Another provider's service is "not found" | Approved (Checkpoint 5) |
 
 ## Admin pages
 | Route | Current | Planned |
@@ -49,8 +50,8 @@ A taken slot returns the client to refreshed times with an explanation. The note
 ## Shared signed-in pages
 | Route | Current | Planned |
 |---|---|---|
-| `/appointments` | Upcoming, History and All views; search and status filter | Date, provider and service filters for admins; cards or scrolling table on mobile |
-| `/appointments/[id]` | Details, history and permitted actions | Cancellation dialog; "Confirmed" label |
+| `/appointments` | Upcoming, History and All views; search and status filter; pages of 20 with the total, which keep the search and filter | Date, provider and service filters for admins; cards or scrolling table on mobile |
+| `/appointments/[id]` | Details, history and permitted actions; a dialog confirms an outcome before it is recorded | Cancellation dialog; "Confirmed" label |
 | `/appointments/[id]/reschedule` | New date and time with the same provider | Same date and slot controls as booking; no preselected time |
 | `/notifications` | List and mark all as read | Updated styling and icons |
 | Not found | Message and dashboard link | Shared styling |

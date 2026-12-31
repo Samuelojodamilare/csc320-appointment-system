@@ -123,3 +123,31 @@ a.tally:hover { transform: translateY(-3px); box-shadow: 0 20px 36px -22px color
   .visit-actions .btn { min-height: 44px; flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { a.tally:hover { transform: none; } }
+
+/* Shared by the Provider and Admin dashboards, which respond to the room beside the sidebar */
+.staff-dash { grid-template-columns: minmax(0, 1fr); }
+.welcome-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.welcome-actions form { margin: 0; }
+.meaning { margin: 2px 0 0; color: var(--muted); font-size: 0.875rem; line-height: 20px; }
+
+/* Four counts */
+.tallies-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.tallies-4 .tally { padding: 20px; column-gap: 14px; align-content: start; }
+.tallies-4 .tally-icon { grid-row: auto; width: 48px; height: 48px; border-radius: 16px; }
+.tallies-4 .tally-label { grid-column: 1 / -1; margin-top: 14px; font-weight: 600; }
+.tally-hint { grid-column: 1 / -1; font-size: 0.8125rem; line-height: 20px; }
+.tallies-4 .bone { min-height: 146px; }
+@container page (min-width: 981px) { .welcome-actions { flex-shrink: 0; flex-wrap: nowrap; } }
+@container page (max-width: 980px) {
+  .staff-dash .welcome { flex-direction: column; align-items: stretch; gap: 20px; }
+  .welcome-actions { justify-content: flex-start; }
+  .tallies-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container page (max-width: 767px) {
+  .welcome-actions { flex-direction: column; }
+  .welcome-actions .btn { width: 100%; }
+  .tallies-4 { gap: 12px; }
+  .tallies-4 .tally { grid-template-columns: auto minmax(0, 1fr); padding: 14px; }
+  .tallies-4 .tally-icon { width: 40px; height: 40px; margin: 0; border-radius: 13px; }
+  .tallies-4 .tally-label { margin-top: 10px; line-height: 20px; }
+}

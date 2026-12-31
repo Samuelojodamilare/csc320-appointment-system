@@ -8,7 +8,7 @@ import path from "node:path";
 
 registerHooks({
   resolve(specifier, context, next) {
-    if (/^\.{1,2}\//.test(specifier) && !path.extname(specifier)) specifier += ".ts";
+    if (/^\.{1,2}\//.test(specifier) && !path.extname(specifier) && !context.parentURL?.includes("/node_modules/")) specifier += ".ts";
     return next(specifier, context);
   },
 });

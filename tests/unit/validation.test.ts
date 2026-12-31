@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bookAppointment, cancelAppointment } from "../../src/lib/appointments";
 import { AppError } from "../../src/lib/types";
-import { LIMITS, limitText, validateAccount } from "../../src/lib/validation";
+import { LIMITS, limitText, validateAccount, validateService } from "../../src/lib/validation";
 import { makeProvider, makeService, makeUser, MONDAY, NOW, refused, row, setNow } from "../helpers/fixtures";
 
 const good = { fullName: "Ada Obi", email: "ada@example.test", phone: "", password: "12345678" };
@@ -40,4 +40,17 @@ test("D15: a cancellation reason may have 500 characters but not 501", () => {
   assert.equal(row(id).status, "booked");
   cancelAppointment(c, id, "x".repeat(LIMITS.cancelReason));
   assert.equal(row(id).cancel_reason!.length, 500);
+});
+
+test("D17: services are checked in one place, for adding and editing", () => {
+  const service = { name: "  Consultation ", description: "", minutes: 30 };
+  assert.deepEqual(validateService(service), { name: "Consultation", description: "", minutes: 30 });
+  const bad: [Partial<typeof service>, RegExp][] = [
+    [{ name: "ab" }, /service name/],
+    [{ name: "x".repeat(LIMITS.serviceName + 1) }, /100 characters/],
+    [{ description: "x".repeat(LIMITS.serviceDescription + 1) }, /500 characters/],
+    ...[9, 241, 30.5, NaN].map((minutes): [Partial<typeof service>, RegExp] => [{ minutes }, /between 10 and 240/]),
+  ];
+  for (const [change, message] of bad) assert.throws(() => validateService({ ...service, ...change }), message);
+  assert.equal(validateService({ name: "x".repeat(LIMITS.serviceName), description: "y".repeat(LIMITS.serviceDescription), minutes: 240 }).minutes, 240);
 });

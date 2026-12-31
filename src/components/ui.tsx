@@ -14,7 +14,7 @@ export function param(sp: Record<string, string | string[] | undefined>, key: st
 /** Shows the one-time message left by the last form submission, if there is one. */
 export async function Flash({ sp }: { sp: Record<string, string | string[] | undefined> }) {
   const notice = await readNotice(param(sp, "notice"));
-  if (!notice) return null;
+  if (!notice || notice.kind === "confirm") return null;
   return (
     <div className={`alert alert-${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>
       {notice.kind === "error" ? <CircleAlert size={18} aria-hidden /> : <CircleCheck size={18} aria-hidden />}

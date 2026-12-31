@@ -2,9 +2,9 @@ import { Bell, BellRing, CalendarCheck, CalendarClock, CalendarPlus, CalendarX2,
 import Link from "next/link";
 import LinkLabel from "@/components/LinkLabel";
 import SectionBoundary from "@/components/SectionBoundary";
-import ServiceIcon, { serviceHue } from "@/components/ServiceIcon";
 import Tally from "@/components/Tally";
 import { DateTile, StatusBadge } from "@/components/ui";
+import VisitRow from "@/components/VisitRow";
 import { canChange } from "@/lib/appointments";
 import { clientOverview, latestNotes } from "@/lib/client-dashboard";
 import { firstName } from "@/lib/initials";
@@ -13,8 +13,6 @@ import { getNumberSetting } from "@/lib/settings";
 import { formatDate, formatStamp, formatTime, hours, howSoon, todayLocal } from "@/lib/time";
 import type { AppointmentRow, User } from "@/lib/types";
 import "./dashboard.css";
-
-const described = (a: AppointmentRow) => ({ name: a.service_name, specialty: a.specialty, description: null });
 
 export default function ClientDashboard({ user }: { user: User }) {
   return (
@@ -65,7 +63,7 @@ async function Overview({ user }: { user: User }) {
             ) : (
               <ul className="visits">
                 {later.map((a) => (
-                  <Visit key={a.id} user={user} a={a} />
+                  <VisitRow key={a.id} user={user} a={a} />
                 ))}
               </ul>
             )}
@@ -139,37 +137,6 @@ function NothingBooked() {
         <LinkLabel>Find a time</LinkLabel>
       </Link>
     </section>
-  );
-}
-
-function Visit({ user, a }: { user: User; a: AppointmentRow }) {
-  const name = `${a.service_name}, ${formatDate(a.start_at)}`;
-  return (
-    <li className={`visit ${serviceHue(described(a))}`}>
-      <DateTile date={a.start_at} />
-      <div className="visit-what">
-        <strong>
-          <ServiceIcon service={described(a)} size={18} />
-          {a.service_name}
-        </strong>
-        <span>{a.provider_name}</span>
-      </div>
-      <div className="visit-time">
-        <strong>{formatTime(a.start_at)}</strong>
-        <span>to {formatTime(a.end_at)}</span>
-      </div>
-      <StatusBadge status={a.status} />
-      <div className="visit-actions">
-        {canChange(user, a) && (
-          <Link href={`/appointments/${a.id}/reschedule`} className="btn btn-outline btn-small" aria-label={`Reschedule ${name}`}>
-            Reschedule
-          </Link>
-        )}
-        <Link href={`/appointments/${a.id}`} className="btn btn-outline btn-small" aria-label={`View ${name}`}>
-          View
-        </Link>
-      </div>
-    </li>
   );
 }
 

@@ -4,6 +4,7 @@ import path from "node:path";
 import { SCHEMA_SQL } from "./schema";
 import { isDemoMode } from "./config";
 import { createInitialAdmin, seedDatabase } from "./seed";
+import { upgradeDatabase } from "./upgrade";
 
 const DB_PATH = process.env.DATABASE_PATH || path.join(process.cwd(), "data", "app.db");
 
@@ -19,6 +20,7 @@ export function getDb(): DatabaseSync {
     const db = new DatabaseSync(DB_PATH);
     db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
     db.exec(SCHEMA_SQL);
+    upgradeDatabase(db);
     const { n } = db.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number };
     if (n === 0 && isDemoMode()) seedDatabase(db);
     createInitialAdmin(db);

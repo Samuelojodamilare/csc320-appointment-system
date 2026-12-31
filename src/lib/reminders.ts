@@ -1,3 +1,4 @@
+import { BOOKED_SERVICE_NAME } from "./appointments";
 import { all, transaction } from "./db";
 import { logEvent, notify, queueEmail } from "./notify";
 import { getReminderHours } from "./settings";
@@ -32,7 +33,7 @@ export function runReminders(): number {
   const due = all<DueRow>(
     `SELECT a.id, a.reference_code, a.start_at, a.client_id, a.provider_id,
             c.full_name AS client_name, c.email AS client_email,
-            p.full_name AS provider_name, s.name AS service_name
+            p.full_name AS provider_name, ${BOOKED_SERVICE_NAME} AS service_name
      FROM appointments a
      JOIN users c ON c.id = a.client_id
      JOIN users p ON p.id = a.provider_id

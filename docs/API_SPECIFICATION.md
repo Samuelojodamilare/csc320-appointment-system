@@ -16,12 +16,12 @@ All fields arrive as form data. Actions redirect with a one-time message: the te
 | `reviseBookingAction` | Client | step (`service` or `time`), `service_id`, `date`, `notes`; saves nothing, returns to that step and keeps the note |
 | `cancelAction` | Any, with ownership check | `appointment_id`, `reason` |
 | `rescheduleAction` | Any, with ownership check | `appointment_id`, `date`, `time` |
-| `markAction` | Provider, Admin | `appointment_id`, `outcome` |
+| `markAction` | Provider, Admin | `appointment_id`, `outcome`, optional `from` (`dashboard` returns there) |
 | `addAvailabilityAction` | Provider | `day_of_week`, `start_time`, `end_time` |
-| `deleteAvailabilityAction` | Provider | `id` |
-| `addTimeOffAction` | Provider | `off_date`, `reason` |
+| `deleteAvailabilityAction` | Provider | `id`; `seen` with the ids of affected appointments, sent by the warning |
+| `addTimeOffAction` | Provider | `off_date`, `reason`; `seen` as above |
 | `deleteTimeOffAction` | Provider | `id` |
-| `addServiceAction` | Provider | `name`, `duration_minutes`, `description` |
+| `saveServiceAction` | Provider, own service only | `name`, `duration_minutes`, `description`; `id` to edit an existing one |
 | `toggleServiceAction` | Provider | `id` |
 | `adminCreateUserAction` | Admin | `full_name`, `email`, `phone`, `role`, `password`, `specialty`, `location` |
 | `adminToggleUserAction` | Admin | `id` |
@@ -40,7 +40,6 @@ The user's identity and role always come from the session, never from form data.
 
 ## 3. Planned changes
 - An action for providers to edit a service.
-- Length limits for service and day-off text (D17 in the [roadmap](DEVELOPMENT_ROADMAP.md)).
 
 ## 4. AI — planned, not implemented
 ### `POST /api/ai/chat`

@@ -8,10 +8,16 @@ import { addMinutes, formatDateTime, hours, isValidDate, isValidTime, minutesBet
 import { AppError, type AppointmentRow, type Service, type User } from "./types";
 import { LIMITS, limitText } from "./validation";
 
+/** The name the service had when it was booked. The fallback covers a record written by an older version while the app runs. */
+export const BOOKED_SERVICE_NAME = "COALESCE(a.service_name, s.name)";
+
+/** The name and length come from the booking itself, so editing a service never changes existing appointments. */
 export const APPOINTMENT_SELECT = `
-  SELECT a.*, c.full_name AS client_name, c.email AS client_email,
+  SELECT a.id, a.reference_code, a.client_id, a.provider_id, a.service_id, a.start_at, a.end_at, a.status,
+         a.notes, a.cancel_reason, a.cancelled_by, a.created_at, a.updated_at,
+         c.full_name AS client_name, c.email AS client_email,
          p.full_name AS provider_name, p.email AS provider_email,
-         s.name AS service_name, s.duration_minutes,
+         ${BOOKED_SERVICE_NAME} AS service_name, CAST(ROUND((julianday(a.end_at) - julianday(a.start_at)) * 1440) AS INTEGER) AS duration_minutes,
          pp.specialty, pp.location
   FROM appointments a
   JOIN users c ON c.id = a.client_id
@@ -58,10 +64,10 @@ export function bookAppointment(client: User, serviceId: number, date: string, t
     const ref = newReference(db);
     const result = db
       .prepare(
-        `INSERT INTO appointments(reference_code, client_id, provider_id, service_id, start_at, end_at, notes)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO appointments(reference_code, client_id, provider_id, service_id, service_name, start_at, end_at, notes)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run(ref, client.id, service.provider_id, service.id, start, end, note || null);
+      .run(ref, client.id, service.provider_id, service.id, service.name, start, end, note || null);
     const id = Number(result.lastInsertRowid);
     const provider = db.prepare("SELECT full_name, email FROM users WHERE id = ?").get(service.provider_id) as { full_name: string; email: string };
 
@@ -169,33 +175,51 @@ export const countUpcoming = (clientId: number, now = nowLocal()) =>
 export const countAfterToday = (providerId: number, today = nowLocal().slice(0, 10)) =>
   one<{ n: number }>("SELECT COUNT(*) AS n FROM appointments WHERE provider_id = ? AND status = 'booked' AND substr(start_at, 1, 10) > ?", providerId, today)!.n;
 
-export function listAppointments(user: User, view: string, status: string, q: string): AppointmentRow[] {
-  const where: string[] = [];
+/** Finished but still "booked": the client's attendance has not been recorded. Takes the present time. */
+export const awaitingOutcome = (table = "") => `${table}status = 'booked' AND ${table}end_at < ?`;
+
+export const PAGE_SIZE = 20;
+
+/** What a list shows: only the user's own records, unless they are an administrator. */
+function listFilter(user: User, view: string, status: string, q: string) {
+  const where = ["1 = 1"];
   const params: (string | number)[] = [];
-  if (user.role === "client") {
-    where.push("a.client_id = ?");
-    params.push(user.id);
-  } else if (user.role === "provider") {
-    where.push("a.provider_id = ?");
+  if (user.role !== "admin") {
+    where.push(user.role === "client" ? "a.client_id = ?" : "a.provider_id = ?");
     params.push(user.id);
   }
-  const now = nowLocal();
   if (view === "upcoming") {
     where.push("a.status = 'booked' AND a.end_at >= ?");
-    params.push(now);
+    params.push(nowLocal());
   } else if (view === "history") {
     where.push("(a.status <> 'booked' OR a.end_at < ?)");
-    params.push(now);
+    params.push(nowLocal());
   }
   if (status && ["booked", "completed", "cancelled", "no_show"].includes(status)) {
     where.push("a.status = ?");
     params.push(status);
   }
   if (q.trim()) {
-    where.push("(a.reference_code LIKE ? OR c.full_name LIKE ? OR p.full_name LIKE ? OR s.name LIKE ?)");
+    where.push(`(a.reference_code LIKE ? OR c.full_name LIKE ? OR p.full_name LIKE ? OR ${BOOKED_SERVICE_NAME} LIKE ?)`);
     const like = `%${q.trim()}%`;
     params.push(like, like, like, like);
   }
-  const order = view === "upcoming" ? "a.start_at ASC" : "a.start_at DESC";
-  return all<AppointmentRow>(`${APPOINTMENT_SELECT} ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY ${order} LIMIT 200`, ...params);
+  return { where: where.join(" AND "), params };
+}
+
+export function countAppointments(user: User, view: string, status: string, q: string): number {
+  const { where, params } = listFilter(user, view, status, q);
+  return one<{ n: number }>(`SELECT COUNT(*) AS n FROM (${APPOINTMENT_SELECT} WHERE ${where})`, ...params)!.n;
+}
+
+/** One page of the list. The id settles ties, so no record is repeated or missed between pages. */
+export function listAppointments(user: User, view: string, status: string, q: string, page = 1): AppointmentRow[] {
+  const { where, params } = listFilter(user, view, status, q);
+  const direction = view === "upcoming" ? "ASC" : "DESC";
+  return all<AppointmentRow>(
+    `${APPOINTMENT_SELECT} WHERE ${where} ORDER BY a.start_at ${direction}, a.id ${direction} LIMIT ? OFFSET ?`,
+    ...params,
+    PAGE_SIZE,
+    (page - 1) * PAGE_SIZE,
+  );
 }

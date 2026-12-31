@@ -1,6 +1,6 @@
 # Database Schema
 
-SQLite is the system of record. The executable schema is `src/lib/schema.ts`; [schema.sql](schema.sql) is the readable copy, and both must stay the same. See also the [ER diagram](diagrams/er-diagram.png).
+SQLite is the system of record. The executable schema is `src/lib/schema.ts`; [schema.sql](schema.sql) is the readable copy, and both must stay the same. See also the [ER diagram](diagrams/er-diagram.png); it does not show `appointments.service_name` yet and is updated with the final documentation on Day 13.
 
 ## 1. General rules
 - Integer auto-increment primary keys, except where stated.
@@ -8,7 +8,12 @@ SQLite is the system of record. The executable schema is `src/lib/schema.ts`; [s
 - Appointment times are local wall-clock text (`YYYY-MM-DDTHH:MM`).
 - `created_at` and `updated_at` are UTC text from `datetime('now')`; `sessions.expires_at` is an ISO 8601 UTC string.
 - Foreign keys are enforced on each connection.
-- Tables are created with `CREATE TABLE IF NOT EXISTS`. There is no migration tool, so editing a definition does **not** change an existing database. Any schema change needs approval and a data-preserving upgrade step.
+- Tables are created with `CREATE TABLE IF NOT EXISTS`. There is no migration tool, so editing a definition does **not** change an existing database. Any schema change needs approval and a data-preserving upgrade step in `src/lib/upgrade.ts`, which runs on every start and does nothing when the database is up to date.
+
+### Upgrades
+| Added | Change | Existing records |
+|---|---|---|
+| Day 8 | Column `appointments.service_name` | Filled with the service's present name. The application could not rename services before, so this is also the original name. Only a name changed directly in the database file cannot be recovered. No record is removed or otherwise changed, and the previous version can still open the database |
 
 ## 2. Tables
 
@@ -66,6 +71,7 @@ One-to-one with provider users.
 | reference_code | TEXT | Required, unique (`APT-XXXXXX`) |
 | client_id, provider_id | INTEGER | Required, reference users |
 | service_id | INTEGER | Required, references services |
+| service_name | TEXT | The service's name when it was booked. Set for every new booking; empty only in a record written by an older version, until the next start |
 | start_at, end_at | TEXT | Required, start before end |
 | status | TEXT | `booked` (default), `completed`, `cancelled` or `no_show` |
 | notes | TEXT | Optional client note |

@@ -1,7 +1,8 @@
 import Link from "next/link";
+import Pager from "@/components/Pager";
 import Shell from "@/components/Shell";
 import { AppointmentTable, Flash, param, type SearchParams } from "@/components/ui";
-import { listAppointments } from "@/lib/appointments";
+import { countAppointments, listAppointments, PAGE_SIZE } from "@/lib/appointments";
 import { requireUser } from "@/lib/auth";
 
 const VIEWS = [
@@ -16,7 +17,10 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   const view = VIEWS.some(([v]) => v === param(sp, "view")) ? param(sp, "view") : "upcoming";
   const status = param(sp, "status");
   const q = param(sp, "q");
-  const rows = listAppointments(user, view, status, q);
+  const total = countAppointments(user, view, status, q);
+  const page = Math.min(Math.max(1, Math.trunc(Number(param(sp, "page"))) || 1), Math.max(1, Math.ceil(total / PAGE_SIZE)));
+  const rows = listAppointments(user, view, status, q, page);
+  const pageHref = (n: number) => `/appointments?${new URLSearchParams({ view, ...(status && { status }), ...(q && { q }), page: String(n) })}`;
   const title = user.role === "client" ? "My appointments" : user.role === "provider" ? "My schedule" : "All appointments";
   return (
     <Shell user={user}>
@@ -61,6 +65,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
           </button>
         </form>
         <AppointmentTable rows={rows} role={user.role} />
+        <Pager page={page} size={PAGE_SIZE} total={total} what={total === 1 ? "appointment" : "appointments"} href={pageHref} />
       </div>
     </Shell>
   );

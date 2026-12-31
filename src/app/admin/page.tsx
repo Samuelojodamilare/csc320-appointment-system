@@ -24,7 +24,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Search
   return (
     <Shell user={user}>
       <Flash sp={sp} />
-      <div className="dash admin-dash">
+      <div className="dash staff-dash admin-dash">
         <section className="welcome rise">
           <div>
             <p className="welcome-date">{formatDate(todayLocal())}</p>

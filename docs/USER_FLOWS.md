@@ -20,15 +20,15 @@ My appointments → Upcoming, History or All → View.
 - **Inside the cutoff:** clients see why the appointment cannot be changed online and are told to contact the provider.
 
 ## 3. Provider setup
-Sign in → Availability & services → add services → add weekly hours → block days off if needed → clients see the resulting slots immediately.
+Sign in → Services → add services → Availability → add weekly hours → block days off if needed → clients see the resulting slots immediately.
 
 - Overlapping or reversed hours are refused.
-- Removing hours or blocking a day does not change existing bookings. The provider is warned about bookings on a blocked day.
+- Removing hours or blocking a day does not change existing bookings. The provider is warned about bookings on a blocked day, and they stay listed there.
 - Hiding a service stops new bookings and keeps history.
 - **Planned:** edit a service.
 
 ## 4. Provider daily work
-Sign in → Today → open an appointment → before it starts: cancel or reschedule; after it starts: mark completed or no-show. The dashboard shows how many past appointments still need closing.
+Sign in → Today → open an appointment → before it starts: cancel or reschedule; after it starts: mark completed or no-show and confirm. Finished appointments that still need an outcome can be closed from the dashboard.
 
 ## 5. Admin operations
 Sign in → Overview → then:

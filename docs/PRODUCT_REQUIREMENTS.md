@@ -35,7 +35,7 @@ Status: **Done** = implemented and exercised in the Day 1 baseline; **Partial**;
 | PR-P02 | Set weekly hours, including several windows a day | Must | Done |
 | PR-P03 | Block and reopen whole days | Must | Done |
 | PR-P04 | Add services and hide or show them | Must | Done |
-| PR-P05 | Edit an existing service | Should | Planned |
+| PR-P05 | Edit an existing service | Should | Done |
 | PR-P06 | Cancel or reschedule own appointments | Must | Done |
 | PR-P07 | Mark started appointments completed or no-show | Must | Done |
 

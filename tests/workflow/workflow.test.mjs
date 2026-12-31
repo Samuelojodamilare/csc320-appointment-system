@@ -17,6 +17,7 @@ const workday = (n) => {
 const D1 = workday(7);
 const D2 = workday(14);
 const AV = "/provider/availability";
+const SV = "/provider/services";
 
 test("workflows", { timeout: 90_000 }, async (t) => {
   const server = await startServer({ CRON_SECRET: SECRET });
@@ -48,7 +49,7 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   const guest = visitor();
   await guest.get("/");
   await check("public landing page", guest.status === 200 && guest.text.includes("Create an account"));
-  for (const p of ["/dashboard", "/book", "/admin", AV, "/notifications"]) {
+  for (const p of ["/dashboard", "/book", "/admin", AV, SV, "/notifications"]) {
     await guest.get(p);
     await check(`signed-out visitor to ${p} is sent to login`, guest.url.startsWith("/login"), guest.url);
   }
@@ -79,14 +80,14 @@ test("workflows", { timeout: 90_000 }, async (t) => {
 
   // ---- Role access ----
   for (const [who, user, page] of [
-    ["client", client, "/admin"], ["client", client, "/admin/users"], ["client", client, AV],
+    ["client", client, "/admin"], ["client", client, "/admin/users"], ["client", client, AV], ["client", client, SV], ["client", client, `${SV}/1`],
     ["provider", provider, "/admin/settings"], ["provider", provider, "/book"],
-    ["admin", admin, "/book"], ["admin", admin, AV],
+    ["admin", admin, "/book"], ["admin", admin, AV], ["admin", admin, `${SV}/new`],
   ]) {
     await user.get(page);
     await check(`${who} is kept out of ${page}`, user.url !== page, user.url);
   }
-  await provider.get(AV);
+  await provider.get(`${SV}/new`);
   await client.submit(provider.form('name="duration_minutes"'), { name: "Forged service", duration_minutes: 30 });
   await check("client cannot submit a provider form", !db("SELECT 1 FROM services WHERE name = 'Forged service'") && client.url === "/dashboard", client.url);
   await admin.get("/admin/settings");
@@ -163,7 +164,7 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await client.get(`/book?service=1&date=${D2}`);
   await check("the extra window is bookable", client.slots().includes("18:00"));
   await provider.get(AV);
-  await provider.submit(provider.rowForm("6:00"));
+  await provider.submit("6:00 pm to 7:00 pm");
   await check("the window is removed", provider.text.includes("Working hours removed"));
   await provider.submit('name="off_date"', { off_date: D2, reason: "Workflow" });
   await check("a day off is added", provider.text.includes("Day blocked"));
@@ -172,6 +173,7 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await provider.get(AV);
   await provider.submit("Reopen");
   await check("the day is reopened", provider.text.includes("open for bookings again"));
+  await provider.get(`${SV}/new`);
   await provider.submit('name="duration_minutes"', { name: "Workflow service", duration_minutes: 45, description: "x" });
   await check("a service is added", provider.text.includes("Service added"));
   await client.get("/book");
@@ -180,8 +182,8 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   const hiddenTime = client.slots()[0];
   await client.pickTime(hiddenTime);
   const hiddenPage = client.form("Confirm booking");
-  await provider.get(AV);
-  await provider.submit(provider.rowForm("Workflow service"));
+  await provider.get(SV);
+  await provider.submit("Hide Workflow service");
   await client.get("/book");
   await check("a hidden service is not offered", !client.text.includes("Workflow service"));
   await client.submit(hiddenPage, { time: hiddenTime });
@@ -324,7 +326,7 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   const busyProvider = write("INSERT INTO users(full_name, email, password_hash, role) VALUES ('Busy Provider', 'busy.provider@example.test', ?, 'provider')", hashPassword("password123"));
   for (let i = 1; i <= 12; i++) write("INSERT INTO appointments(reference_code, client_id, provider_id, service_id, start_at, end_at) VALUES (?, ?, ?, 1, ?, ?)", `BUSY-${i}`, busyClient, busyProvider, `${day(i)}T09:00`, `${day(i)}T09:30`);
   await check("D10: a client with 12 upcoming appointments sees 12", / 12 Upcoming/.test((await signIn("busy.client@example.test")).text));
-  await check("D10: a provider with 12 coming appointments sees 12", / 12 Coming up/.test((await signIn("busy.provider@example.test")).text));
+  await check("D10: a provider with 12 coming appointments sees 12", /12 confirmed after today/.test((await signIn("busy.provider@example.test")).text));
 
   // D12: crafted messages
   for (const kind of ["success", "error"]) {
@@ -478,7 +480,7 @@ test("workflows", { timeout: 90_000 }, async (t) => {
 
   // ---- Admin sidebar ----
   const LABELS = ["Overview", "All appointments", "Users", "Reminders & emails", "Settings"];
-  const sideOf = (html) => html.match(/<aside id="admin-sidebar"[\s\S]*?<\/aside>/)?.[0] ?? "";
+  const sideOf = (html) => html.match(/<aside id="staff-sidebar"[\s\S]*?<\/aside>/)?.[0] ?? "";
   const oneId = db("SELECT MIN(id) AS id FROM appointments WHERE status = 'booked'").id;
   for (const [path, current] of [
     ["/admin", "Overview"], ["/appointments", "All appointments"], [`/appointments/${oneId}`, "All appointments"], [`/appointments/${oneId}/reschedule`, "All appointments"],
@@ -494,10 +496,139 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await check("the small-screen drawer has the same links and the account actions", [...LABELS, "My profile", "Notifications", "Log out"].every((l) => drawer.includes(l)));
   const page = async (cookie) => (await fetch(`${server.base}/admin/users`, { headers: { cookie } })).text();
   await check("a folded sidebar stays folded on the next page", sideOf(await page(`${boss.cookie}; temora_sidebar=folded`)).includes("is-folded") && !sideOf(await page(boss.cookie)).includes("is-folded"));
-  for (const email of ["client@demo.test", "dr.obi@demo.test"]) {
-    const v = await signIn(email);
+  {
+    const v = await signIn("client@demo.test");
     await v.get("/appointments");
-    await check(`${email} keeps the top navigation`, sideOf(v.html) === "" && !v.html.includes("admin-drawer") && v.html.includes('id="site-menu"'));
+    await check("clients keep the top navigation", sideOf(v.html) === "" && !v.html.includes("staff-drawer") && v.html.includes('id="site-menu"'));
+  }
+
+  // ---- Provider sidebar ----
+  const obiNow = await signIn("dr.obi@demo.test");
+  const obiId = db("SELECT id FROM users WHERE email = 'dr.obi@demo.test'").id;
+  const PROVIDER_LABELS = ["Today", "Appointments", "Availability", "Services"];
+  for (const [path, current] of [["/dashboard", "Today"], ["/appointments", "Appointments"], [AV, "Availability"], [SV, "Services"], [`${SV}/new`, "Services"], ["/profile", null]]) {
+    await obiNow.get(path);
+    const links = [...sideOf(obiNow.html).matchAll(/<a([^>]*)>(?:(?!<\/a>)[\s\S])*?side-label">([^<]+)</g)];
+    const marked = links.filter((l) => l[1].includes('aria-current="page"')).map((l) => l[2]);
+    await check(`the provider sidebar is on ${path}`, obiNow.status === 200 && links.map((l) => l[2]).join() === PROVIDER_LABELS.join() && marked.join() === (current ?? ""), JSON.stringify(marked));
+  }
+  await check("a provider's page has no admin links", !/href="\/admin/.test(obiNow.html));
+  await check("the fold control comes before the links, beside the logo", [boss.html, obiNow.html].every((h) => sideOf(h).indexOf("side-toggle") < sideOf(h).indexOf("<nav")));
+
+  // ---- Provider dashboard ----
+  const clientId = db("SELECT id FROM users WHERE email = 'fatima@demo.test'").id;
+  const insert = (code, start, end, status = "booked") => write("INSERT INTO appointments(reference_code, client_id, provider_id, service_id, start_at, end_at, status) VALUES (?, ?, ?, 1, ?, ?, ?)", code, clientId, obiId, start, end, status);
+  const waitingNow = () => db("SELECT COUNT(*) AS n FROM appointments WHERE provider_id = ? AND status = 'booked' AND end_at < ?", obiId, new Date(Date.now() + 36e5).toISOString().slice(0, 16)).n;
+  const oldest = insert("OUT-1", "2020-01-06T09:00", "2020-01-06T09:30");
+  const missed = insert("OUT-2", "2020-01-06T10:00", "2020-01-06T10:30");
+  await obiNow.get("/dashboard");
+  const tally = () => Number(obiNow.text.match(/(\d+) Waiting for an outcome/)?.[1]);
+  await check("the provider's waiting figure matches the records", tally() === waitingNow(), `${tally()} ${waitingNow()}`);
+  await boss.get("/admin");
+  const waitingAll = db("SELECT COUNT(*) AS n FROM appointments WHERE status = 'booked' AND end_at < ?", new Date(Date.now() + 36e5).toISOString().slice(0, 16)).n;
+  await check("the admin's waiting figure uses the same definition", boss.text.includes(`${waitingAll} waiting for an outcome`) || new RegExp(`${waitingAll} [^.]{0,40}outcome`, "i").test(boss.text));
+  const ask = obiNow.html.match(/<dialog[^>]*class="outcome"[\s\S]*?<\/dialog>/)?.[0] ?? "";
+  await check("the outcome dialog names the appointment and says it is final", ["Fatima Bello", "General consultation", "OUT-1", "2020", "cannot be changed or undone"].every((x) => ask.includes(x)), ask.slice(0, 600));
+  await obiNow.submit("OUT-1");
+  await check("recording an outcome returns to the dashboard", obiNow.url.startsWith("/dashboard") && obiNow.text.includes("Marked as completed") && db("SELECT status FROM appointments WHERE id = ?", oldest).status === "completed", obiNow.url);
+  const noShow = [...obiNow.html.matchAll(/<form[^>]*>([\s\S]*?)<\/form>/g)].map((m) => m[1]).find((f) => f.includes("OUT-2") && f.includes('value="no_show"'));
+  await obiNow.submit({ url: "/dashboard", form: noShow });
+  await check("a no-show is recorded", db("SELECT status FROM appointments WHERE id = ?", missed).status === "no_show" && obiNow.text.includes("Marked as no-show"));
+  await obiNow.submit({ url: "/dashboard", form: noShow }, { outcome: "completed" });
+  await check("a recorded outcome cannot be changed", obiNow.text.includes("already closed") && db("SELECT status FROM appointments WHERE id = ?", missed).status === "no_show");
+  await fatima.submit({ url: "/dashboard", form: noShow }, { appointment_id: oneId });
+  await check("a client cannot record an outcome", db("SELECT status FROM appointments WHERE id = ?", oneId).status === "booked");
+  insert("DAY-1", `${day(3)}T07:00`, `${day(3)}T07:30`);
+  insert("DAY-2", `${day(3)}T07:30`, `${day(3)}T08:00`, "cancelled");
+  await obiNow.get(`/dashboard?day=${day(3)}`);
+  const week = obiNow.html.match(/<section id="week"[\s\S]*?<\/section>/)?.[0] ?? "";
+  await check("choosing a day lists that day's appointments, cancelled ones too", week.includes("7:00 am") && week.includes("badge-cancelled") && (week.match(/class="visit /g) ?? []).length === db("SELECT COUNT(*) AS n FROM appointments WHERE provider_id = ? AND substr(start_at, 1, 10) = ?", obiId, day(3)).n);
+  await obiNow.get("/dashboard?day=nonsense");
+  await check("an unknown day shows the next appointments", obiNow.status === 200 && obiNow.text.includes("Next appointments"));
+
+  // ---- Blocking a day that has bookings ----
+  await obiNow.get(AV);
+  await obiNow.submit('name="off_date"', { off_date: day(3), reason: "x".repeat(201) });
+  await check("D17: a 201-character reason is refused and kept in the form", obiNow.text.includes("200 characters") && obiNow.html.includes("x".repeat(201)) && !db("SELECT 1 FROM time_off WHERE off_date = ? AND provider_id = ?", day(3), obiId));
+  const isBlocked = () => !!db("SELECT 1 FROM time_off WHERE off_date = ? AND provider_id = ?", day(3), obiId);
+  const question = () => obiNow.html.match(/<dialog[^>]*closing-title[\s\S]*?<\/dialog>/)?.[0] ?? "";
+  const bookedThatDay = db("SELECT COUNT(*) AS n FROM appointments WHERE provider_id = ? AND status = 'booked' AND substr(start_at, 1, 10) = ?", obiId, day(3)).n;
+  await obiNow.submit('name="off_date"', { off_date: day(3), reason: "Away" });
+  await check("blocking a booked day asks first and changes nothing", !isBlocked() && question().includes("will not be cancelled") && question().replace(/<!-- -->/g, "").includes(`${bookedThatDay} confirmed appointment`) && question().includes("Fatima Bello"), question().slice(0, 500));
+  const yusufNow = await signIn("h.yusuf@demo.test");
+  await yusufNow.get(obiNow.url);
+  await check("a copied link does not ask anyone else", !yusufNow.html.includes("closing-title"));
+  await obiNow.submit('name="seen"');
+  await check("the reason survives the question", db("SELECT reason FROM time_off WHERE off_date = ? AND provider_id = ?", day(3), obiId)?.reason === "Away");
+  await check("blocking a booked day says what is still booked", obiNow.text.includes("have not been cancelled") || obiNow.text.includes("has not been cancelled"));
+  await check("the blocked day lists the appointment, still confirmed", obiNow.text.includes("7:00 am, Fatima Bello") && db("SELECT status FROM appointments WHERE reference_code = 'DAY-1'").status === "booked");
+  await obiNow.submit('name="off_date"', { off_date: day(3), reason: "" });
+  await check("the same day cannot be blocked twice", obiNow.text.includes("already blocked"));
+  await obiNow.submit('name="off_date"', { off_date: day(-1), reason: "" });
+  await check("a past day cannot be blocked", obiNow.text.includes("That date has passed"));
+
+  // ---- Removing hours that have bookings ----
+  const hoursId = write("INSERT INTO availability(provider_id, day_of_week, start_time, end_time) VALUES (?, ?, '06:30', '07:45')", obiId, weekday(day(3)));
+  const hoursLeft = () => !!db("SELECT 1 FROM availability WHERE id = ?", hoursId);
+  await obiNow.get(AV);
+  await obiNow.submit("6:30 am to 7:45 am");
+  await check("removing booked hours asks first and changes nothing", hoursLeft() && question().includes("6:30 am") && question().includes("will not be cancelled"), question().slice(0, 500));
+  await obiNow.submit('name="seen"', { seen: "" });
+  await check("the question cannot be skipped", hoursLeft() && question() !== "");
+  await obiNow.submit('name="seen"');
+  await check("after confirming, the hours go and the appointment stays", !hoursLeft() && obiNow.text.includes("Working hours removed") && obiNow.text.includes("not been cancelled") && db("SELECT status FROM appointments WHERE reference_code = 'DAY-1'").status === "booked");
+  await obiNow.submit('name="day_of_week"', { day_of_week: 1, start_time: "20:00", end_time: "19:00" });
+  await check("hours that end before they start are refused and kept", obiNow.text.includes("must be after") && obiNow.values('name="day_of_week"').start_time === "20:00");
+
+  // ---- Services ----
+  const service = (id) => db("SELECT name, description, duration_minutes AS minutes FROM services WHERE id = ?", id);
+  const booked = db("SELECT end_at FROM appointments WHERE reference_code = 'DAY-1'").end_at;
+  await obiNow.get(`${SV}/1`);
+  const editForm = obiNow.form("Save changes");
+  await check("the edit form starts with the saved details", obiNow.values("Save changes").name === "General consultation");
+  await obiNow.submit("Save changes", { name: "General check-up", duration_minutes: 25, description: "Edited" });
+  await check("a service can be edited", obiNow.url.startsWith(SV) && obiNow.text.includes("Service updated") && JSON.stringify({ ...service(1) }) === JSON.stringify({ name: "General check-up", description: "Edited", minutes: 25 }), JSON.stringify(service(1)));
+  await check("editing the length does not move booked appointments", db("SELECT end_at FROM appointments WHERE reference_code = 'DAY-1'").end_at === booked);
+  await client.get("/book");
+  await check("clients see the edited service", client.text.includes("General check-up"));
+  const bookedEarlier = db("SELECT id FROM appointments WHERE service_id = 1 AND client_id = (SELECT id FROM users WHERE email = 'client@demo.test')").id;
+  await client.get(`/appointments/${bookedEarlier}`);
+  await check("D19: existing appointments keep the service name they were booked under", client.text.includes("General consultation") && !client.text.includes("General check-up"));
+  for (const [what, changes, message] of [
+    ["a 101-character name", { name: "x".repeat(101) }, "100 characters"], ["a 2-character name", { name: "ab" }, "enter a service name"], ["a 501-character description", { description: "x".repeat(501) }, "500 characters"],
+    ["5 minutes", { duration_minutes: 5 }, "between 10 and 240"], ["241 minutes", { duration_minutes: 241 }, "between 10 and 240"], ["an empty length", { duration_minutes: "" }, "between 10 and 240"],
+  ]) {
+    await obiNow.submit(editForm, { name: "Kept name", duration_minutes: 30, description: "Kept text", ...changes });
+    await check(`D17: ${what} is refused, and what was typed is kept`, obiNow.url.startsWith(`${SV}/1`) && obiNow.text.includes(message) && obiNow.html.includes("Kept") && service(1).name === "General check-up", obiNow.url);
+  }
+  const theirs = db("SELECT id, name FROM services WHERE provider_id <> ?", obiId);
+  await obiNow.get(`${SV}/${theirs.id}`);
+  await check("another provider's service is not found", obiNow.status === 404);
+  await obiNow.submit(editForm, { id: theirs.id, name: "Taken over", duration_minutes: 30, description: "" });
+  await check("another provider's service cannot be edited", service(theirs.id).name === theirs.name && obiNow.text.includes("was not found"));
+  await client.submit(editForm, { name: "Forged", duration_minutes: 30, description: "" });
+  await check("a client cannot edit a service", service(1).name === "General check-up");
+  await obiNow.submit(editForm, { name: "General consultation", duration_minutes: 30, description: "See the medical officer about a health concern." });
+
+  // ---- D18: long appointment lists ----
+  for (let i = 0; i < 230; i++) insert(`PAGE-${i}`, `2021-${String(1 + (i % 12)).padStart(2, "0")}-04T09:00`, `2021-${String(1 + (i % 12)).padStart(2, "0")}-04T09:30`, i % 2 ? "completed" : "cancelled");
+  const next = () => obiNow.html.match(/<a[^>]*rel="next"[^>]*>/)?.[0].match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&");
+  await obiNow.get("/appointments?view=history&status=completed&q=PAGE-");
+  const seen = new Set();
+  let pages = 0;
+  let filtersKept = true;
+  for (let url = "start"; url && pages < 50; url = next()) {
+    if (pages++ > 0) await obiNow.get(next());
+    for (const [, code] of obiNow.html.matchAll(/>(PAGE-\d+)</g)) seen.add(code);
+    filtersKept &&= obiNow.values("Filter").q === "PAGE-" && /value="completed" selected|selected="" value="completed"|value="completed" selected=""/.test(obiNow.html) && !obiNow.html.includes("badge-cancelled");
+  }
+  await check("D18: the pages together show every matching record", seen.size === 115 && pages === 6, `${seen.size} records on ${pages} pages`);
+  await check("D18: search and status are kept from page to page", filtersKept);
+  await boss.get("/appointments?view=all&q=PAGE-");
+  await check("D18: the total is shown", boss.text.includes("Showing 1 to 20 of 230 appointments"));
+  for (const [page, text] of [["12", "221 to 230"], ["999", "221 to 230"], ["-3", "1 to 20"], ["abc", "1 to 20"]]) {
+    await boss.get(`/appointments?view=all&q=PAGE-&page=${page}`);
+    await check(`D18: page "${page}" opens a real page`, boss.status === 200 && boss.text.includes(`Showing ${text} of 230`));
   }
 
   // ---- Profile ----

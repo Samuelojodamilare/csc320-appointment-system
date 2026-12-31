@@ -1,4 +1,4 @@
-import { APPOINTMENT_SELECT } from "./appointments";
+import { APPOINTMENT_SELECT, awaitingOutcome } from "./appointments";
 import { all, one } from "./db";
 import { nowLocal } from "./time";
 import type { AppointmentRow } from "./types";
@@ -22,7 +22,7 @@ export function adminFigures(now = nowLocal()) {
     `SELECT COUNT(*) AS total,
             COALESCE(SUM(status <> 'cancelled' AND substr(start_at, 1, 10) = ?), 0) AS today,
             COALESCE(SUM(status = 'booked' AND end_at >= ?), 0) AS upcoming,
-            COALESCE(SUM(status = 'booked' AND end_at < ?), 0) AS unclosed
+            COALESCE(SUM(${awaitingOutcome()}), 0) AS unclosed
      FROM appointments`,
     now.slice(0, 10),
     now,

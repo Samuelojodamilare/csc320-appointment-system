@@ -1,0 +1,91 @@
+/* Provider dashboard. Shared dashboard parts are in dashboard.css. */
+.split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; }
+.half { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.day-hours { color: var(--muted); font-size: 0.875rem; text-align: right; }
+#today, #week { scroll-margin-top: 96px; }
+
+/* Today, in time order */
+.agenda { list-style: none; margin: 0; padding: 0; }
+.agenda-row { display: grid; grid-template-columns: 74px auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 12px; margin: 2px -12px; border-radius: 18px; }
+.agenda-time, .agenda-what { display: grid; min-width: 0; line-height: 22px; overflow-wrap: anywhere; }
+.agenda-time { font-variant-numeric: tabular-nums; }
+.agenda-row strong { color: var(--plum); font-weight: 600; }
+.agenda-time span, .agenda-what span { color: var(--muted); font-size: 0.875rem; }
+.agenda-what .agenda-note { color: var(--primary-hover); font-weight: 600; }
+.agenda-side { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.badge-live { background: var(--accent); color: var(--primary-hover); font-weight: 600; }
+.is-off strong { color: var(--muted); font-weight: 500; text-decoration: line-through; }
+.is-live { padding: 16px 12px; background: var(--strong) var(--primary); color: #fff; }
+.is-live strong, .is-live .agenda-time span, .is-live .agenda-what span, .is-live .agenda-what .agenda-note { color: #fff; }
+.is-live .btn:focus-visible { outline-color: #fff; }
+.now-line { display: flex; align-items: center; gap: 10px; margin: 8px 0; color: var(--primary-hover); font-size: 0.8125rem; font-weight: 600; }
+.now-line::after { content: ""; flex: 1; border-top: 2px dashed var(--rich); }
+
+/* Waiting for an outcome */
+.waits { list-style: none; margin: 6px 0 0; padding: 0; }
+.waits > li { display: grid; padding: 14px 0; line-height: 22px; }
+.waits > li + li { border-top: 1px solid var(--border); }
+.waits > li:last-child { padding-bottom: 0; }
+.waits > li > a { justify-self: start; color: var(--plum); font-weight: 600; }
+.waits > li > span { color: var(--muted); font-size: 0.875rem; }
+.wait-actions { display: flex; gap: 8px; margin-top: 10px; }
+.wait-actions > .btn { flex: 1; min-height: 40px; }
+
+/* Next seven days */
+.scroll-row { position: relative; margin: 0 0 20px; }
+.scroll-track { position: relative; overflow-x: auto; scrollbar-width: none; margin: -4px; padding: 4px; }
+.scroll-track::-webkit-scrollbar { display: none; }
+.more-right .scroll-track { mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+.more-left .scroll-track { mask-image: linear-gradient(270deg, #000 calc(100% - 44px), transparent); }
+.more-left.more-right .scroll-track { mask-image: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent); }
+.scroll-buttons { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; color: var(--muted); font-size: 0.8125rem; }
+.scroll-buttons button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--control-border); border-radius: 50%; background: var(--surface); color: var(--plum); cursor: pointer; }
+.scroll-buttons button:hover:not(:disabled) { background: var(--accent); }
+.scroll-buttons button:focus-visible { border-radius: 50%; }
+.scroll-buttons button:disabled { opacity: 0.4; cursor: default; }
+.days { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(108px, 1fr)); gap: 10px; margin: 0; padding: 0; }
+.day { display: grid; justify-items: center; gap: 2px; height: 100%; padding: 12px 6px; border: 1px solid var(--control-border); border-radius: 18px; background: var(--surface); color: var(--text); text-align: center; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s var(--ease); }
+.day:hover { border-color: var(--primary); color: var(--text); text-decoration: none; transform: translateY(-2px); }
+.day:focus-visible { border-radius: 18px; }
+.day > span, .day small { font-size: 0.8125rem; line-height: 18px; overflow-wrap: anywhere; }
+.day strong { color: var(--plum); font-size: 1.5rem; line-height: 30px; font-weight: 600; }
+.day em { font-size: 0.875rem; font-style: normal; font-weight: 500; }
+.day-busy { background: var(--accent); }
+.day-busy em { color: var(--primary-hover); font-weight: 600; }
+.day-off { background: var(--peach-bg); }
+.day-off em { color: var(--peach-ink); font-weight: 600; }
+.day-closed { background: var(--background); border-style: dashed; }
+.day[aria-current] { border-color: var(--primary); background: var(--strong) var(--primary); box-shadow: 0 12px 22px -14px rgb(84 41 160 / 80%); color: #fff; }
+.day[aria-current] :is(strong, em) { color: #fff; }
+.day:has(.is-pending) { opacity: 0.6; }
+.day-title { margin: 0; }
+.day-title h3 { margin: 0; color: var(--plum); font-size: 1.0625rem; }
+
+/* Working hours and services */
+.hours { margin: 0; }
+.hours > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.hours > div + div { border-top: 1px solid var(--border); }
+.hours dt { flex-shrink: 0; font-weight: 500; }
+.hours dd > span { display: block; white-space: nowrap; }
+.hours dd { margin: 0; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+.offers-short { list-style: none; margin: 0; padding: 0; }
+.offers-short li { display: flex; align-items: center; gap: 14px; padding: 8px 0; }
+.offers-short div { flex: 1; display: grid; min-width: 0; line-height: 22px; overflow-wrap: anywhere; }
+.offers-short strong { color: var(--plum); font-weight: 600; }
+.offers-short div span { color: var(--muted); font-size: 0.875rem; }
+
+@container page (max-width: 940px) { .split, .half { grid-template-columns: minmax(0, 1fr); } }
+@container page (max-width: 767px) {
+  .split, .half { gap: 16px; }
+  .agenda-row { grid-template-columns: 70px minmax(0, 1fr) auto; }
+  .agenda-row .hue-disc { display: none; }
+  .agenda-side { flex-direction: column; align-items: stretch; gap: 6px; text-align: center; }
+  .agenda-side .btn { min-height: 40px; }
+  .wait-actions > .btn { min-height: 44px; }
+  #today .dash-head { flex-wrap: wrap; gap: 0 12px; }
+  .day-hours { text-align: left; }
+  .hours > div { display: grid; gap: 0; }
+  .hours dd { text-align: left; }
+}
+
+.staff-dash .blank p { text-wrap: balance; }

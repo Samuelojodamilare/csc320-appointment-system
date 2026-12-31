@@ -51,10 +51,13 @@ This plan improves and completes the existing application. Each day needs the ow
 | D13 | Expired sessions are not removed | Low | 3 | **Fixed** |
 | D14 | There is no custom error page | Low | 3 | **Fixed** |
 | D15 | Cancellation reasons and account text fields have no server-side length limit | Low | 3 | **Fixed** |
-| D16 | Form errors clear typed values (listed as D14 before Day 3) | Medium | 4–9, with each screen | Fixed for login, registration and booking; open for other forms |
-| D17 | Service names, service descriptions and day-off reasons have no server-side length limit | Low | 9, with service editing | Open |
+| D16 | Form errors clear typed values (listed as D14 before Day 3) | Medium | 4–9, with each screen | Fixed for login, registration and booking; and the Provider hours, day-off and service forms; open for other forms |
+| D17 | Service names, service descriptions and day-off reasons have no server-side length limit | Low | 8 | **Fixed** |
+| D18 | Appointment lists stop at 200 records without saying so; older records cannot be reached | High | 8 | **Fixed** |
+| D19 | Renaming a service also changed the name on existing appointments | Medium | 8 | **Fixed** (found before release) |
+| D20 | A button inside a page section could show "We could not load…" although the action worked, for example Hide service | Medium | 8 | **Fixed** |
 
-D1, D2, D4 and D5 were each reproduced by failing tests before the fix. D3 was verified with `git check-ignore`. D6–D13 and D15 were also reproduced by failing tests before the fix. D14 was checked in a browser; an automated test confirms that error responses reveal no internal details.
+D1, D2, D4 and D5 were each reproduced by failing tests before the fix. D3 was verified with `git check-ignore`. D6–D13 and D15 were also reproduced by failing tests before the fix. D17 and D18 have tests for the limits and for reading a list of more than 200 records from end to end. D19 is tested with a database from the previous version. D20 was reproduced in a browser, and a test covers the section component. D14 was checked in a browser; an automated test confirms that error responses reveal no internal details.
 
 ## Day-by-day plan
 
@@ -67,11 +70,11 @@ D1, D2, D4 and D5 were each reproduced by failing tests before the fix. D3 was v
 | 5 | Booking interface | Date, slot and review steps — **Checkpoint 2** |
 | 6 | Client dashboard | Redesigned dashboard — **Checkpoint 3** |
 | 7 | Admin dashboard | Sidebar and overview — **Checkpoint 4** |
-| 8 | Provider dashboard | Design proposal approved first; shared staff sidebar with the fold control near the logo; dashboard — **Checkpoint 5** |
-| 9 | Remaining page improvements | Login, register, appointments, details, reschedule, notifications; availability, service editing; users, settings, outbox, filters; the observations below; D16 and D17 |
+| 8 | Provider dashboard and pages | Shared staff sidebar with the fold control near the logo; dashboard; separate Availability and Services pages; service editing (PR-P05); D17, D18 — **Checkpoint 5** |
+| 9 | Remaining page improvements | Login, register, appointments, details, reschedule, notifications; users, settings, outbox, filters; the observations below; the rest of D16 |
 | 10 | AI foundation | OpenAI module, two read-only tools, limits, fake-provider tests |
 | 11 | AI interface | Chat, slot cards, hand-off to review, failure states |
-| 12 | Regression and accessibility | All roles, 360/768/1280px, keyboard, contrast, fixes |
+| 12 | Regression and accessibility | All roles, 360/768/1280px, keyboard, contrast, fixes; Q1 |
 | 13 | Documentation and evidence | New screenshots beside the originals, documentation page, test results |
 | 14 | Rehearsal and submission | Demonstration, final fixes, backup |
 
@@ -82,23 +85,30 @@ Recorded by the owner when Day 7 was approved.
 |---|---|---|---|
 | O1 | Move the Admin user creation form to its own page or dialog, opened by an Add user button | PR-A02 | Open |
 | O2 | Filter appointments by date, provider and service | PR-A04 | Open |
-| O3 | Clear way to reset filters, and pagination where lists need it | PR-A03 | Open |
+| O3 | Clear way to reset filters, and pagination where lists need it | PR-A03 | Appointment pagination done on Day 8 (D18); the rest open |
 | O4 | Date range for the Admin dashboard charts, built with the appointment date filter, if the MVP schedule allows | PR-A09 | Open, optional |
 | O5 | Run reminders now shows clear loading, success and failure states | PR-A08 | Open |
-| O6 | Complete D16 and D17 | — | Open |
-| O7 | The sidebar fold control stays easy to reach on long pages, near the logo | — | Day 8, with the shared staff sidebar |
+| O6 | Complete D16 and D17 | — | D17 done on Day 8; the rest of D16 open |
+| O7 | The sidebar fold control stays easy to reach on long pages, near the logo | — | Done on Day 8, for both staff sidebars |
+
+## Outstanding QA observations
+
+| ID | Observation | What is known | Status |
+|---|---|---|---|
+| Q1 | A Client page (appointment details, 768px) was reported once as 140px too wide during the Day 8 layout checks | The recorded address was `/`, not the appointment. The browser's own "can't reach this page" screen gives exactly the same result (address `/`, 140px at 768px), so the check most likely measured a failed connection, not Temora. Repeated checks of the page passed | Open. Include all Client pages in the full mobile regression on Day 12, at 360, 390, 768 and 1024px, repeated and under load. The layout check now reports a browser error page as such |
 
 ## Day 9 workload
-Day 9 now holds two original days of page work plus O1–O6, which is more than the other days. **Proposed, awaiting the owner's decision:**
+Day 9 now holds two original days of page work plus O1–O6, which is more than the other days. The owner decided part of the plan when approving the Day 8 design:
 
-1. Move the Provider availability and services page, service editing (PR-P05) and D17 to Day 8, after the dashboard is approved. They use the same Provider screens and data.
-2. Keep on Day 9: appointment list, details, reschedule and notifications; O1, O2, O3, O5; settings and outbox; the rest of D16.
-3. Defer first if time runs short, in this order: O4 (optional; already first in "Cut first"), pagination of the users and outbox lists, further restyling of login and registration (they already use the approved design and keep typed values).
+1. **Approved:** the Provider availability and services pages, service editing (PR-P05) and D17 moved to Day 8.
+2. **Approved:** pagination of appointment lists is mandatory and is not deferred beyond the MVP. It was built on Day 8 (D18).
+3. **Proposed:** keep on Day 9 the appointment list, details, reschedule and notifications; O1, O2, O3, O5; settings and outbox; the rest of D16.
+4. **Proposed:** defer first if time runs short, in this order: O4 (optional; already first in "Cut first"), pagination of the users and outbox lists, further restyling of login and registration (they already use the approved design and keep typed values).
 
 Admin user editing is optional and stays unscheduled. Nothing mandatory is removed.
 
 ## Review checkpoints
-At each checkpoint the owner sees the working screen at 360px and 1280px. Feedback is applied before the next screen. The first four checkpoints are approved. Day 9 starts only after Checkpoint 5.
+At each checkpoint the owner sees the working screen at 360px and 1280px. Feedback is applied before the next screen. The first five checkpoints are approved. Day 9 starts only after the owner approves its plan.
 
 ## Priority if time is short
 **Protect:** booking integrity, access control, tests, and usable screens for all three roles.
