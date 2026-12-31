@@ -1,0 +1,77 @@
+# Business Rules
+
+These rules describe the existing implementation unless marked **Planned**.
+
+## Configurable settings
+
+| Setting | Default |
+|---|---|
+| Client cancellation and reschedule cutoff | 2 hours |
+| Reminder times | 24 and 1 hours before |
+| Gap between possible start times | 30 minutes |
+| Minimum notice for a booking | 60 minutes |
+| Booking horizon | 30 days |
+
+## Time and duration
+1. The organisation uses one time zone, `APP_TIMEZONE` (default `Africa/Lagos`).
+2. Appointment start and end are stored as local wall-clock text, `YYYY-MM-DDTHH:MM`. This is the approved existing design; do not convert it to UTC.
+3. Audit timestamps such as `created_at` are UTC and are converted for display.
+4. Service duration is in minutes. There is no buffer between appointments.
+5. Do not change `APP_TIMEZONE` once real appointments exist: stored times would keep their digits but mean a different moment.
+
+## Slot generation
+1. The whole appointment must fit within one of the provider's working windows for that weekday.
+2. Start times begin at the window start and advance by the slot gap.
+3. A day marked as time off has no slots.
+4. A slot must not overlap a `booked` appointment of the provider **or** the client.
+5. A slot must respect minimum notice and the booking horizon.
+6. Slots shown in the browser are advisory; the server recalculates them when saving.
+
+## Overlap rule
+Two appointments overlap when `a.start < b.end AND b.start < a.end`. Back-to-back appointments are allowed.
+
+The check and the write run in one `BEGIN IMMEDIATE` SQLite transaction. SQLite allows one write transaction at a time, so two simultaneous requests cannot both take a slot. No database constraint enforces this separately, so every appointment write must use `src/lib/appointments.ts`.
+
+## Appointment status
+
+| Stored value | Label | Meaning |
+|---|---|---|
+| `booked` | Confirmed | Active booking; blocks availability |
+| `completed` | Completed | Client attended |
+| `cancelled` | Cancelled | Cancelled with a reason; frees the time |
+| `no_show` | No-show | Client did not attend |
+
+The interface currently shows "Booked"; the approved "Confirmed" label is **Planned** with the UI work. The stored value does not change. There is no pending status.
+
+Only `booked` appointments can change, and only to one of the other three. Closed appointments cannot be reopened.
+
+## Booking
+- Only signed-in clients book, and only for themselves.
+- The service must be active. **Planned:** the server must also refuse an inactive provider.
+- The provider is always the service's owner.
+- A failed booking leaves no partial record.
+
+## Cancellation
+- A reason is required for every role.
+- Clients may cancel their own booked appointments up to the cutoff. Providers (own appointments) and admins may cancel until the start time.
+- Cancelled records are kept, never deleted.
+
+## Rescheduling
+- The same permission and time limits as cancellation apply.
+- Provider and service stay the same; the new time must differ and be free.
+- The change is atomic: if the new time is unavailable, the original booking is unchanged.
+- Old reminder records are cleared and the change is added to the history.
+
+## Closing appointments
+Only the assigned provider or an admin may mark an appointment completed or no-show, and only after its start time.
+
+## Reminders
+- Each appointment gets each reminder at most once.
+- If a booking is made too late for a longer reminder, that reminder is recorded as `skipped`.
+
+## AI rules — planned
+- AI is not the source of truth and may present only slots returned by the slot engine.
+- AI cannot bypass role checks or validation.
+- AI must ask for missing details.
+- A booking needs a dedicated confirmation control; a chat message is not confirmation.
+- The server revalidates everything immediately before booking.

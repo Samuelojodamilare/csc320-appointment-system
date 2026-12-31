@@ -1,0 +1,56 @@
+# API Specification
+
+OASMS uses server-rendered pages and **server actions**, not a public REST API. This document lists the actions, the one HTTP endpoint and the planned AI interface.
+
+## 1. Server actions (`src/app/actions.ts`)
+All fields arrive as form data. Actions redirect with a `success` or `error` message in the query string.
+
+| Action | Role | Fields |
+|---|---|---|
+| `loginAction` | Public | `email`, `password` |
+| `registerAction` | Public | `full_name`, `email`, `phone`, `password`, `confirm` |
+| `logoutAction` | Any session | None |
+| `bookAction` | Client | `service_id`, `date`, `time`, `notes` |
+| `cancelAction` | Any, with ownership check | `appointment_id`, `reason` |
+| `rescheduleAction` | Any, with ownership check | `appointment_id`, `date`, `time` |
+| `markAction` | Provider, Admin | `appointment_id`, `outcome` |
+| `addAvailabilityAction` | Provider | `day_of_week`, `start_time`, `end_time` |
+| `deleteAvailabilityAction` | Provider | `id` |
+| `addTimeOffAction` | Provider | `off_date`, `reason` |
+| `deleteTimeOffAction` | Provider | `id` |
+| `addServiceAction` | Provider | `name`, `duration_minutes`, `description` |
+| `toggleServiceAction` | Provider | `id` |
+| `adminCreateUserAction` | Admin | `full_name`, `email`, `phone`, `role`, `password`, `specialty`, `location` |
+| `adminToggleUserAction` | Admin | `id` |
+| `saveSettingsAction` | Admin | One field per setting |
+| `runRemindersAction` | Admin | None |
+| `markAllReadAction` | Any signed-in user | None |
+
+The user's identity and role always come from the session, never from form data.
+
+## 2. HTTP endpoint
+### `POST /api/cron/reminders`
+- Header: `Authorization: Bearer <CRON_SECRET>`
+- Success: `200` with `{ "ok": true, "sent": 1, "ranAt": "<ISO time>" }`
+- Wrong or missing secret: `401` with `{ "error": "Unauthorised" }`
+
+## 3. Planned changes
+- An action for providers to edit a service.
+- Stronger server-side validation (see the [roadmap](DEVELOPMENT_ROADMAP.md)).
+
+## 4. AI — planned, not implemented
+### `POST /api/ai/chat`
+- Signed-in clients only; identity comes from the session.
+- Input: a limited list of conversation messages.
+- Output: assistant text plus structured services or slots from server tools.
+- The endpoint never creates, changes or cancels an appointment. Booking uses `bookAction`.
+- Errors: `400` invalid input, `401` signed out, `403` wrong role, `429` limit reached, `503` provider unavailable or not configured.
+
+```json
+{
+  "error": {
+    "code": "AI_UNAVAILABLE",
+    "message": "The assistant is unavailable right now. You can still book manually."
+  }
+}
+```

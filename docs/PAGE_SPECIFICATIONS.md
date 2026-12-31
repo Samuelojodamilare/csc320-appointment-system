@@ -1,0 +1,69 @@
+# Page Specifications — Premium Lavender
+
+Routes are those of the existing application. "Current" is what works today; "Planned" is approved work that keeps the current behaviour. Every page handles loading, empty, error, success and permission states as relevant, and shows only working controls.
+
+## Shared shells
+- **Current:** one top navigation bar for every role, with alerts and sign-out.
+- **Planned, public and Client:** top navigation with a mobile menu and current-page indicator.
+- **Planned, Provider and Admin:** sidebar with role-specific links, collapsing to a labelled menu below 1024px.
+
+| Role | Navigation |
+|---|---|
+| Client | Dashboard, Book appointment, My appointments, Alerts |
+| Provider | Today, Appointments, Availability & services, Alerts |
+| Admin | Overview, All appointments, Users, Reminders & emails, Settings, Alerts |
+
+## Public pages
+| Route | Current | Planned |
+|---|---|---|
+| `/` | Hero, feature cards, register and login links; signed-in users go to the dashboard | Light hero, three-step explanation and preview of real active services |
+| `/register` | Name, email, optional phone, password and confirmation | Inline errors that keep typed values; 8-character minimum |
+| `/login` | Email, password and demo account list | Inline errors; demo list only when intended for demonstration |
+
+## Client pages
+| Route | Current | Planned |
+|---|---|---|
+| `/dashboard` | Next appointment, counts, notifications and upcoming list | Clearer priority for the next appointment; correct counts |
+| `/book` | Service cards | Name search if useful; clearer cards |
+| `/book?service=…&date=…` | Date choices, date input, free times and note | No preselected time; desktop summary; explicit selected state |
+| `/book?service=…&date=…&time=…` | Not implemented | Separate review step with service, provider, date, time, duration, location and note, then Confirm booking |
+
+A taken slot returns the client to refreshed times with an explanation. Confirmation is shown on `/appointments/[id]`.
+
+## Provider pages
+| Route | Current | Planned |
+|---|---|---|
+| `/dashboard` | Today's schedule, coming appointments, reminder to close past ones | Prominent link to appointments that need closing; correct counts |
+| `/provider/availability` | Weekly hours, days off, services | Hours grouped by day; service editing; usable at 360px |
+
+## Admin pages
+| Route | Current | Planned |
+|---|---|---|
+| `/admin` | Counts, totals by status and provider, latest bookings, run reminders | Clearer layout with no overflow at 360 or 768px |
+| `/admin/users` | User list, add user, activate or deactivate | Clearer form and confirmation before deactivation |
+| `/admin/outbox` | Reminder log and stored emails | Clear statement that emails are not delivered |
+| `/admin/settings` | Six booking settings | Units, help text and validated ranges |
+
+## Shared signed-in pages
+| Route | Current | Planned |
+|---|---|---|
+| `/appointments` | Upcoming, History and All views; search and status filter | Date, provider and service filters for admins; cards or scrolling table on mobile |
+| `/appointments/[id]` | Details, history and permitted actions | Cancellation dialog; "Confirmed" label |
+| `/appointments/[id]/reschedule` | New date and time with the same provider | Same date and slot controls as booking; no preselected time |
+| `/notifications` | List and mark all as read | Updated styling and icons |
+| Not found | Message and dashboard link | Shared styling; add an error page |
+
+## Assistant — planned
+`/assistant`, Clients only. See [AI_INTERFACE_SPECIFICATION.md](AI_INTERFACE_SPECIFICATION.md).
+
+## Optional
+Profile page and admin user editing. Do not link to them unless they work.
+
+## Review order
+Each screen is presented at 360px and 1280px as soon as it is complete:
+1. Landing page
+2. Booking interface
+3. Client dashboard
+4. Admin dashboard
+
+The patterns are applied to the remaining screens only after these are approved.
