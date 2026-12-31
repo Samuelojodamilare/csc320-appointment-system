@@ -350,6 +350,15 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await check("D16: a failed login keeps the email but never the password", v.values('name="password"').email === "fatima@demo.test" && !v.html.includes("wrong-password") && !decodeURIComponent(v.notice).includes("wrong-password"));
   await v.submit('name="password"', { email: "fatima@demo.test", password: "password123" });
   await check("after logging in the visitor returns to the chosen service and day", v.url === offer && v.slots().length > 0, `${v.url} ${first}`);
+  await check("no booking time is chosen for the client", !/name="time"[^>]*checked/.test(v.html) && !/checked[^>]*name="time"/.test(v.html));
+  const slot = v.slots().at(-1);
+  const checkedTimes = (html) => (html.match(/<input[^>]*name="time"[^>]*>/g) ?? []).filter((i) => /\schecked/.test(i)).map((i) => i.match(/value="([^"]+)"/)[1]);
+  const picker = visitor();
+  await picker.get(`${offer}&time=${slot}`);
+  await picker.submit('name="password"', { email: "fatima@demo.test", password: "password123" });
+  await check("a time chosen on the landing page survives logging in", picker.url === `${offer}&time=${slot}` && checkedTimes(picker.html).join() === slot, `${picker.url} ${checkedTimes(picker.html)}`);
+  await picker.get(`${offer}&time=03:07`);
+  await check("a chosen time that is not free is explained and not selected", picker.text.includes("no longer free") && checkedTimes(picker.html).length === 0);
   await fatima.get("/login?next=%2Fbook");
   await check("a signed-in client following a login link goes to booking", fatima.url === "/book", fatima.url);
 

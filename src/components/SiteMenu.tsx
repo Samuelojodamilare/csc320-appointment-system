@@ -40,7 +40,9 @@ export default function SiteMenu({ links, unread = 0, children }: { links: NavLi
   return (
     <>
       <button ref={toggle} type="button" className="menu-toggle" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>
-        {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
+        <span className="menu-icon" key={String(open)}>
+          {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
+        </span>
         {open ? "Close" : "Menu"}
         {!open && unread > 0 && (
           <span className="count" aria-label={`${unread} unread notifications`}>

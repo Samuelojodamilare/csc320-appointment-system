@@ -49,7 +49,7 @@ Planned: src/lib/ai (server only) --> OpenAI
 ```
 
 ## 4. Request pattern
-- Pages read data on the server and render HTML. Client components are limited to the error page, the navigation menu (`SiteMenu.tsx`) and the submit button (`SubmitButton.tsx`).
+- Pages read data on the server and render HTML. Client components are limited to the error page, the navigation menu (`SiteMenu.tsx`), loading labels (`SubmitButton.tsx`, `LinkLabel.tsx`), the landing page's schedule preview (`SchedulePreview.tsx`) and scroll reveal (`Reveal.tsx`). The preview receives availability from the server; booking still rechecks it.
 - Forms submit to server actions, which check the role, validate input, call a domain function and redirect with a one-time message (`src/lib/notice.ts`).
 - Expected failures use `AppError`, whose message is safe to show.
 - Use server actions for new form writes. Add a route handler only when a non-form client needs one.

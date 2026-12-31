@@ -16,7 +16,7 @@ Routes are those of the existing application. "Current" is what works today; "Pl
 ## Public pages
 | Route | Current | Planned |
 |---|---|---|
-| `/` | Light hero with the soonest real opening, active services with their next free time, three steps, changes and reminders, staff section; signed-in users go to the dashboard | Awaiting review (Checkpoint 1) |
+| `/` | Two-tone hero; interactive preview where the visitor picks a service, day and time from live availability and continues to `/book`; services with icons and next free time; three steps; changes and reminders; staff section; signed-in users go to the dashboard | Approved (Checkpoint 1); the standard for later pages. [Visual reference](design-references/landing-page-reference.png) for this and later pages |
 | `/register` | Name, email, optional phone, password and confirmation | Error beside each field |
 | `/login` | Email, password and, in demo mode only, the demo account list | Inline errors |
 
@@ -24,7 +24,7 @@ Routes are those of the existing application. "Current" is what works today; "Pl
 | Route | Current | Planned |
 |---|---|---|
 | `/dashboard` | Next appointment, counts, notifications and upcoming list | Clearer priority for the next appointment; correct counts |
-| `/book` | Service cards | Name search if useful; clearer cards |
+| `/book` | Service cards; no time preselected unless the client chose it on the landing page | Name search if useful; clearer cards |
 | `/book?service=…&date=…` | Date choices, date input, free times and note | No preselected time; desktop summary; explicit selected state |
 | `/book?service=…&date=…&time=…` | Not implemented | Separate review step with service, provider, date, time, duration, location and note, then Confirm booking |
 

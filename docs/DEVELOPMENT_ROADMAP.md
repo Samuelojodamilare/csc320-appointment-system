@@ -25,7 +25,7 @@ This plan improves and completes the existing application. Each day needs the ow
 | 1 | Complete | Baseline recorded and documents reconciled |
 | 2 | Complete | D1–D5 fixed; automated test suites added |
 | 3 | Complete | 88 unit and database tests and 118 workflow checks pass; D6–D15 fixed |
-| 4 | Built, awaiting review (Checkpoint 1) | Design foundation and landing page; 94 unit and database tests and 138 workflow checks pass |
+| 4 | Approved (Checkpoint 1, Revision 2 with refinements) | Design foundation and landing page, revised to the owner's visual reference; 96 unit and database tests and 141 workflow checks pass |
 
 ## Known issues
 

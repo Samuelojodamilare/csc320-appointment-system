@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { CalendarCheck } from "lucide-react";
 import { bookAppointment } from "../../src/lib/appointments";
 import { run } from "../../src/lib/db";
-import { listBookableServices, nextOpenDays, SEARCH_DAYS } from "../../src/lib/openings";
+import { calendarWeeks, listBookableServices, nextOpenDays, SEARCH_DAYS } from "../../src/lib/openings";
 import { safeReturnPath, withReturnPath } from "../../src/lib/return-path";
+import { iconFor } from "../../src/lib/service-icons";
 import { getAvailableSlots } from "../../src/lib/slots";
-import { dateParts } from "../../src/lib/time";
+import { addDays, dateParts, todayLocal } from "../../src/lib/time";
 import { makeProvider, makeService, makeUser, MONDAY, NOW, setNow } from "../helpers/fixtures";
 
 const find = (id: number) => listBookableServices().find((s) => s.id === id);
@@ -42,10 +44,23 @@ test("a provider without working hours has no open days", () => {
 test("calendar tiles show the right day", () => assert.deepEqual(dateParts(MONDAY).weekday, "Mon"));
 
 test("only booking pages are accepted as return paths", () => {
-  for (const p of ["/book", "/book?service=1", "/book?service=12&date=2026-03-02"]) assert.equal(safeReturnPath(p), p);
-  for (const p of ["", "/", "/admin", "//evil.example", "https://evil.example/book", "/book/../admin", "/book?next=//evil", "/book?service=1&date=x", "/book\n", "/\\evil.example", "/book?service=1#x", " /book"]) assert.equal(safeReturnPath(p), null, JSON.stringify(p));
+  for (const p of ["/book", "/book?service=1", "/book?service=12&date=2026-03-02", "/book?service=12&date=2026-03-02&time=09:30"]) assert.equal(safeReturnPath(p), p);
+  for (const p of ["", "/", "/admin", "/book?service=1&time=09:30", "/book?service=1&date=2026-03-02&time=9", "/book?service=1&date=2026-03-02&time=09:30&next=//evil", "//evil.example", "https://evil.example/book", "/book/../admin", "/book?next=//evil", "/book?service=1&date=x", "/book\n", "/\\evil.example", "/book?service=1#x", " /book"]) assert.equal(safeReturnPath(p), null, JSON.stringify(p));
 });
 test("return paths are encoded", () => {
   assert.equal(withReturnPath("/login", "/book?service=1&date=2026-03-02"), "/login?next=%2Fbook%3Fservice%3D1%26date%3D2026-03-02");
   assert.equal(withReturnPath("/register", null), "/register");
+});
+
+test("the landing calendar is whole weeks from Monday and covers the search range", () => {
+  const weeks = calendarWeeks();
+  const today = todayLocal();
+  assert.equal(weeks.length, 35);
+  assert.equal(new Date(`${weeks[0]}T00:00:00Z`).getUTCDay(), 1);
+  assert.ok(weeks.includes(today) && weeks.includes(addDays(today, SEARCH_DAYS)));
+});
+
+test("service icons follow the provider's words and fall back to a calendar", () => {
+  assert.notEqual(iconFor("Medical fitness check"), iconFor("General medical consultation"));
+  assert.equal(iconFor("Something else"), CalendarCheck);
 });

@@ -7,7 +7,7 @@ import { all, one } from "@/lib/db";
 import { safeReturnPath } from "@/lib/return-path";
 import { getNumberSetting } from "@/lib/settings";
 import { getAvailableSlots } from "@/lib/slots";
-import { addDays, formatDate, formatTime, isValidDate, todayLocal } from "@/lib/time";
+import { addDays, formatDate, formatTime, isValidDate, isValidTime, todayLocal } from "@/lib/time";
 import { LIMITS } from "@/lib/validation";
 
 interface ServiceRow {
@@ -30,7 +30,7 @@ const SERVICE_SQL = `
 
 export default async function BookPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
-  const wanted = [param(sp, "service") && `?service=${param(sp, "service")}`, param(sp, "date") && `&date=${param(sp, "date")}`].join("");
+  const wanted = [param(sp, "service") && `?service=${param(sp, "service")}`, param(sp, "date") && `&date=${param(sp, "date")}`, param(sp, "time") && `&time=${param(sp, "time")}`].join("");
   const user = await requireUser(["client"], safeReturnPath(`/book${wanted}`) ?? "/book");
   const serviceId = Number(param(sp, "service"));
   const today = todayLocal();
@@ -71,6 +71,7 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
   }
 
   const { slots, reason } = getAvailableSlots({ providerId: service.provider_id, durationMinutes: service.duration_minutes, date, clientId: user.id });
+  const wantedTime = isValidTime(param(sp, "time")) ? param(sp, "time") : "";
   const horizon = getNumberSetting("booking_horizon_days");
   const chips = Array.from({ length: 10 }, (_, i) => addDays(today, i));
 
@@ -117,6 +118,11 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
       </div>
       <div className="card">
         <h2>Free times on {formatDate(date)}</h2>
+        {wantedTime && slots.length > 0 && !slots.includes(wantedTime) && (
+          <div className="alert alert-info" role="status">
+            {formatTime(wantedTime)} is no longer free. Please choose another time.
+          </div>
+        )}
         {slots.length === 0 ? (
           <div className="alert alert-info">{reason}</div>
         ) : (
@@ -124,9 +130,9 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
             <input type="hidden" name="service_id" value={service.id} />
             <input type="hidden" name="date" value={date} />
             <div className="slots">
-              {slots.map((t, i) => (
+              {slots.map((t) => (
                 <label className="slot" key={t}>
-                  <input type="radio" name="time" value={t} required defaultChecked={i === 0} />
+                  <input type="radio" name="time" value={t} required defaultChecked={t === wantedTime} />
                   <span>{formatTime(t)}</span>
                 </label>
               ))}

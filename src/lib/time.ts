@@ -43,6 +43,9 @@ const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB
 export const formatDate = (local: string) =>
   fmt({ weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date(toMs(local)));
 
+/** "Thu, 7 Jan": for dates close enough not to need the year. */
+export const formatDayMonth = (local: string) => formatDate(local).replace(/ \d{4}$/, "");
+
 export const formatTime = (local: string) =>
   fmt({ hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(toMs(local.includes("T") ? local : `2000-01-01T${local}`)));
 

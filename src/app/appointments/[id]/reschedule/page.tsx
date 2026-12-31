@@ -58,9 +58,9 @@ export default async function ReschedulePage({ params, searchParams }: { params:
             <input type="hidden" name="appointment_id" value={a.id} />
             <input type="hidden" name="date" value={date} />
             <div className="slots">
-              {slots.map((t, i) => (
+              {slots.map((t) => (
                 <label className="slot" key={t}>
-                  <input type="radio" name="time" value={t} required defaultChecked={i === 0} />
+                  <input type="radio" name="time" value={t} required />
                   <span>{formatTime(t)}</span>
                 </label>
               ))}

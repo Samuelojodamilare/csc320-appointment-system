@@ -1,0 +1,78 @@
+/* Service cards and calendar, shared by the landing and booking pages.
+   Visual references: docs/design-references (service-card, calendar) */
+
+/* Service cards */
+.service-grid { display: grid; gap: 20px; }
+.cols-1 { max-width: 420px; margin: 0 auto; }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.offer { position: relative; display: flex; flex-direction: column; padding: 8px; border: 1px solid var(--border); border-radius: 26px; background: var(--surface); transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s; }
+.offer:hover, .offer:focus-within { transform: translateY(-4px); border-color: #bcaedb; box-shadow: var(--shadow-raised); }
+.offer-art { position: relative; display: grid; place-items: center; height: 136px; overflow: hidden; border-radius: 19px; background: radial-gradient(120% 110% at 50% 0%, var(--accent), var(--background) 75%); }
+.offer-art::before, .offer-art::after { content: ""; position: absolute; left: 50%; top: 50%; border: 1px solid rgb(118 97 168 / 22%); border-radius: 50%; translate: -50% -50%; transition: scale 0.5s var(--ease); }
+.offer-art::before { width: 100px; height: 100px; background: rgb(255 255 255 / 55%); }
+.offer-art::after { width: 156px; height: 156px; border-color: rgb(118 97 168 / 14%); }
+.offer:hover .offer-art::before, .offer:focus-within .offer-art::before { scale: 1.08; }
+.offer:hover .offer-art::after, .offer:focus-within .offer-art::after { scale: 1.16; }
+.offer-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(160deg, #8a76bb, var(--primary-hover)); color: #fff; box-shadow: 0 10px 20px -8px rgb(73 55 95 / 55%); }
+.offer-body { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 20px 16px 8px; }
+.offer .offer-name { margin: 0 0 6px; font-size: 1.25rem; line-height: 26px; letter-spacing: -0.02em; }
+.offer-text { margin-bottom: 16px; color: var(--muted); }
+.offer-who { margin: auto 0 16px; font-size: 0.9375rem; line-height: 22px; font-weight: 500; }
+.offer-who span { display: block; font-size: 0.875rem; font-weight: 400; color: var(--muted); }
+.offer-next { margin-bottom: 4px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.875rem; line-height: 22px; font-variant-numeric: tabular-nums; }
+.offer-next strong { display: block; font-size: 1rem; line-height: 24px; font-weight: 600; color: var(--plum); }
+.offer-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+.offer-link::after { content: ""; position: absolute; inset: 0; border-radius: 26px; }
+.offer-link:hover { text-decoration: none; }
+.offer-link:focus-visible { outline: none; }
+.offer-link:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+.offer:hover .arrow { transform: translateX(4px); }
+
+/* Calendar */
+.calendar-bar { display: flex; justify-content: space-between; align-items: center; gap: 4px 12px; flex-wrap: wrap; padding: 18px 20px; font-size: 0.9375rem; }
+.calendar-bar strong { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--plum); }
+.calendar-week, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0 12px; }
+.calendar-week { color: var(--text); font-size: 0.875rem; line-height: 32px; font-weight: 500; text-align: center; }
+.calendar-grid { flex: 1; grid-auto-rows: minmax(76px, 1fr); padding-bottom: 12px; }
+.cell { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 4px 0; border: 1px solid transparent; border-radius: 14px; color: var(--text); font: inherit; line-height: 24px; font-variant-numeric: tabular-nums; text-align: center; }
+a.cell, button.cell { border-color: #d3c6e8; background: var(--accent); cursor: pointer; transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.18s var(--ease); }
+a.cell:hover, button.cell:hover { border-color: var(--primary); background: #ddd2ee; color: var(--text); text-decoration: none; }
+a.cell:active, button.cell:active { transform: scale(0.96); }
+a.cell:focus-visible, button.cell:focus-visible { border-radius: 14px; }
+.cell-number { font-size: 1.125rem; font-weight: 600; white-space: nowrap; }
+.cell-month { font-size: 0.875rem; font-weight: 500; }
+.cell-number.today { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.cell-closed { color: var(--muted); }
+.cell-closed .cell-number { font-weight: 400; }
+.cell-free { color: var(--plum); font-size: 0.875rem; line-height: 20px; font-weight: 500; white-space: nowrap; }
+.cell[aria-pressed="true"], .cell[aria-current], .cell[aria-pressed="true"]:hover, .cell[aria-current]:hover { border-color: var(--primary); background: var(--primary); color: #fff; box-shadow: 0 10px 18px -10px rgb(73 55 95 / 70%); }
+.cell[aria-pressed="true"] .cell-free, .cell[aria-current] .cell-free { color: #fff; }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; font-size: 0.875rem; line-height: 20px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend li::before { content: ""; width: 16px; height: 16px; border: 1px solid var(--primary); border-radius: 5px; background: var(--accent); }
+.legend .key-selected::before { background: var(--primary); }
+.legend .key-closed::before { content: "8"; border: 0; background: none; color: var(--muted); text-align: center; }
+
+@media (max-width: 1100px) { .cols-3, .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) {
+  .cols-2, .cols-3, .cols-4 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .offer { flex-direction: row; border-radius: 22px; }
+  .offer-art { flex-shrink: 0; width: 72px; height: auto; border-radius: 15px; }
+  .offer-art::before { width: 62px; height: 62px; }
+  .offer-art::after { width: 104px; height: 104px; }
+  .offer-icon { width: 46px; height: 46px; }
+  .offer-body { padding: 10px 8px 2px 16px; }
+  .offer .offer-name { margin-bottom: 2px; font-size: 1.125rem; }
+  .offer-text { margin-bottom: 8px; }
+  .offer-who { margin-bottom: 10px; }
+  .offer-next { padding-top: 10px; margin-bottom: 0; }
+  .offer-link::after { border-radius: 22px; }
+  .calendar-bar { padding: 14px 16px 10px; }
+  .calendar-week, .calendar-grid { gap: 3px; padding-inline: 8px; }
+  .calendar-grid { grid-auto-rows: 56px; }
+  .cell { gap: 0; border-radius: 12px; }
+  .cell-number { line-height: 22px; }
+  .cell-word, .cell-month { display: none; }
+}

@@ -6,11 +6,11 @@ Verify that booking workflows are correct, secure and usable, focusing on access
 ## 2. Current state
 | Command | What it does | Result on Day 4 |
 |---|---|---|
-| `npm test` | 94 unit, database and script tests, including races between separate processes | 94 passed, 0 failed, 0 skipped |
-| `npm run test:workflow` | Builds the app, then runs 138 checks through real forms and different configurations | 138 passed, 0 failed, 0 skipped |
+| `npm test` | 96 unit, database and script tests, including races between separate processes | 96 passed, 0 failed, 0 skipped |
+| `npm run test:workflow` | Builds the app, then runs 141 checks through real forms and different configurations | 141 passed, 0 failed, 0 skipped |
 | `npm run typecheck` | TypeScript check | Passed |
 
-- The runner reports 142 for the workflow suite, because it also counts the four enclosing tests.
+- The runner reports 145 for the workflow suite, because it also counts the four enclosing tests.
 - The workflow suite keeps all 61 Day 1 baseline checks.
 - The [documentation page](documentation-page/index.html) reports 22 earlier scenarios as passed. That script is not in the repository, so those results cannot be reproduced from it.
 
@@ -50,7 +50,7 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | AUTH-11 | Visitor picks a time, then logs in or registers | Returns to the chosen service and day | Pass |
 | AUTH-12 | Failed login or registration | Typed details kept; passwords never returned | Pass (D16, these forms) |
 | SEC-04 | Login link with an outside or unknown return address | Ignored | Pass |
-| PUB-01 | Landing page | Shows only active services and real free times; no client details; works with no services | Pass |
+| PUB-01 | Landing page | Shows only active services and real free times; no client details; works with no services; no time is preselected, and a chosen time survives logging in | Pass |
 | SVC-01 | Provider adds a service | Visible to clients | Pass |
 | SVC-02 | Provider hides a service | Not offered | Pass |
 | SVC-03 | Client submits a provider action | Rejected | Pass |

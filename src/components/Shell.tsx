@@ -42,7 +42,7 @@ export default function Shell({ user, fullWidth = false, children }: { user: Use
         Skip to main content
       </a>
       <header className="topbar">
-        <div className={`topbar-inner ${user ? "topbar-wide" : ""}`}>
+        <div className={`topbar-inner ${user ? "topbar-wide" : "topbar-public"}`}>
           <Link href={user ? "/dashboard" : "/"} className="brand">
             <span className="brand-mark">
               <CalendarCheck size={18} aria-hidden />
@@ -75,10 +75,10 @@ export default function Shell({ user, fullWidth = false, children }: { user: Use
               </div>
             ) : (
               <div className="userbox">
-                <Link href="/login" className="userlink">
+                <Link href="/login" className="btn btn-outline">
                   Log in
                 </Link>
-                <Link href="/register" className="btn btn-outline">
+                <Link href="/register" className="btn">
                   Create account
                 </Link>
               </div>

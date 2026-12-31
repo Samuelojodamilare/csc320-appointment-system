@@ -8,6 +8,9 @@ export default function SubmitButton({ className = "btn", children }: { classNam
   return (
     <button className={`${className} ${pending ? "btn-pending" : ""}`} type="submit" disabled={pending} aria-busy={pending}>
       <span className="btn-label">{children}</span>
+      <span className="sr-only" role="status">
+        {pending ? "Please wait" : ""}
+      </span>
     </button>
   );
 }
