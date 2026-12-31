@@ -141,29 +141,31 @@ export default async function Dashboard() {
         {todays.length === 0 ? (
           <div className="empty">No appointments today.</div>
         ) : (
-          <table>
-            <tbody>
-              {todays.map((a) => (
-                <tr key={a.id}>
-                  <td style={{ width: 130, fontWeight: 600 }}>
-                    {formatTime(a.start_at)} - {formatTime(a.end_at)}
-                  </td>
-                  <td>
-                    {a.client_name}
-                    <div className="muted small">{a.service_name}</div>
-                  </td>
-                  <td>
-                    <StatusBadge status={a.status} />
-                  </td>
-                  <td>
-                    <Link href={`/appointments/${a.id}`} className="btn btn-outline btn-small">
-                      Open
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table>
+              <tbody>
+                {todays.map((a) => (
+                  <tr key={a.id}>
+                    <td style={{ width: 130, fontWeight: 600 }}>
+                      {formatTime(a.start_at)} - {formatTime(a.end_at)}
+                    </td>
+                    <td>
+                      {a.client_name}
+                      <div className="muted small">{a.service_name}</div>
+                    </td>
+                    <td>
+                      <StatusBadge status={a.status} />
+                    </td>
+                    <td>
+                      <Link href={`/appointments/${a.id}`} className="btn btn-outline btn-small">
+                        Open
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
       <div className="card">

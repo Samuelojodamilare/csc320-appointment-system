@@ -50,7 +50,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
             <label htmlFor="status">Status</label>
             <select id="status" name="status" defaultValue={status}>
               <option value="">Any status</option>
-              <option value="booked">Booked</option>
+              <option value="booked">Confirmed</option>
               <option value="completed">Completed</option>
               <option value="cancelled">Cancelled</option>
               <option value="no_show">No-show</option>

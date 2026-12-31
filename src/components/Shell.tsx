@@ -1,10 +1,18 @@
+import { Bell, CalendarCheck, LogOut } from "lucide-react";
 import Link from "next/link";
 import { logoutAction } from "@/app/actions";
+import SiteMenu, { type NavLink } from "@/components/SiteMenu";
 import { one } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
-import type { User } from "@/lib/types";
+import type { Role, User } from "@/lib/types";
 
-const LINKS: Record<string, { href: string; label: string }[]> = {
+const PUBLIC_LINKS: NavLink[] = [
+  { href: "/#services", label: "Services" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#staff", label: "For staff" },
+];
+
+const LINKS: Record<Role, NavLink[]> = {
   client: [
     { href: "/dashboard", label: "Dashboard" },
     { href: "/book", label: "Book appointment" },
@@ -24,53 +32,69 @@ const LINKS: Record<string, { href: string; label: string }[]> = {
   ],
 };
 
-export default function Shell({ user, children }: { user: User | null; children: React.ReactNode }) {
+/** Page frame. "fullWidth" lets a page lay out its own full-width sections. */
+export default function Shell({ user, fullWidth = false, children }: { user: User | null; fullWidth?: boolean; children: React.ReactNode }) {
   const org = getSettings().organisation_name;
   const unread = user ? (one<{ n: number }>("SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0", user.id)?.n ?? 0) : 0;
   return (
     <>
+      <a className="skip-link" href="#main">
+        Skip to main content
+      </a>
       <header className="topbar">
-        <div className="topbar-inner">
+        <div className={`topbar-inner ${user ? "topbar-wide" : ""}`}>
           <Link href={user ? "/dashboard" : "/"} className="brand">
-            <span className="brand-mark">OA</span> OASMS
-            <span className="small" style={{ fontWeight: 400, color: "#9fb0e8" }}>
-              {org}
+            <span className="brand-mark">
+              <CalendarCheck size={18} aria-hidden />
             </span>
+            OASMS
+            <span className="brand-org">{org}</span>
           </Link>
-          <nav className="nav">
-            {user && LINKS[user.role].map((l) => (
-              <Link key={l.href} href={l.href}>
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-          {user ? (
-            <div className="userbox">
-              <Link href="/notifications" className="bell" title="Notifications">
-                Alerts{unread > 0 && <span className="bell-count">{unread}</span>}
-              </Link>
-              <span>{user.full_name}</span>
-              <span className="role-pill">{user.role}</span>
-              <form action={logoutAction}>
-                <button className="linkbtn" type="submit">
-                  Log out
-                </button>
-              </form>
-            </div>
-          ) : (
-            <div className="userbox">
-              <Link href="/login" style={{ color: "#fff" }}>
-                Log in
-              </Link>
-              <Link href="/register" className="btn btn-small">
-                Create account
-              </Link>
-            </div>
-          )}
+          <SiteMenu links={user ? LINKS[user.role] : PUBLIC_LINKS} unread={unread}>
+            {user ? (
+              <div className="userbox">
+                <span className="user-name">
+                  {user.full_name}
+                  <span className="user-role">{user.role}</span>
+                </span>
+                <Link href="/notifications" className="userlink">
+                  <Bell size={18} aria-hidden />
+                  Alerts
+                  {unread > 0 && (
+                    <span className="count" aria-label={`${unread} unread`}>
+                      {unread}
+                    </span>
+                  )}
+                </Link>
+                <form action={logoutAction}>
+                  <button className="linkbtn" type="submit">
+                    <LogOut size={18} aria-hidden />
+                    Log out
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <div className="userbox">
+                <Link href="/login" className="userlink">
+                  Log in
+                </Link>
+                <Link href="/register" className="btn btn-outline">
+                  Create account
+                </Link>
+              </div>
+            )}
+          </SiteMenu>
         </div>
       </header>
-      <main className="container">{children}</main>
-      <footer className="foot">OASMS · CSC 320 Software Laboratory — Group 10</footer>
+      <main id="main" tabIndex={-1} className={fullWidth ? undefined : "container"}>
+        {children}
+      </main>
+      <footer className="foot">
+        <div className="foot-inner">
+          <span>OASMS · Online Appointment Scheduling and Management System</span>
+          <span>CSC 320 Software Laboratory — Group 10</span>
+        </div>
+      </footer>
     </>
   );
 }

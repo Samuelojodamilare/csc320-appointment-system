@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { one, run } from "./db";
+import { withReturnPath } from "./return-path";
 import { removeExpiredSessions } from "./sessions";
 import type { Role, User } from "./types";
 
@@ -21,10 +22,10 @@ export async function getCurrentUser(): Promise<User | null> {
   return user ?? null;
 }
 
-/** Returns the signed-in user, or sends them to the login page. */
-export async function requireUser(roles?: Role[]): Promise<User> {
+/** Returns the signed-in user, or sends them to the login page and back to returnPath afterwards. */
+export async function requireUser(roles?: Role[], returnPath: string | null = null): Promise<User> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(withReturnPath("/login", returnPath));
   if (roles && !roles.includes(user.role)) redirect("/dashboard");
   return user;
 }

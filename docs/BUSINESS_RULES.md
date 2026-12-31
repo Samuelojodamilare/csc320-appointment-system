@@ -69,7 +69,7 @@ The check and the write run in one `BEGIN IMMEDIATE` SQLite transaction. SQLite 
 | `cancelled` | Cancelled | Cancelled with a reason; frees the time |
 | `no_show` | No-show | Client did not attend |
 
-The interface currently shows "Booked"; the approved "Confirmed" label is **Planned** with the UI work. The stored value does not change. There is no pending status.
+The interface shows "Confirmed"; the stored value remains `booked`. There is no pending status.
 
 Only `booked` appointments can change, and only to one of the other three. Closed appointments cannot be reopened.
 

@@ -1,6 +1,7 @@
+import { CircleAlert, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { readNotice } from "@/lib/notice";
-import { formatDateTime, formatTime } from "@/lib/time";
+import { dateParts, formatDateTime, formatTime } from "@/lib/time";
 import type { AppointmentRow, Role } from "@/lib/types";
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -16,12 +17,31 @@ export async function Flash({ sp }: { sp: Record<string, string | string[] | und
   if (!notice) return null;
   return (
     <div className={`alert alert-${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>
-      {notice.message}
+      {notice.kind === "error" ? <CircleAlert size={18} aria-hidden /> : <CircleCheck size={18} aria-hidden />}
+      <span>{notice.message}</span>
     </div>
   );
 }
 
-const STATUS_LABEL: Record<string, string> = { booked: "Booked", completed: "Completed", cancelled: "Cancelled", no_show: "No-show" };
+/** What was typed before the last error, so a form can be filled in again. */
+export async function typedValues(sp: Record<string, string | string[] | undefined>): Promise<Record<string, string>> {
+  return (await readNotice(param(sp, "notice")))?.values ?? {};
+}
+
+/** The day of an appointment, shown like a calendar leaf. */
+export function DateTile({ date }: { date: string }) {
+  const { weekday, day, month } = dateParts(date);
+  return (
+    <span className="date-tile">
+      <span>{weekday}</span>
+      <strong>{day}</strong>
+      <span>{month}</span>
+    </span>
+  );
+}
+
+/** Shown to people. The stored value for "Confirmed" is still "booked". */
+export const STATUS_LABEL: Record<string, string> = { booked: "Confirmed", completed: "Completed", cancelled: "Cancelled", no_show: "No-show" };
 
 export function StatusBadge({ status }: { status: string }) {
   return <span className={`badge badge-${status}`}>{STATUS_LABEL[status] ?? status}</span>;
@@ -40,7 +60,7 @@ export function AppointmentTable({ rows, role }: { rows: AppointmentRow[]; role:
             {role !== "client" && <th>Client</th>}
             {role !== "provider" && <th>Provider</th>}
             <th>Status</th>
-            <th></th>
+            <th aria-label="Actions"></th>
           </tr>
         </thead>
         <tbody>

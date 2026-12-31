@@ -335,6 +335,42 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await client.get("/dashboard");
   await check("D13: valid sessions survive the clean-up", client.url === "/dashboard", client.url);
 
+  // ---- Day 4: landing page, return path and D16 ----
+  v = visitor();
+  await v.get("/");
+  await check("landing page lists real bookable services and providers", ["General consultation", "Dr. Amaka Obi", "Soonest opening"].every((t) => v.text.includes(t)) && v.html.includes('href="/book"'));
+  await check("landing page shows no client details", !/Chidi|Fatima|@demo\.test/.test(v.html));
+  const hidden = db("SELECT s.name, s.id FROM services s JOIN users u ON u.id = s.provider_id WHERE s.is_active = 0 OR u.is_active = 0");
+  await check("landing page leaves out unavailable services", hidden && !v.html.includes(`/book?service=${hidden.id}&`), JSON.stringify(hidden));
+  const offer = v.html.match(/href="(\/book\?service=\d+&amp;date=[\d-]+)"/)[1].replace("&amp;", "&");
+  const first = v.html.match(/Next free:[\s\S]*?<strong>([\s\S]*?)<\/strong>/)[1];
+  await v.get(offer);
+  await check("a visitor who picks a time is asked to log in first", v.url.startsWith("/login?next=") && v.text.includes("continue with your booking"), v.url);
+  await v.submit('name="password"', { email: "fatima@demo.test", password: "wrong-password" });
+  await check("D16: a failed login keeps the email but never the password", v.values('name="password"').email === "fatima@demo.test" && !v.html.includes("wrong-password") && !decodeURIComponent(v.notice).includes("wrong-password"));
+  await v.submit('name="password"', { email: "fatima@demo.test", password: "password123" });
+  await check("after logging in the visitor returns to the chosen service and day", v.url === offer && v.slots().length > 0, `${v.url} ${first}`);
+  await fatima.get("/login?next=%2Fbook");
+  await check("a signed-in client following a login link goes to booking", fatima.url === "/book", fatima.url);
+
+  v = visitor();
+  await v.get(`/register?next=${encodeURIComponent(offer)}`);
+  await v.submit('name="confirm"', { full_name: "Typed Name", email: "typed@example.test", phone: "08012345678", password: "password123", confirm: "different123" });
+  const kept = v.values('name="confirm"');
+  await check("D16: a failed registration keeps the name, email and phone", kept.full_name === "Typed Name" && kept.email === "typed@example.test" && kept.phone === "08012345678", JSON.stringify(kept));
+  await check("D16: a failed registration never returns the passwords", !/password123|different123/.test(v.html + decodeURIComponent(v.notice)));
+  await v.submit('name="confirm"', { full_name: "x".repeat(5000), email: "typed@example.test", phone: "", password: "password123", confirm: "password123" });
+  await check("D16: the message is still shown when the typed text is too large to keep", v.text.includes("100 characters"));
+  await v.submit('name="confirm"', { full_name: "Typed Name", email: "typed@example.test", phone: "", password: "password123", confirm: "password123" });
+  await check("a new client returns to the chosen service and day", v.url === offer && account("typed@example.test"), v.url);
+  for (const evil of ["https://evil.example", "//evil.example", "/book@evil.example", "/admin"]) {
+    v = visitor();
+    await v.get(`/login?next=${encodeURIComponent(evil)}`);
+    await check(`login ignores the return address ${evil}`, v.status === 200 && !v.html.includes('name="next"'));
+    await v.submit('name="password"', { next: evil, email: "fatima@demo.test", password: "password123" });
+    await check(`login never sends anyone to ${evil}`, v.url === "/dashboard", v.url);
+  }
+
   // D6: login limit (last, because it locks these accounts)
   for (const [label, email] of [["an existing", "eight@example.test"], ["an unknown", "ghost@example.test"]]) {
     for (let i = 1; i <= 5; i++) {

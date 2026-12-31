@@ -16,6 +16,8 @@ test("outside demo mode", { timeout: 60_000 }, async (t) => {
   const server = await startServer({ DATABASE_PATH, DEMO_MODE: "false", CRON_SECRET: "change-me", ...admin });
   t.after(server.stop);
   const b = new Browser(server.base);
+  await b.get("/");
+  await t.test("landing page works with no services", () => assert.ok(b.status === 200 && b.text.includes("No services are open") && b.text.includes("No free times just now")));
   await b.get("/login");
   await t.test("D11: the login page shows no demo credentials", () => assert.doesNotMatch(b.text, /demo|password123/i));
   await b.login("admin@demo.test");

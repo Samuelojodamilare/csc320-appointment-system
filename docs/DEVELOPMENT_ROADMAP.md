@@ -24,7 +24,8 @@ This plan improves and completes the existing application. Each day needs the ow
 |---|---|---|
 | 1 | Complete | Baseline recorded and documents reconciled |
 | 2 | Complete | D1–D5 fixed; automated test suites added |
-| 3 | Complete, awaiting approval of Day 4 | 88 unit and database tests and 118 workflow checks pass; D6–D15 fixed |
+| 3 | Complete | 88 unit and database tests and 118 workflow checks pass; D6–D15 fixed |
+| 4 | Built, awaiting review (Checkpoint 1) | Design foundation and landing page; 94 unit and database tests and 138 workflow checks pass |
 
 ## Known issues
 
@@ -45,7 +46,7 @@ This plan improves and completes the existing application. Each day needs the ow
 | D13 | Expired sessions are not removed | Low | 3 | **Fixed** |
 | D14 | There is no custom error page | Low | 3 | **Fixed** |
 | D15 | Cancellation reasons and account text fields have no server-side length limit | Low | 3 | **Fixed** |
-| D16 | Form errors clear typed values (listed as D14 before Day 3) | Medium | 4–9, with each screen | Open |
+| D16 | Form errors clear typed values (listed as D14 before Day 3) | Medium | 4–9, with each screen | Fixed for login and registration; open for other forms |
 | D17 | Service names, service descriptions and day-off reasons have no server-side length limit | Low | 9, with service editing | Open |
 
 D1, D2, D4 and D5 were each reproduced by failing tests before the fix. D3 was verified with `git check-ignore`. D6–D13 and D15 were also reproduced by failing tests before the fix. D14 was checked in a browser; an automated test confirms that error responses reveal no internal details.

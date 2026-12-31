@@ -9,7 +9,7 @@ Landing → register or sign in → Dashboard → Book appointment → choose se
 - **No slots:** the reason is shown and the client chooses another date.
 - **Slot taken:** nothing is saved; refreshed times are shown.
 - **Changing service or date** loads new times and discards the old selection.
-- **Session expired:** the client signs in again. **Planned:** return safely to the booking page.
+- **Not signed in, or session expired:** opening a booking page asks the client to log in or register, then returns to the chosen service and day. **Planned:** also keep the chosen time and note when the session expires during confirmation.
 
 ## 2. Managing an appointment
 My appointments → Upcoming, History or All → View.

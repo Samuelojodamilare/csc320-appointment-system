@@ -3,12 +3,12 @@
 OASMS uses server-rendered pages and **server actions**, not a public REST API. This document lists the actions, the one HTTP endpoint and the planned AI interface.
 
 ## 1. Server actions (`src/app/actions.ts`)
-All fields arrive as form data. Actions redirect with a one-time message: the text is in a 60-second HTTP-only cookie, and the address holds only a random `notice` ID that must match it.
+All fields arrive as form data. Actions redirect with a one-time message: the text is in a 60-second HTTP-only cookie, and the address holds only a random `notice` ID that must match it. After a login or registration error, the cookie also carries the typed values, never passwords.
 
 | Action | Role | Fields |
 |---|---|---|
-| `loginAction` | Public | `email`, `password` |
-| `registerAction` | Public | `full_name`, `email`, `phone`, `password`, `confirm` |
+| `loginAction` | Public | `email`, `password`, optional `next` (booking pages only) |
+| `registerAction` | Public | `full_name`, `email`, `phone`, `password`, `confirm`, optional `next` |
 | `logoutAction` | Any session | None |
 | `bookAction` | Client | `service_id`, `date`, `time`, `notes` |
 | `cancelAction` | Any, with ownership check | `appointment_id`, `reason` |

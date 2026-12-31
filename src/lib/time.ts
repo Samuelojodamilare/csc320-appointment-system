@@ -46,6 +46,12 @@ export const formatDate = (local: string) =>
 export const formatTime = (local: string) =>
   fmt({ hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(toMs(local.includes("T") ? local : `2000-01-01T${local}`)));
 
+/** The parts of a date shown on a calendar tile. */
+export function dateParts(date: string) {
+  const d = new Date(toMs(date));
+  return { weekday: fmt({ weekday: "short" }).format(d), day: fmt({ day: "numeric" }).format(d), month: fmt({ month: "short" }).format(d) };
+}
+
 export const formatDateTime = (local: string) => `${formatDate(local)}, ${formatTime(local)}`;
 
 /** Converts a UTC timestamp from SQLite's datetime('now') to a local display string. */

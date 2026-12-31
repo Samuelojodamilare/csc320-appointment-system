@@ -19,7 +19,7 @@ OASMS (Online Appointment Scheduling and Management System) is an existing gener
 - SQLite through Node's built-in `node:sqlite`.
 - The existing cookie session and scrypt password implementation in `src/lib/auth.ts` and `src/lib/password.ts`.
 - Plain CSS with design tokens in `src/app/globals.css`.
-- `lucide-react` for icons (approved; added when the UI work starts).
+- `lucide-react` for icons (approved).
 - OpenAI, called only from the server, for the planned AI assistant (subject to API access).
 
 **Do not** introduce PostgreSQL, Prisma, Auth.js or Tailwind CSS, replace authentication, or migrate or reset the database. Any new dependency or schema change needs the owner's explicit approval.
@@ -69,3 +69,21 @@ Fix critical defects, security issues and test coverage before significant UI ch
 
 ## Reporting
 At the end of each day report the files changed, behaviour implemented, tests run with results, known limitations or blockers, and the proposed next tasks. Mark work accurately as complete, incomplete or blocked. Then wait for approval.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

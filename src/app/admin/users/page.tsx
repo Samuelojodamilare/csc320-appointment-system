@@ -41,7 +41,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
                   <td>{u.email}</td>
                   <td style={{ textTransform: "capitalize" }}>{u.role}</td>
                   <td className="small">{formatStamp(u.created_at)}</td>
-                  <td>{u.is_active ? <span className="badge badge-completed">Active</span> : <span className="badge badge-cancelled">Inactive</span>}</td>
+                  <td>{u.is_active ? <span className="badge badge-on">Active</span> : <span className="badge badge-off">Inactive</span>}</td>
                   <td>
                     {u.id !== admin.id && (
                       <form action={adminToggleUserAction}>

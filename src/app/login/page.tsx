@@ -2,31 +2,34 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { loginAction } from "@/app/actions";
 import Shell from "@/components/Shell";
-import { Flash, type SearchParams } from "@/components/ui";
+import SubmitButton from "@/components/SubmitButton";
+import { Flash, param, typedValues, type SearchParams } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
+import { safeReturnPath, withReturnPath } from "@/lib/return-path";
 
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
-  if (await getCurrentUser()) redirect("/dashboard");
   const sp = await searchParams;
+  const next = safeReturnPath(param(sp, "next"));
+  if (await getCurrentUser()) redirect(next ?? "/dashboard");
+  const typed = await typedValues(sp);
   return (
     <Shell user={null}>
       <div className="auth-wrap">
         <div className="card">
           <h1>Log in</h1>
-          <p className="muted">Welcome back. Enter your email and password.</p>
+          <p className="muted">{next ? "Log in to continue with your booking." : "Welcome back. Enter your email and password."}</p>
           <Flash sp={sp} />
           <form action={loginAction}>
+            {next && <input type="hidden" name="next" value={next} />}
             <label htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" required autoComplete="email" />
+            <input id="email" name="email" type="email" required autoComplete="email" defaultValue={typed.email} />
             <label htmlFor="password">Password</label>
             <input id="password" name="password" type="password" required autoComplete="current-password" />
-            <button className="btn btn-block" type="submit">
-              Log in
-            </button>
+            <SubmitButton className="btn btn-block">Log in</SubmitButton>
           </form>
           <p className="small muted" style={{ marginTop: 14 }}>
-            New here? <Link href="/register">Create an account</Link>
+            New here? <Link href={withReturnPath("/register", next)}>Create an account</Link>
           </p>
           {isDemoMode() && (
             <div className="demo-box">

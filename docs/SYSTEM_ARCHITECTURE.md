@@ -35,6 +35,8 @@ Next.js server
   |     settings, time     booking rules, time zone helpers
   |     db, schema, seed   connection, transactions, tables, demo data, first admin
   |     validation         text limits and account checks
+  |     openings           next free times for the public page
+  |     return-path        safe return to booking after login
   |     login-limit        failed-login counts, in memory
   |     sessions, notice   expired-session clean-up, one-time messages
   |     config             demo mode and reminder secret
@@ -47,7 +49,7 @@ Planned: src/lib/ai (server only) --> OpenAI
 ```
 
 ## 4. Request pattern
-- Pages read data on the server and render HTML. The only client component is the error page (`src/app/error.tsx`).
+- Pages read data on the server and render HTML. Client components are limited to the error page, the navigation menu (`SiteMenu.tsx`) and the submit button (`SubmitButton.tsx`).
 - Forms submit to server actions, which check the role, validate input, call a domain function and redirect with a one-time message (`src/lib/notice.ts`).
 - Expected failures use `AppError`, whose message is safe to show.
 - Use server actions for new form writes. Add a route handler only when a non-form client needs one.

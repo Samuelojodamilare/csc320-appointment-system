@@ -71,7 +71,7 @@ export default async function OutboxPage({ searchParams }: { searchParams: Searc
             <summary>
               <strong>{e.subject}</strong> <span className="muted small">to {e.to_email} · {formatStamp(e.created_at)} · {e.status}</span>
             </summary>
-            <pre className="mono" style={{ whiteSpace: "pre-wrap", background: "var(--gray-soft)", padding: 12, borderRadius: 8 }}>
+            <pre className="mono" style={{ whiteSpace: "pre-wrap", background: "var(--neutral-bg)", padding: 12, borderRadius: 8 }}>
               {e.body}
             </pre>
           </details>

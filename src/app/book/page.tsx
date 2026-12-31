@@ -4,6 +4,7 @@ import Shell from "@/components/Shell";
 import { Flash, param, type SearchParams } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { all, one } from "@/lib/db";
+import { safeReturnPath } from "@/lib/return-path";
 import { getNumberSetting } from "@/lib/settings";
 import { getAvailableSlots } from "@/lib/slots";
 import { addDays, formatDate, formatTime, isValidDate, todayLocal } from "@/lib/time";
@@ -28,8 +29,9 @@ const SERVICE_SQL = `
   WHERE s.is_active = 1 AND u.is_active = 1`;
 
 export default async function BookPage({ searchParams }: { searchParams: SearchParams }) {
-  const user = await requireUser(["client"]);
   const sp = await searchParams;
+  const wanted = [param(sp, "service") && `?service=${param(sp, "service")}`, param(sp, "date") && `&date=${param(sp, "date")}`].join("");
+  const user = await requireUser(["client"], safeReturnPath(`/book${wanted}`) ?? "/book");
   const serviceId = Number(param(sp, "service"));
   const today = todayLocal();
   const date = isValidDate(param(sp, "date")) ? param(sp, "date") : today;

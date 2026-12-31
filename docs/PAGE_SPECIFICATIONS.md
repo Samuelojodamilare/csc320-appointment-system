@@ -16,8 +16,8 @@ Routes are those of the existing application. "Current" is what works today; "Pl
 ## Public pages
 | Route | Current | Planned |
 |---|---|---|
-| `/` | Hero, feature cards, register and login links; signed-in users go to the dashboard | Light hero, three-step explanation and preview of real active services |
-| `/register` | Name, email, optional phone, password and confirmation | Inline errors that keep typed values; 8-character minimum |
+| `/` | Light hero with the soonest real opening, active services with their next free time, three steps, changes and reminders, staff section; signed-in users go to the dashboard | Awaiting review (Checkpoint 1) |
+| `/register` | Name, email, optional phone, password and confirmation | Error beside each field |
 | `/login` | Email, password and, in demo mode only, the demo account list | Inline errors |
 
 ## Client pages

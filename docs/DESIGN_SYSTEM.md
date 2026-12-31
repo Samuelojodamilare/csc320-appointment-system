@@ -4,7 +4,18 @@
 A premium, light, modern scheduling product for general-purpose services. Use lavender and deep plum with warm, near-white surfaces. Make it original, restrained, calm and professional; do not copy proprietary interfaces or fall back to generic blue-and-white dashboards.
 
 ## Status
-Approved but **not yet implemented**. The current interface is navy and blue. Implement this system with the existing plain CSS architecture; Tailwind CSS is not used.
+The foundation was built on Day 4 with the existing plain CSS architecture; Tailwind CSS is not used. The owner's review of the landing page (Checkpoint 1) is pending.
+
+| Part | Where |
+|---|---|
+| Tokens and shared classes | `src/app/globals.css` |
+| Landing page layout | `src/app/landing.css`, `src/app/page.tsx` |
+| Header, navigation, footer | `src/components/Shell.tsx`, `SiteMenu.tsx` |
+| Alert, badge, table, calendar tile | `src/components/ui.tsx` |
+| Button with loading state | `src/components/SubmitButton.tsx` |
+| Inter (Latin, self-hosted, SIL Open Font License) | `src/app/fonts/` |
+
+All pages use the new colours, type and shared components. Only the landing page has a new layout; the others follow at their checkpoints. Until Day 7, Provider and Admin keep a top navigation instead of the planned sidebar.
 
 ## 1. Semantic colour tokens
 Define CSS variables centrally in `src/app/globals.css`, replacing the existing values. Keep existing class names where practical so working pages are not broken. Components must use semantic tokens rather than arbitrary hex values.
@@ -61,7 +72,7 @@ Inter with system sans-serif fallback. Use 32/40px semibold page titles on deskt
 | Toast/alert | Success only after backend result. Critical errors inline with retry/recovery; announce updates accessibly. |
 | AI slot card | Service, provider, local date/time, duration, select action; backed by server results only. |
 
-Use Lucide icons (16–20px; consistent stroke) with accessible labels for icon-only controls. `lucide-react` is approved and is added when UI work starts. Extend the existing `src/components/ui.tsx` and `Shell.tsx`; split them into smaller files only when useful.
+Use Lucide icons (16–20px; consistent stroke) with accessible labels for icon-only controls. They come from `lucide-react`. Extend the existing `src/components/ui.tsx` and `Shell.tsx`; split them into smaller files only when useful.
 
 ## 5. Quality gates
 At 360, 768 and 1280px, check overflow, readable typography, menu, date/slot controls, tables and dialog. Test keyboard-only tab/enter/escape, visible focus, labelled inputs, reduced motion, screen-reader status announcements and contrast. Avoid arbitrary colours, heavy shadows, excessive gradients, decoration, filler badges, fake data and dead controls. Dark mode is out of scope.

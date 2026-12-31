@@ -7,10 +7,10 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   const digest = error instanceof Error && "digest" in error ? String(error.digest) : "";
   return (
     <main className="container">
-      <div className="card" role="alert" style={{ maxWidth: 480, margin: "60px auto", textAlign: "center" }}>
+      <div className="card message-card" role="alert">
         <h1>Something went wrong</h1>
         <p className="muted">We could not load this page. If you were saving something, check whether it was saved before trying again.</p>
-        <div className="row" style={{ justifyContent: "center" }}>
+        <div className="row">
           <button className="btn" type="button" onClick={() => retry()}>
             Try again
           </button>

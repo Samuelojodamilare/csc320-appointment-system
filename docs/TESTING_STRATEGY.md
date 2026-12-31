@@ -4,13 +4,13 @@
 Verify that booking workflows are correct, secure and usable, focusing on access control, slot calculation, overlapping bookings and, later, the AI hand-off.
 
 ## 2. Current state
-| Command | What it does | Result on Day 3 |
+| Command | What it does | Result on Day 4 |
 |---|---|---|
-| `npm test` | 88 unit, database and script tests, including races between separate processes | 88 passed, 0 failed, 0 skipped |
-| `npm run test:workflow` | Builds the app, then runs 118 checks through real forms and different configurations | 118 passed, 0 failed, 0 skipped |
+| `npm test` | 94 unit, database and script tests, including races between separate processes | 94 passed, 0 failed, 0 skipped |
+| `npm run test:workflow` | Builds the app, then runs 138 checks through real forms and different configurations | 138 passed, 0 failed, 0 skipped |
 | `npm run typecheck` | TypeScript check | Passed |
 
-- The runner reports 122 for the workflow suite, because it also counts the four enclosing tests.
+- The runner reports 142 for the workflow suite, because it also counts the four enclosing tests.
 - The workflow suite keeps all 61 Day 1 baseline checks.
 - The [documentation page](documentation-page/index.html) reports 22 earlier scenarios as passed. That script is not in the repository, so those results cannot be reproduced from it.
 
@@ -47,6 +47,10 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | SEC-01 | Crafted link containing a message | Nothing shown | Pass (D12 fixed) |
 | SEC-02 | App outside demo mode | No demo accounts or credentials; configured admin can log in | Pass (D11 fixed) |
 | SEC-03 | Unexpected server error | Error response without internal details | Pass (D14 fixed) |
+| AUTH-11 | Visitor picks a time, then logs in or registers | Returns to the chosen service and day | Pass |
+| AUTH-12 | Failed login or registration | Typed details kept; passwords never returned | Pass (D16, these forms) |
+| SEC-04 | Login link with an outside or unknown return address | Ignored | Pass |
+| PUB-01 | Landing page | Shows only active services and real free times; no client details; works with no services | Pass |
 | SVC-01 | Provider adds a service | Visible to clients | Pass |
 | SVC-02 | Provider hides a service | Not offered | Pass |
 | SVC-03 | Client submits a provider action | Rejected | Pass |

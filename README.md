@@ -36,8 +36,8 @@ Preserve all three roles. Providers control their own services and availability;
 | Frontend and backend | Next.js App Router, TypeScript and server actions |
 | Database | SQLite using Node.js built-in support |
 | Authentication | Existing session and role checks in src/lib/auth.ts |
-| UI styling | Plain CSS in src/app/globals.css; Premium Lavender design tokens approved and planned. Tailwind CSS is not used |
-| Typography and icons (approved, planned) | Inter and Lucide (`lucide-react`) |
+| UI styling | Plain CSS in src/app/globals.css; Premium Lavender design tokens. Tailwind CSS is not used |
+| Typography and icons | Inter and Lucide (`lucide-react`) |
 | AI integration (planned) | OpenAI from the server, subject to API access and configuration |
 
 Retain the current SQLite database, existing application structure and working authentication. Do not initialise a new Next.js project or introduce PostgreSQL, Prisma, Auth.js or Tailwind CSS. Any migration requires explicit approval.

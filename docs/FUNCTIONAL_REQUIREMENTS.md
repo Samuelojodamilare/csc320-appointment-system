@@ -10,6 +10,8 @@ Each section describes current behaviour. Items marked **Planned** or **Optional
 - Sessions last 7 days, are stored in the database and use an HTTP-only cookie. Sign-out deletes the session.
 - Expired sessions are deleted whenever someone logs in.
 - After 5 failed logins for one email within 15 minutes, that email is paused for 15 minutes. See the [business rules](BUSINESS_RULES.md#accounts-and-login).
+- A visitor who starts booking is asked to log in or register, then returns to the chosen service and day. Only the app's own booking pages are accepted as return addresses.
+- After an error, login and registration keep what was typed, except passwords.
 - Text fields have [length limits](BUSINESS_RULES.md#text-limits).
 
 ## 2. Service management

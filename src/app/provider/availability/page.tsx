@@ -34,33 +34,35 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
       <div className="grid grid-2">
         <div className="card">
           <h2>Weekly working hours</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Day</th>
-                <th>From</th>
-                <th>To</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {hours.map((h) => (
-                <tr key={h.id}>
-                  <td>{DAY_NAMES[h.day_of_week]}</td>
-                  <td>{formatTime(h.start_time)}</td>
-                  <td>{formatTime(h.end_time)}</td>
-                  <td>
-                    <form action={deleteAvailabilityAction}>
-                      <input type="hidden" name="id" value={h.id} />
-                      <button className="btn btn-outline btn-small" type="submit">
-                        Remove
-                      </button>
-                    </form>
-                  </td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {hours.map((h) => (
+                  <tr key={h.id}>
+                    <td>{DAY_NAMES[h.day_of_week]}</td>
+                    <td>{formatTime(h.start_time)}</td>
+                    <td>{formatTime(h.end_time)}</td>
+                    <td>
+                      <form action={deleteAvailabilityAction}>
+                        <input type="hidden" name="id" value={h.id} />
+                        <button className="btn btn-outline btn-small" type="submit">
+                          Remove
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {hours.length === 0 && <div className="empty">No working hours yet.</div>}
           <h3 style={{ marginTop: 18 }}>Add hours</h3>
           <form action={addAvailabilityAction} className="inline-form">
@@ -90,24 +92,26 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
         <div className="card">
           <h2>Days off</h2>
           {off.length === 0 && <div className="empty">No days off planned.</div>}
-          <table>
-            <tbody>
-              {off.map((o) => (
-                <tr key={o.id}>
-                  <td>{formatDate(o.off_date)}</td>
-                  <td className="muted">{o.reason}</td>
-                  <td>
-                    <form action={deleteTimeOffAction}>
-                      <input type="hidden" name="id" value={o.id} />
-                      <button className="btn btn-outline btn-small" type="submit">
-                        Reopen
-                      </button>
-                    </form>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table>
+              <tbody>
+                {off.map((o) => (
+                  <tr key={o.id}>
+                    <td>{formatDate(o.off_date)}</td>
+                    <td className="muted">{o.reason}</td>
+                    <td>
+                      <form action={deleteTimeOffAction}>
+                        <input type="hidden" name="id" value={o.id} />
+                        <button className="btn btn-outline btn-small" type="submit">
+                          Reopen
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <h3 style={{ marginTop: 18 }}>Block a day</h3>
           <form action={addTimeOffAction} className="inline-form">
             <div>
@@ -126,36 +130,38 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
       </div>
       <div className="card">
         <h2>My services</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Service</th>
-              <th>Length</th>
-              <th>Status</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {services.map((s) => (
-              <tr key={s.id}>
-                <td>
-                  {s.name}
-                  <div className="muted small">{s.description}</div>
-                </td>
-                <td>{s.duration_minutes} min</td>
-                <td>{s.is_active ? <span className="badge badge-completed">Offered</span> : <span className="badge badge-cancelled">Hidden</span>}</td>
-                <td>
-                  <form action={toggleServiceAction}>
-                    <input type="hidden" name="id" value={s.id} />
-                    <button className="btn btn-outline btn-small" type="submit">
-                      {s.is_active ? "Hide" : "Offer again"}
-                    </button>
-                  </form>
-                </td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Length</th>
+                <th>Status</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {services.map((s) => (
+                <tr key={s.id}>
+                  <td>
+                    {s.name}
+                    <div className="muted small">{s.description}</div>
+                  </td>
+                  <td>{s.duration_minutes} min</td>
+                  <td>{s.is_active ? <span className="badge badge-on">Offered</span> : <span className="badge badge-off">Hidden</span>}</td>
+                  <td>
+                    <form action={toggleServiceAction}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <button className="btn btn-outline btn-small" type="submit">
+                        {s.is_active ? "Hide" : "Offer again"}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <h3 style={{ marginTop: 18 }}>Add a service</h3>
         <form action={addServiceAction} className="inline-form">
           <div>

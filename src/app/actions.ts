@@ -8,6 +8,7 @@ import { clearLoginFailures, loginPausedMinutes, recordLoginFailure } from "@/li
 import { saveNotice } from "@/lib/notice";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { runReminders } from "@/lib/reminders";
+import { safeReturnPath, withReturnPath } from "@/lib/return-path";
 import { DEFAULT_SETTINGS, saveSetting, validateSettings } from "@/lib/settings";
 import { isValidDate, isValidTime } from "@/lib/time";
 import { AppError } from "@/lib/types";
@@ -16,18 +17,21 @@ import { LIMITS, limitText, validateAccount } from "@/lib/validation";
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(f.get(k));
 
-/** Redirects to a page that shows a one-time message. Always use as "return go(...)". */
-async function go(path: string, kind: "error" | "success", message: string): Promise<never> {
-  const id = await saveNotice({ kind, message });
+/**
+ * Redirects to a page that shows a one-time message. Always use as "return go(...)".
+ * After an error, "values" fills the form in again; never include passwords.
+ */
+async function go(path: string, kind: "error" | "success", message: string, values?: Record<string, string>): Promise<never> {
+  const id = await saveNotice({ kind, message, values });
   redirect(`${path}${path.includes("?") ? "&" : "?"}notice=${id}`);
 }
 
 /** Runs a domain action and turns friendly errors into a message on the page. */
-async function attempt<T>(fn: () => T, onErrorPath: string): Promise<T> {
+async function attempt<T>(fn: () => T, onErrorPath: string, values?: Record<string, string>): Promise<T> {
   try {
     return fn();
   } catch (e) {
-    if (e instanceof AppError) return go(onErrorPath, "error", e.message);
+    if (e instanceof AppError) return go(onErrorPath, "error", e.message, values);
     throw e;
   }
 }
@@ -37,28 +41,33 @@ async function attempt<T>(fn: () => T, onErrorPath: string): Promise<T> {
 export async function loginAction(form: FormData) {
   const email = str(form, "email").toLowerCase();
   const password = str(form, "password");
+  const next = safeReturnPath(str(form, "next"));
+  const fail = (message: string) => go(withReturnPath("/login", next), "error", message, { email });
   const minutes = loginPausedMinutes(email);
-  if (minutes > 0) return go("/login", "error", `Too many failed attempts for this email. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`);
+  if (minutes > 0) return fail(`Too many failed attempts for this email. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`);
   const user = one<{ id: number; password_hash: string; is_active: number }>(
     "SELECT id, password_hash, is_active FROM users WHERE email = ?",
     email,
   );
   if (!user || !verifyPassword(password, user.password_hash)) {
     recordLoginFailure(email);
-    return go("/login", "error", "Wrong email or password.");
+    return fail("Wrong email or password.");
   }
   clearLoginFailures(email);
-  if (!user.is_active) return go("/login", "error", "This account has been deactivated. Please contact the administrator.");
+  if (!user.is_active) return fail("This account has been deactivated. Please contact the administrator.");
   await startSession(user.id);
-  redirect("/dashboard");
+  redirect(next ?? "/dashboard");
 }
 
 const accountFields = (form: FormData) => ({ fullName: str(form, "full_name"), email: str(form, "email"), phone: str(form, "phone"), password: str(form, "password") });
 
 export async function registerAction(form: FormData) {
-  const { fullName, email, phone, password } = await attempt(() => validateAccount(accountFields(form)), "/register");
-  if (password !== str(form, "confirm")) return go("/register", "error", "The two passwords do not match.");
-  if (one("SELECT 1 FROM users WHERE email = ?", email)) return go("/register", "error", "An account with this email already exists.");
+  const next = safeReturnPath(str(form, "next"));
+  const back = withReturnPath("/register", next);
+  const typed = { full_name: str(form, "full_name"), email: str(form, "email"), phone: str(form, "phone") };
+  const { fullName, email, phone, password } = await attempt(() => validateAccount(accountFields(form)), back, typed);
+  if (password !== str(form, "confirm")) return go(back, "error", "The two passwords do not match.", typed);
+  if (one("SELECT 1 FROM users WHERE email = ?", email)) return go(back, "error", "An account with this email already exists.", typed);
   const result = run(
     "INSERT INTO users(full_name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, 'client')",
     fullName,
@@ -71,7 +80,7 @@ export async function registerAction(form: FormData) {
     Number(result.lastInsertRowid),
   );
   await startSession(Number(result.lastInsertRowid));
-  redirect("/dashboard");
+  redirect(next ?? "/dashboard");
 }
 
 export async function logoutAction() {

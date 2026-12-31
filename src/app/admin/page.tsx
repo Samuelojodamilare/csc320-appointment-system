@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { runRemindersAction } from "@/app/actions";
 import Shell from "@/components/Shell";
-import { AppointmentTable, Flash, type SearchParams } from "@/components/ui";
+import { AppointmentTable, Flash, STATUS_LABEL, type SearchParams } from "@/components/ui";
 import { APPOINTMENT_SELECT } from "@/lib/appointments";
 import { requireUser } from "@/lib/auth";
 import { all, one } from "@/lib/db";
@@ -31,7 +31,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Search
      WHERE u.role = 'provider' GROUP BY u.id ORDER BY u.full_name`,
   );
   const recent = all<AppointmentRow>(`${APPOINTMENT_SELECT} ORDER BY a.created_at DESC, a.id DESC LIMIT 6`);
-  const colors: Record<string, string> = { booked: "var(--primary)", completed: "var(--green)", cancelled: "var(--red)", no_show: "var(--amber)" };
+  const colors: Record<string, string> = { booked: "var(--success-text)", completed: "var(--plum)", cancelled: "var(--danger-text)", no_show: "var(--warning-text)" };
   return (
     <Shell user={user}>
       <div className="page-head">
@@ -60,10 +60,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Search
           {byStatus.map((r) => (
             <div key={r.status} style={{ marginBottom: 10 }}>
               <div className="spread small">
-                <span style={{ textTransform: "capitalize" }}>{r.status.replace("_", "-")}</span>
+                <span>{STATUS_LABEL[r.status]}</span>
                 <span>{r.n}</span>
               </div>
-              <div style={{ background: "var(--gray-soft)", borderRadius: 6, height: 10 }}>
+              <div style={{ background: "var(--neutral-bg)", borderRadius: 6, height: 10 }}>
                 <div style={{ width: `${(r.n / total) * 100}%`, background: colors[r.status], height: 10, borderRadius: 6 }} />
               </div>
             </div>
@@ -71,28 +71,30 @@ export default async function AdminHome({ searchParams }: { searchParams: Search
         </div>
         <div className="card">
           <h2>By provider</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Provider</th>
-                <th>Booked</th>
-                <th>Done</th>
-                <th>Cancelled</th>
-                <th>No-show</th>
-              </tr>
-            </thead>
-            <tbody>
-              {byProvider.map((p) => (
-                <tr key={p.name}>
-                  <td>{p.name}</td>
-                  <td>{p.booked ?? 0}</td>
-                  <td>{p.completed ?? 0}</td>
-                  <td>{p.cancelled ?? 0}</td>
-                  <td>{p.no_show ?? 0}</td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Provider</th>
+                  <th>Confirmed</th>
+                  <th>Completed</th>
+                  <th>Cancelled</th>
+                  <th>No-show</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {byProvider.map((p) => (
+                  <tr key={p.name}>
+                    <td>{p.name}</td>
+                    <td>{p.booked ?? 0}</td>
+                    <td>{p.completed ?? 0}</td>
+                    <td>{p.cancelled ?? 0}</td>
+                    <td>{p.no_show ?? 0}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
       <div className="card">
