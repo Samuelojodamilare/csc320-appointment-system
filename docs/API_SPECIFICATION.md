@@ -3,7 +3,7 @@
 OASMS uses server-rendered pages and **server actions**, not a public REST API. This document lists the actions, the one HTTP endpoint and the planned AI interface.
 
 ## 1. Server actions (`src/app/actions.ts`)
-All fields arrive as form data. Actions redirect with a `success` or `error` message in the query string.
+All fields arrive as form data. Actions redirect with a one-time message: the text is in a 60-second HTTP-only cookie, and the address holds only a random `notice` ID that must match it.
 
 | Action | Role | Fields |
 |---|---|---|
@@ -33,10 +33,11 @@ The user's identity and role always come from the session, never from form data.
 - Header: `Authorization: Bearer <CRON_SECRET>`
 - Success: `200` with `{ "ok": true, "sent": 1, "ranAt": "<ISO time>" }`
 - Wrong or missing secret: `401` with `{ "error": "Unauthorised" }`
+- `CRON_SECRET` not configured, or shorter than 16 characters: `503` for every request
 
 ## 3. Planned changes
 - An action for providers to edit a service.
-- Stronger server-side validation (see the [roadmap](DEVELOPMENT_ROADMAP.md)).
+- Length limits for service and day-off text (D17 in the [roadmap](DEVELOPMENT_ROADMAP.md)).
 
 ## 4. AI — planned, not implemented
 ### `POST /api/ai/chat`

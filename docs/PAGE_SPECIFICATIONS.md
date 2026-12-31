@@ -18,7 +18,7 @@ Routes are those of the existing application. "Current" is what works today; "Pl
 |---|---|---|
 | `/` | Hero, feature cards, register and login links; signed-in users go to the dashboard | Light hero, three-step explanation and preview of real active services |
 | `/register` | Name, email, optional phone, password and confirmation | Inline errors that keep typed values; 8-character minimum |
-| `/login` | Email, password and demo account list | Inline errors; demo list only when intended for demonstration |
+| `/login` | Email, password and, in demo mode only, the demo account list | Inline errors |
 
 ## Client pages
 | Route | Current | Planned |
@@ -51,7 +51,8 @@ A taken slot returns the client to refreshed times with an explanation. Confirma
 | `/appointments/[id]` | Details, history and permitted actions | Cancellation dialog; "Confirmed" label |
 | `/appointments/[id]/reschedule` | New date and time with the same provider | Same date and slot controls as booking; no preselected time |
 | `/notifications` | List and mark all as read | Updated styling and icons |
-| Not found | Message and dashboard link | Shared styling; add an error page |
+| Not found | Message and dashboard link | Shared styling |
+| Error | Message, Try again, home link and an error reference | Shared styling |
 
 ## Assistant — planned
 `/assistant`, Clients only. See [AI_INTERFACE_SPECIFICATION.md](AI_INTERFACE_SPECIFICATION.md).

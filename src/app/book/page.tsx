@@ -7,6 +7,7 @@ import { all, one } from "@/lib/db";
 import { getNumberSetting } from "@/lib/settings";
 import { getAvailableSlots } from "@/lib/slots";
 import { addDays, formatDate, formatTime, isValidDate, todayLocal } from "@/lib/time";
+import { LIMITS } from "@/lib/validation";
 
 interface ServiceRow {
   id: number;
@@ -129,7 +130,7 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
               ))}
             </div>
             <label htmlFor="notes">Reason for the visit (optional)</label>
-            <textarea id="notes" name="notes" maxLength={500} placeholder="Anything the provider should know before you arrive" />
+            <textarea id="notes" name="notes" maxLength={LIMITS.note} placeholder="Anything the provider should know before you arrive" />
             <button className="btn" type="submit" style={{ marginTop: 14 }}>
               Confirm booking
             </button>

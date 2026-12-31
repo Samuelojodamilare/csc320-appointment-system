@@ -133,4 +133,4 @@ One-to-one with provider users.
 The slot check and write share one `BEGIN IMMEDIATE` transaction. See [BUSINESS_RULES.md](BUSINESS_RULES.md#overlap-rule).
 
 ## 5. Demo data
-An empty database receives one admin, three providers, two clients, four services, weekly hours, one day off, default settings and sample appointments. Demo accounts use a published password and must not be used in a public deployment.
+With `DEMO_MODE=true`, an empty database receives one admin, three providers, two clients, four services, weekly hours, one day off, default settings and sample appointments. Demo accounts use a published password and must not be used in a public deployment.

@@ -4,6 +4,7 @@ import { registerAction } from "@/app/actions";
 import Shell from "@/components/Shell";
 import { Flash, type SearchParams } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth";
+import { LIMITS } from "@/lib/validation";
 
 export default async function RegisterPage({ searchParams }: { searchParams: SearchParams }) {
   if (await getCurrentUser()) redirect("/dashboard");
@@ -17,15 +18,15 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
           <Flash sp={sp} />
           <form action={registerAction}>
             <label htmlFor="full_name">Full name</label>
-            <input id="full_name" name="full_name" required minLength={3} />
+            <input id="full_name" name="full_name" required minLength={LIMITS.nameMin} maxLength={LIMITS.name} />
             <label htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" required />
+            <input id="email" name="email" type="email" required maxLength={LIMITS.email} />
             <label htmlFor="phone">Phone number (optional)</label>
             <input id="phone" name="phone" type="tel" placeholder="08012345678" />
-            <label htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" required minLength={6} />
+            <label htmlFor="password">Password (at least {LIMITS.passwordMin} characters)</label>
+            <input id="password" name="password" type="password" required minLength={LIMITS.passwordMin} maxLength={LIMITS.password} />
             <label htmlFor="confirm">Confirm password</label>
-            <input id="confirm" name="confirm" type="password" required minLength={6} />
+            <input id="confirm" name="confirm" type="password" required minLength={LIMITS.passwordMin} maxLength={LIMITS.password} />
             <button className="btn btn-block" type="submit">
               Create account
             </button>

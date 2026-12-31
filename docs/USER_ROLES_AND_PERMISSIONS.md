@@ -40,5 +40,5 @@ Cannot book as a client or edit providers' services and availability. Providers 
 - An appointment the user may not view returns the not-found page (404), so its existence is not revealed.
 - The reminder endpoint returns `401` without the correct secret.
 - Navigation visibility is never the only protection.
-- Public registration always creates a client. Provider and admin accounts are created by an admin or the demo seed.
+- Public registration always creates a client. Provider and admin accounts are created by an admin or, in demo mode, the demo seed. The first admin can come from `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD`.
 - Sessions of deactivated users are deleted and their logins refused.

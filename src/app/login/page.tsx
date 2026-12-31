@@ -4,6 +4,7 @@ import { loginAction } from "@/app/actions";
 import Shell from "@/components/Shell";
 import { Flash, type SearchParams } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth";
+import { isDemoMode } from "@/lib/config";
 
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   if (await getCurrentUser()) redirect("/dashboard");
@@ -27,15 +28,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
           <p className="small muted" style={{ marginTop: 14 }}>
             New here? <Link href="/register">Create an account</Link>
           </p>
-          <div className="demo-box">
-            <strong>Demo accounts</strong> (password <code>password123</code>)
-            <br />
-            Client: <code>client@demo.test</code>
-            <br />
-            Provider: <code>dr.obi@demo.test</code>
-            <br />
-            Admin: <code>admin@demo.test</code>
-          </div>
+          {isDemoMode() && (
+            <div className="demo-box">
+              <strong>Demo accounts</strong> (password <code>password123</code>)
+              <br />
+              Client: <code>client@demo.test</code>
+              <br />
+              Provider: <code>dr.obi@demo.test</code>
+              <br />
+              Admin: <code>admin@demo.test</code>
+            </div>
+          )}
         </div>
       </div>
     </Shell>

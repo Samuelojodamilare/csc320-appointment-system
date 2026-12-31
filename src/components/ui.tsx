@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { readNotice } from "@/lib/notice";
 import { formatDateTime, formatTime } from "@/lib/time";
 import type { AppointmentRow, Role } from "@/lib/types";
 
@@ -9,14 +10,14 @@ export function param(sp: Record<string, string | string[] | undefined>, key: st
   return Array.isArray(v) ? v[0] ?? "" : v ?? "";
 }
 
-export function Flash({ sp }: { sp: Record<string, string | string[] | undefined> }) {
-  const error = param(sp, "error");
-  const success = param(sp, "success");
+/** Shows the one-time message left by the last form submission, if there is one. */
+export async function Flash({ sp }: { sp: Record<string, string | string[] | undefined> }) {
+  const notice = await readNotice(param(sp, "notice"));
+  if (!notice) return null;
   return (
-    <>
-      {error && <div className="alert alert-error">{error}</div>}
-      {success && <div className="alert alert-success">{success}</div>}
-    </>
+    <div className={`alert alert-${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>
+      {notice.message}
+    </div>
   );
 }
 

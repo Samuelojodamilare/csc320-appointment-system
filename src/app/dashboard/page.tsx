@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import { AppointmentTable, StatusBadge } from "@/components/ui";
-import { APPOINTMENT_SELECT } from "@/lib/appointments";
+import { APPOINTMENT_SELECT, countAfterToday, countUpcoming } from "@/lib/appointments";
 import { requireUser } from "@/lib/auth";
 import { all, one } from "@/lib/db";
 import { runReminders } from "@/lib/reminders";
@@ -40,7 +40,7 @@ export default async function Dashboard() {
         </div>
         <div className="grid grid-4" style={{ marginBottom: 18 }}>
           <div className="stat">
-            <div className="stat-value">{upcoming.length}</div>
+            <div className="stat-value">{countUpcoming(user.id, now)}</div>
             <div className="stat-label">Upcoming</div>
           </div>
           <div className="stat">
@@ -132,7 +132,7 @@ export default async function Dashboard() {
           <div className="stat-label">Today</div>
         </div>
         <div className="stat">
-          <div className="stat-value">{week.length}</div>
+          <div className="stat-value">{countAfterToday(user.id, today)}</div>
           <div className="stat-label">Coming up</div>
         </div>
       </div>

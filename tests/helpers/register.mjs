@@ -14,6 +14,8 @@ registerHooks({
 });
 
 process.env.APP_TIMEZONE = "Africa/Lagos";
+// Set explicitly so a developer's own .env.local can never change test results.
+Object.assign(process.env, { DEMO_MODE: "true", INITIAL_ADMIN_EMAIL: "", INITIAL_ADMIN_PASSWORD: "", CRON_SECRET: "", COOKIE_SECURE: "false" });
 
 if (process.env.OASMS_SHARED_TEST_DB) {
   // A helper process that must share its parent's temporary database.

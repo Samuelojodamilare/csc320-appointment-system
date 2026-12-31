@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { getNumberSetting } from "@/lib/settings";
 import { formatDateTime, formatStamp, formatTime, minutesBetween, nowLocal } from "@/lib/time";
+import { LIMITS } from "@/lib/validation";
 
 export default async function AppointmentDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SearchParams }) {
   const user = await requireUser();
@@ -104,7 +105,7 @@ export default async function AppointmentDetail({ params, searchParams }: { para
             <form action={cancelAction}>
               <input type="hidden" name="appointment_id" value={a.id} />
               <label htmlFor="reason">Reason</label>
-              <textarea id="reason" name="reason" required placeholder="Tell the other party why" />
+              <textarea id="reason" name="reason" required maxLength={LIMITS.cancelReason} placeholder="Tell the other party why" />
               <button className="btn btn-danger" type="submit" style={{ marginTop: 10 }}>
                 Cancel appointment
               </button>

@@ -23,7 +23,8 @@ This plan improves and completes the existing application. Each day needs the ow
 | Day | Status | Result |
 |---|---|---|
 | 1 | Complete | Baseline recorded and documents reconciled |
-| 2 | Complete, awaiting approval of Day 3 | 61 unit and database tests and 78 workflow checks pass; D1–D5 fixed |
+| 2 | Complete | D1–D5 fixed; automated test suites added |
+| 3 | Complete, awaiting approval of Day 4 | 88 unit and database tests and 118 workflow checks pass; D6–D15 fixed |
 
 ## Known issues
 
@@ -34,18 +35,20 @@ This plan improves and completes the existing application. Each day needs the ow
 | D3 | `.env.local` is not ignored by Git | High | 2 | **Fixed** |
 | D4 | The 500-character note limit is not enforced on the server | Medium | 2 | **Fixed** |
 | D5 | An impossible date can cause a database error instead of a clear message | Low | 2 | **Fixed** |
-| D6 | No limit on login attempts | Medium | 3 | Open |
-| D7 | `CRON_SECRET` falls back to a public default | Medium | 3 | Open |
-| D8 | Utility scripts do not load `.env.local` | Medium | 3 | Open |
-| D9 | New passwords may have only 6 characters | Medium | 3 | Open |
-| D10 | Dashboard counts stop at 5 (Client) and 10 (Provider) | Medium | 3 | Open |
-| D11 | Demo accounts are always listed on the login page and seeded into an empty database | Medium | 3 | Open |
-| D12 | Success and error text is taken from the URL | Low | 3 | Open |
-| D13 | Expired sessions are not removed; there is no error page | Low | 3 | Open |
-| D14 | Form errors clear typed values | Medium | 4–9, with each screen | Open |
-| D15 | Cancellation reasons and account text fields have no server-side length limit | Low | 3 | Open |
+| D6 | No limit on login attempts | Medium | 3 | **Fixed** |
+| D7 | `CRON_SECRET` falls back to a public default | Medium | 3 | **Fixed** |
+| D8 | Utility scripts do not load `.env.local` | Medium | 3 | **Fixed** |
+| D9 | New passwords may have only 6 characters | Medium | 3 | **Fixed** |
+| D10 | Dashboard counts stop at 5 (Client) and 10 (Provider) | Medium | 3 | **Fixed** |
+| D11 | Demo accounts are always listed on the login page and seeded into an empty database | Medium | 3 | **Fixed** |
+| D12 | Success and error text is taken from the URL | Low | 3 | **Fixed** |
+| D13 | Expired sessions are not removed | Low | 3 | **Fixed** |
+| D14 | There is no custom error page | Low | 3 | **Fixed** |
+| D15 | Cancellation reasons and account text fields have no server-side length limit | Low | 3 | **Fixed** |
+| D16 | Form errors clear typed values (listed as D14 before Day 3) | Medium | 4–9, with each screen | Open |
+| D17 | Service names, service descriptions and day-off reasons have no server-side length limit | Low | 9, with service editing | Open |
 
-D1, D2, D4 and D5 were each reproduced by failing tests before the fix. D3 was verified with `git check-ignore`.
+D1, D2, D4 and D5 were each reproduced by failing tests before the fix. D3 was verified with `git check-ignore`. D6–D13 and D15 were also reproduced by failing tests before the fix. D14 was checked in a browser; an automated test confirms that error responses reveal no internal details.
 
 ## Day-by-day plan
 
@@ -53,7 +56,7 @@ D1, D2, D4 and D5 were each reproduced by failing tests before the fix. D3 was v
 |---|---|---|
 | 1 | Baseline and documentation | Install, build, workflow checks, reconciled documents |
 | 2 | Tests and critical defects | Test script and core tests; D1–D5 fixed |
-| 3 | Security and reliability | D6–D13 addressed, with tests |
+| 3 | Security and reliability | D6–D15 addressed, with tests |
 | 4 | Design foundation and landing page | Tokens, icons, shared components, shell — **Checkpoint 1** |
 | 5 | Booking interface | Date, slot and review steps — **Checkpoint 2** |
 | 6 | Client dashboard | Redesigned dashboard — **Checkpoint 3** |

@@ -33,7 +33,11 @@ Next.js server
   |     appointments       book, cancel, reschedule, close
   |     reminders, notify  reminders, notifications, outbox, history
   |     settings, time     booking rules, time zone helpers
-  |     db, schema, seed   connection, transactions, tables, demo data
+  |     db, schema, seed   connection, transactions, tables, demo data, first admin
+  |     validation         text limits and account checks
+  |     login-limit        failed-login counts, in memory
+  |     sessions, notice   expired-session clean-up, one-time messages
+  |     config             demo mode and reminder secret
   |
   v
 SQLite file (data/app.db)
@@ -43,19 +47,19 @@ Planned: src/lib/ai (server only) --> OpenAI
 ```
 
 ## 4. Request pattern
-- Pages read data on the server and render HTML. There are currently no client components.
-- Forms submit to server actions, which check the role, validate input, call a domain function and redirect with a success or error message.
+- Pages read data on the server and render HTML. The only client component is the error page (`src/app/error.tsx`).
+- Forms submit to server actions, which check the role, validate input, call a domain function and redirect with a one-time message (`src/lib/notice.ts`).
 - Expected failures use `AppError`, whose message is safe to show.
 - Use server actions for new form writes. Add a route handler only when a non-form client needs one.
 
 ## 5. Data access
 - `getDb()` opens one connection per process with WAL mode, foreign keys and a 5-second busy timeout.
-- The first database access creates missing tables and, if there are no users, adds demo data.
+- The first database access creates missing tables and, if there are no users and `DEMO_MODE=true`, adds demo data. It also creates the configured first administrator when there is none.
 - Use parameterised queries through `all`, `one` and `run`, and `transaction()` for multi-step writes.
 - `DATABASE_PATH` selects the file; tests must use a temporary one.
 
 ## 6. Authentication
-A random 32-byte token is stored in `sessions` and in the `oasms_session` cookie (HTTP-only, SameSite=Lax, 7 days). Set `COOKIE_SECURE=true` under HTTPS. The role is read from the database on each request and never accepted from the browser.
+A random 32-byte token is stored in `sessions` and in the `oasms_session` cookie (HTTP-only, SameSite=Lax, 7 days). Set `COOKIE_SECURE=true` under HTTPS. The role is read from the database on each request and never accepted from the browser. Expired sessions are deleted at each login. Failed logins are limited in memory, which suits the single-instance design; see the [limitations](BUSINESS_RULES.md#accounts-and-login).
 
 ## 7. AI integration — planned
 - One server-only module calls OpenAI, with the key and model in server environment variables.
@@ -70,6 +74,6 @@ A random 32-byte token is stored in `sessions` and in the `oasms_session` cookie
 - Schedule `npm run reminders` every 15 minutes for unattended reminders.
 
 ## 9. Known technical limitations
-- `npm run reminders` and `npm run reset-db` do not load `.env.local`; they use process variables or the defaults (fix planned for Day 3).
+- Failed-login counts reset when the app restarts.
 - Emails are recorded, not delivered.
-- There is no custom error or loading page yet.
+- There is no loading page yet.

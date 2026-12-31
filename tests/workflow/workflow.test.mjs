@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { hashPassword } from "../../src/lib/password.ts";
 import { Browser } from "../helpers/browser.mjs";
 import { startServer } from "../helpers/server.mjs";
 
@@ -28,10 +29,20 @@ test("workflows", { timeout: 90_000 }, async (t) => {
       d.close();
     }
   };
+  const write = (sql, ...p) => {
+    const d = new DatabaseSync(process.env.DATABASE_PATH);
+    try {
+      d.exec("PRAGMA busy_timeout = 5000");
+      return Number(d.prepare(sql).run(...p).lastInsertRowid);
+    } finally {
+      d.close();
+    }
+  };
   const visitor = () => new Browser(server.base);
   /** Reports one named check; later checks still run if it fails. */
   const check = (name, ok, detail = "") => t.test(name, () => assert.ok(ok, String(detail)));
-  const signIn = async (email) => visitor().login(email);
+  const signInWith = async (email, password) => visitor().login(email, password);
+  const signIn = async (email) => signInWith(email);
 
   // ---- Public pages and accounts ----
   const guest = visitor();
@@ -50,7 +61,7 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   await check("mismatched passwords are refused", newcomer.text.includes("do not match"));
   await newcomer.get("/register");
   await newcomer.submit('name="confirm"', person);
-  await check("registration signs in as a client", newcomer.url === "/dashboard" && newcomer.text.includes("Hello, Test"), newcomer.url);
+  await check("registration signs in as a client", newcomer.url.startsWith("/dashboard") && newcomer.text.includes("Hello, Test"), newcomer.url);
   await guest.get("/register");
   await guest.submit('name="confirm"', { ...person, role: "admin" });
   await check("duplicate email is refused", guest.text.includes("already exists"));
@@ -64,7 +75,7 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   const admin = await signIn("admin@demo.test");
   await check("client login", client.text.includes("Hello, Chidi"));
   await check("provider login", provider.text.includes("Good day, Dr. Amaka Obi"));
-  await check("admin login opens the overview", admin.url === "/admin");
+  await check("admin login opens the overview", admin.url.startsWith("/admin"));
 
   // ---- Role access ----
   for (const [who, user, page] of [
@@ -246,6 +257,95 @@ test("workflows", { timeout: 90_000 }, async (t) => {
   const impossible = `${m === 12 ? y + 1 : y}-${String((m % 12) + 1).padStart(2, "0")}-00`;
   await fatima.submit("Confirm booking", { date: impossible, time: "10:00" });
   await check("D5: an impossible date gives a clear message, not a server error", fatima.status === 200 && fatima.text.includes("Please pick a date and a time"), `status ${fatima.status}`);
+
+  // ---- Day 3 defects ----
+  const register = async (changes) => {
+    const v = visitor();
+    await v.get("/register");
+    return v.submit('name="confirm"', { ...person, email: "limits@example.test", phone: "", ...changes });
+  };
+  const account = (email) => db("SELECT * FROM users WHERE email = ?", email);
+
+  // D9: password length
+  let v = await register({ password: "1234567", confirm: "1234567" });
+  await check("D9: a 7-character password is refused at registration", v.text.includes("at least 8 characters") && !account("limits@example.test"));
+  v = await register({ email: "eight@example.test", password: "12345678", confirm: "12345678" });
+  await check("D9: an 8-character password is accepted", v.url.startsWith("/dashboard") && account("eight@example.test"));
+  const newUser = { full_name: "Admin Made", role: "client", email: "made@example.test" };
+  await admin.get("/admin/users");
+  await admin.submit('name="specialty"', { ...newUser, password: "1234567" });
+  await check("D9: an admin cannot set a 7-character password", admin.text.includes("at least 8 characters") && !account(newUser.email));
+  write("INSERT INTO users(full_name, email, password_hash, role) VALUES ('Old User', 'old@example.test', ?, 'client')", hashPassword("abc123"));
+  await check("D9: an existing user with a 6-character password can still log in", (await signInWith("old@example.test", "abc123")).text.includes("Hello, Old"));
+
+  // D15: length limits
+  v = await register({ full_name: "x".repeat(101) });
+  await check("D15: a 101-character name is refused", v.text.includes("100 characters") && !account("limits@example.test"));
+  v = await register({ email: `${"x".repeat(250)}@example.test` });
+  await check("D15: an overlong email is refused", v.text.includes("254 characters"));
+  v = await register({ password: "x".repeat(201), confirm: "x".repeat(201) });
+  await check("D15: a 201-character password is refused", v.text.includes("200 characters") && !account("limits@example.test"));
+  v = await register({ full_name: "x".repeat(100), password: "x".repeat(200), confirm: "x".repeat(200) });
+  await check("D15: values exactly at the limits are accepted", account("limits@example.test")?.full_name.length === 100);
+  await admin.get("/admin/users");
+  await admin.submit('name="specialty"', { ...newUser, role: "provider", password: "password123", specialty: "x".repeat(101) });
+  await check("D15: a 101-character specialty is refused", admin.text.includes("100 characters") && !account(newUser.email));
+  await admin.submit('name="specialty"', { ...newUser, role: "provider", password: "password123", location: "x".repeat(121) });
+  await check("D15: a 121-character location is refused", admin.text.includes("120 characters") && !account(newUser.email));
+
+  await fatima.get(`/book?service=1&date=${D1}`);
+  await fatima.submit("Confirm booking", { time: fatima.slots()[0] });
+  const longId = fatima.url.match(/appointments\/(\d+)/)[1];
+  await fatima.submit('name="reason"', { reason: "x".repeat(501) });
+  await check("D15: a 501-character cancellation reason is refused", fatima.text.includes("500 characters") && db("SELECT status FROM appointments WHERE id = ?", longId).status === "booked");
+
+  // D10: dashboard counts
+  const busyClient = write("INSERT INTO users(full_name, email, password_hash, role) VALUES ('Busy Client', 'busy.client@example.test', ?, 'client')", hashPassword("password123"));
+  const busyProvider = write("INSERT INTO users(full_name, email, password_hash, role) VALUES ('Busy Provider', 'busy.provider@example.test', ?, 'provider')", hashPassword("password123"));
+  for (let i = 1; i <= 12; i++) write("INSERT INTO appointments(reference_code, client_id, provider_id, service_id, start_at, end_at) VALUES (?, ?, ?, 1, ?, ?)", `BUSY-${i}`, busyClient, busyProvider, `${day(i)}T09:00`, `${day(i)}T09:30`);
+  await check("D10: a client with 12 upcoming appointments sees 12", / 12 Upcoming/.test((await signIn("busy.client@example.test")).text));
+  await check("D10: a provider with 12 coming appointments sees 12", / 12 Coming up/.test((await signIn("busy.provider@example.test")).text));
+
+  // D12: crafted messages
+  for (const kind of ["success", "error"]) {
+    v = visitor();
+    await v.get(`/login?${kind}=Call+0800-FAKE`);
+    await check(`D12: a crafted "${kind}" link shows nothing`, v.status === 200 && !v.text.includes("0800-FAKE"));
+  }
+  await client.get(`/appointments/${id}?success=Your+refund+is+ready`);
+  await check("D12: a crafted link shows nothing to a signed-in user", client.status === 200 && !client.text.includes("refund is ready"));
+  v = visitor();
+  await v.login("nobody@example.test");
+  const messageUrl = v.url;
+  await check("D12: real messages are still shown, and are not in the address", v.text.includes("Wrong email or password") && !/wrong/i.test(messageUrl), messageUrl);
+  const stranger = visitor();
+  await stranger.get(messageUrl);
+  await check("D12: another person opening the same address sees no message", !stranger.text.includes("Wrong email or password"));
+  await v.get("/login");
+  await check("D12: the message does not follow the user to other pages", !v.text.includes("Wrong email or password"));
+
+  // D13: expired sessions
+  write("INSERT INTO sessions(token, user_id, expires_at) VALUES ('expired-token', 1, ?)", new Date(Date.now() - 1000).toISOString());
+  v = visitor();
+  v.cookie = "oasms_session=expired-token";
+  await v.get("/dashboard");
+  await check("an expired session is not accepted", v.url.startsWith("/login"));
+  await signIn("fatima@demo.test");
+  await check("D13: expired sessions are deleted at the next login", !db("SELECT 1 FROM sessions WHERE token = 'expired-token'"));
+  await client.get("/dashboard");
+  await check("D13: valid sessions survive the clean-up", client.url === "/dashboard", client.url);
+
+  // D6: login limit (last, because it locks these accounts)
+  for (const [label, email] of [["an existing", "eight@example.test"], ["an unknown", "ghost@example.test"]]) {
+    for (let i = 1; i <= 5; i++) {
+      v = await signInWith(email, `guess-${i}`);
+      if (i === 4) await check(`D6: 4 failures do not lock ${label} account`, v.text.includes("Wrong email or password"), v.text);
+    }
+    v = await signInWith(email, "12345678");
+    await check(`D6: after 5 failures ${label} account is paused, even with the right password`, /Too many failed attempts.*15 minutes/.test(v.text) && !v.cookie, v.url);
+  }
+  await check("D6: letter case and spaces do not avoid the limit", (await signInWith(" EIGHT@Example.test ", "12345678")).text.includes("Too many failed attempts"));
+  await check("D6: other accounts can still log in", (await signIn("fatima@demo.test")).text.includes("Hello, Fatima"));
 
   // ---- Log out ----
   const session = client.cookie;

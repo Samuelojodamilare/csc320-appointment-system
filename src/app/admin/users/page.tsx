@@ -4,6 +4,7 @@ import { Flash, type SearchParams } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { formatStamp } from "@/lib/time";
+import { LIMITS } from "@/lib/validation";
 
 export default async function UsersPage({ searchParams }: { searchParams: SearchParams }) {
   const admin = await requireUser(["admin"]);
@@ -63,11 +64,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
           <div className="grid grid-3" style={{ gap: 10 }}>
             <div>
               <label htmlFor="full_name">Full name</label>
-              <input id="full_name" name="full_name" required />
+              <input id="full_name" name="full_name" required minLength={LIMITS.nameMin} maxLength={LIMITS.name} />
             </div>
             <div>
               <label htmlFor="email">Email</label>
-              <input id="email" name="email" type="email" required />
+              <input id="email" name="email" type="email" required maxLength={LIMITS.email} />
             </div>
             <div>
               <label htmlFor="phone">Phone</label>
@@ -83,15 +84,15 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
             </div>
             <div>
               <label htmlFor="specialty">Specialty (providers)</label>
-              <input id="specialty" name="specialty" placeholder="e.g. Dentist" />
+              <input id="specialty" name="specialty" placeholder="e.g. Dentist" maxLength={LIMITS.specialty} />
             </div>
             <div>
               <label htmlFor="location">Location (providers)</label>
-              <input id="location" name="location" placeholder="e.g. Room 3" />
+              <input id="location" name="location" placeholder="e.g. Room 3" maxLength={LIMITS.location} />
             </div>
             <div>
-              <label htmlFor="password">Starting password</label>
-              <input id="password" name="password" type="password" minLength={6} required />
+              <label htmlFor="password">Starting password (at least {LIMITS.passwordMin} characters)</label>
+              <input id="password" name="password" type="password" minLength={LIMITS.passwordMin} maxLength={LIMITS.password} required />
             </div>
           </div>
           <button className="btn" type="submit" style={{ marginTop: 14 }}>

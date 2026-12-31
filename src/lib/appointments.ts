@@ -6,6 +6,7 @@ import { getNumberSetting } from "./settings";
 import { getAvailableSlots } from "./slots";
 import { addMinutes, formatDateTime, isValidDate, isValidTime, minutesBetween, nowLocal } from "./time";
 import { AppError, type AppointmentRow, type Service, type User } from "./types";
+import { LIMITS, limitText } from "./validation";
 
 export const APPOINTMENT_SELECT = `
   SELECT a.*, c.full_name AS client_name, c.email AS client_email,
@@ -17,8 +18,6 @@ export const APPOINTMENT_SELECT = `
   JOIN users p ON p.id = a.provider_id
   JOIN services s ON s.id = a.service_id
   LEFT JOIN provider_profiles pp ON pp.user_id = a.provider_id`;
-
-export const MAX_NOTE_LENGTH = 500;
 
 export function getAppointment(id: number): AppointmentRow | undefined {
   return one<AppointmentRow>(`${APPOINTMENT_SELECT} WHERE a.id = ?`, id);
@@ -48,9 +47,7 @@ function checkSlot(providerId: number, duration: number, date: string, time: str
 
 /** Books an appointment after checking for clashes inside one transaction. */
 export function bookAppointment(client: User, serviceId: number, date: string, time: string, notes: string): number {
-  // Browsers send a line break as two characters but count it as one.
-  const note = notes.replaceAll("\r\n", "\n").trim();
-  if (note.length > MAX_NOTE_LENGTH) throw new AppError(`Please keep the reason for the visit to ${MAX_NOTE_LENGTH} characters or fewer.`);
+  const note = limitText(notes, LIMITS.note, "the reason for the visit");
   return transaction((db) => {
     const service = db.prepare("SELECT * FROM services WHERE id = ? AND is_active = 1").get(serviceId) as Service | undefined;
     if (!service) throw new AppError("That service is not available.");
@@ -94,25 +91,26 @@ function assertCanChange(user: User, a: AppointmentRow, verb: string) {
   }
 }
 
-export function cancelAppointment(user: User, id: number, reason: string) {
+export function cancelAppointment(user: User, id: number, reasonText: string) {
   transaction((db) => {
     const a = getAppointment(id);
     if (!a) throw new AppError("Appointment not found.");
     assertCanChange(user, a, "cancelled");
-    if (!reason.trim()) throw new AppError("Please give a reason for cancelling.");
+    const reason = limitText(reasonText, LIMITS.cancelReason, "the reason for cancelling");
+    if (!reason) throw new AppError("Please give a reason for cancelling.");
     db.prepare(
       "UPDATE appointments SET status = 'cancelled', cancel_reason = ?, cancelled_by = ?, updated_at = datetime('now') WHERE id = ?",
-    ).run(reason.trim(), user.id, id);
-    logEvent(db, id, user.id, "cancelled", `Cancelled by ${user.full_name}: ${reason.trim()}`);
+    ).run(reason, user.id, id);
+    logEvent(db, id, user.id, "cancelled", `Cancelled by ${user.full_name}: ${reason}`);
     const others = [a.client_id, a.provider_id].filter((uid) => uid !== user.id);
     for (const uid of others) {
-      notify(db, uid, "Appointment cancelled", `${a.service_name} on ${formatDateTime(a.start_at)} was cancelled by ${user.full_name}. Reason: ${reason.trim()}`, `/appointments/${id}`);
+      notify(db, uid, "Appointment cancelled", `${a.service_name} on ${formatDateTime(a.start_at)} was cancelled by ${user.full_name}. Reason: ${reason}`, `/appointments/${id}`);
     }
     queueEmail(
       db,
       a.client_email,
       `Cancelled: ${a.service_name} on ${formatDateTime(a.start_at)}`,
-      `Hello ${a.client_name},\n\nYour appointment ${a.reference_code} (${a.service_name} with ${a.provider_name} on ${formatDateTime(a.start_at)}) has been cancelled.\nReason: ${reason.trim()}\n\nYou can book a new time at any point.`,
+      `Hello ${a.client_name},\n\nYour appointment ${a.reference_code} (${a.service_name} with ${a.provider_name} on ${formatDateTime(a.start_at)}) has been cancelled.\nReason: ${reason}\n\nYou can book a new time at any point.`,
     );
   });
 }
@@ -156,6 +154,14 @@ export function markAppointment(user: User, id: number, outcome: "completed" | "
     }
   });
 }
+
+/** How many appointments a client still has ahead, including one in progress. */
+export const countUpcoming = (clientId: number, now = nowLocal()) =>
+  one<{ n: number }>("SELECT COUNT(*) AS n FROM appointments WHERE client_id = ? AND status = 'booked' AND end_at >= ?", clientId, now)!.n;
+
+/** How many booked appointments a provider has after today. */
+export const countAfterToday = (providerId: number, today = nowLocal().slice(0, 10)) =>
+  one<{ n: number }>("SELECT COUNT(*) AS n FROM appointments WHERE provider_id = ? AND status = 'booked' AND substr(start_at, 1, 10) > ?", providerId, today)!.n;
 
 export function listAppointments(user: User, view: string, status: string, q: string): AppointmentRow[] {
   const where: string[] = [];

@@ -12,9 +12,9 @@ const freePort = () =>
   });
 
 /** Starts the production build on a free port with the temporary test database. */
-export async function startServer(env) {
+export async function startServer(env, { readyStatus = 200 } = {}) {
   if (!fs.existsSync(".next/BUILD_ID")) throw new Error("No production build found. Run: npm run build");
-  if (!/oasms-test-/.test(process.env.DATABASE_PATH ?? "")) throw new Error("Refusing to start without a temporary test database.");
+  if (!/oasms-test-/.test(env.DATABASE_PATH ?? process.env.DATABASE_PATH ?? "")) throw new Error("Refusing to start without a temporary test database.");
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port), "-H", "127.0.0.1"], {
@@ -31,7 +31,7 @@ export async function startServer(env) {
   };
   for (let i = 0; i < 100; i++) {
     if (child.exitCode !== null) break;
-    if (await fetch(`${base}/login`).then((r) => r.ok, () => false)) return { base, stop, output: () => output };
+    if (await fetch(`${base}/login`).then((r) => r.status === readyStatus, () => false)) return { base, stop, output: () => output };
     await new Promise((r) => setTimeout(r, 200));
   }
   await stop();

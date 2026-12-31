@@ -13,7 +13,32 @@ These rules describe the existing implementation unless marked **Planned**.
 | Minimum notice for a booking | 60 minutes | 0–10080 |
 | Booking horizon | 30 days | 1–365 |
 
-Numbers must be whole.
+Numbers must be whole. If one value is invalid, none are saved.
+
+## Accounts and login
+- New passwords need at least 8 characters. Spaces at the start and end are removed and do not count.
+- Five failed logins for one email within 15 minutes pause that email for 15 minutes. Trying again does not extend the pause, and a successful login clears the count.
+- Unknown emails are treated the same way, so the message does not reveal which accounts exist.
+- Limitations: counts are kept in memory, so they reset when the app restarts and are not shared between copies of the app. Someone could deliberately pause another person's email. There is no limit per device or network address.
+
+## Text limits
+
+| Field | Limit |
+|---|---|
+| Full name | 3–100 characters |
+| Email | 254 |
+| Password | 8–200 |
+| Specialty | 100 |
+| Location | 120 |
+| Reason for the visit | 500 |
+| Cancellation reason | 500 |
+
+Limits apply to new entries only. Existing records are not changed.
+
+## Demo mode
+- Demo accounts and their credentials exist only when `DEMO_MODE` is exactly `true`. The default is off.
+- Demo data is added only to an empty database. Turning demo mode off hides the credentials but does **not** delete demo accounts already created, so use a new database for real use.
+- Without demo mode, the first administrator comes from `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD`. It is created only while the database has no administrator, and never changes an existing account.
 
 ## Time and duration
 1. The organisation uses one time zone, `APP_TIMEZONE` (default `Africa/Lagos`).

@@ -2,10 +2,31 @@ import type { DatabaseSync } from "node:sqlite";
 import { hashPassword } from "./password";
 import { DEFAULT_SETTINGS } from "./settings";
 import { addDays, addMinutes, dayOfWeek, todayLocal } from "./time";
+import { AppError } from "./types";
+import { validateAccount } from "./validation";
 
 /**
- * Fills an empty database with demo data so the system can be shown straight
- * away. Every demo account uses the password "password123".
+ * Creates the first administrator from INITIAL_ADMIN_EMAIL and
+ * INITIAL_ADMIN_PASSWORD, but only while the database has no administrator.
+ * An existing account is never changed or promoted.
+ */
+export function createInitialAdmin(db: DatabaseSync) {
+  const given = { email: process.env.INITIAL_ADMIN_EMAIL ?? "", password: process.env.INITIAL_ADMIN_PASSWORD ?? "" };
+  if (!given.email.trim() || !given.password.trim()) return;
+  if (db.prepare("SELECT 1 FROM users WHERE role = 'admin'").get()) return;
+  try {
+    const { fullName, email, password } = validateAccount({ fullName: "Administrator", phone: "", ...given });
+    if (db.prepare("SELECT 1 FROM users WHERE email = ?").get(email)) throw new AppError("an account with that email already exists.");
+    db.prepare("INSERT INTO users(full_name, email, password_hash, role) VALUES (?, ?, ?, 'admin')").run(fullName, email, hashPassword(password));
+    console.log("The first administrator account was created. You can now remove INITIAL_ADMIN_PASSWORD from .env.local.");
+  } catch (e) {
+    if (!(e instanceof AppError)) throw e;
+    console.warn(`The first administrator account was not created: ${e.message}`);
+  }
+}
+
+/**
+ * Fills an empty database with demo data for demonstrations (DEMO_MODE=true). Every demo account uses the password "password123".
  */
 export function seedDatabase(db: DatabaseSync) {
   const pw = hashPassword("password123");

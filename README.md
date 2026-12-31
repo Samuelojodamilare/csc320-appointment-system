@@ -50,6 +50,8 @@ Retain the current SQLite database, existing application structure and working a
 
 ## Run the application
 
+First copy `.env.example` to `.env.local`. For a local demonstration, set `DEMO_MODE=true` in it; otherwise set the first administrator (see [Environment configuration](#environment-configuration)).
+
 From the project root (the folder containing package.json):
 
 ```bash
@@ -66,9 +68,11 @@ For development with live reload:
 npm run dev
 ```
 
-The existing application creates `data/app.db` and populates it with demo data on first start.
+The application creates `data/app.db` on first start. Demo data is added only when `DEMO_MODE=true`.
 
 ### Demo accounts
+
+To use them, set `DEMO_MODE=true` in `.env.local` **before the first start** (see [Environment configuration](#environment-configuration)). If the database already exists without demo data, stop the app and run `npm run reset-db`, which deletes everything in it.
 
 All demo accounts use the password `password123`. These are for local demonstration only.
 
@@ -89,15 +93,25 @@ All demo accounts use the password `password123`. These are for local demonstrat
 | `npm test` | Run unit and database tests on temporary databases (Node.js 22.15 or newer) |
 | `npm run test:workflow` | Build the app and run the workflow tests for all three roles; stop any running `npm start` first |
 | `npm run reminders` | Call the reminder job on the running application; schedule every 15 minutes when required |
-| `npm run reset-db` | **Destructive:** deletes the database so it can be recreated with demo data. Stop the app and back up important data first. |
+| `npm run reset-db` | **Destructive:** deletes the database named in your settings; the next start recreates it, with demo data only in demo mode. Stop the app and back up important data first. |
 
 ## Environment configuration
 
-Copy the **existing project's** `.env.example` to `.env.local` and configure the database path, time zone (default `Africa/Lagos`), reminder secret (`CRON_SECRET`) and application URL as needed. Preserve the existing variable names and defaults; do not replace the template with a PostgreSQL configuration.
+Copy `.env.example` to `.env.local` and change what you need:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_PATH` | SQLite file; default `./data/app.db` |
+| `APP_TIMEZONE` | Default `Africa/Lagos` |
+| `DEMO_MODE` | `true` for local demonstrations only; default off |
+| `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` | First administrator when demo mode is off |
+| `CRON_SECRET` | At least 16 characters; the reminder endpoint is closed without it |
+| `APP_URL` | Address used by `npm run reminders` |
+| `COOKIE_SECURE` | `true` only under HTTPS |
 
 Git ignores every `.env` file except `.env.example`.
 
-Current limitation (fix planned): `npm run reminders` and `npm run reset-db` do not read `.env.local`. If you changed `CRON_SECRET`, `APP_URL` or `DATABASE_PATH`, set the same values in the terminal before running them.
+`npm run reminders` and `npm run reset-db` read the same files. Values set in the terminal win over `.env.local`, which wins over `.env`.
 
 Never commit real secrets or `.env.local`. When the AI assistant is implemented, its OpenAI key and model will use the server-only variables described in [AI features](docs/AI_FEATURES.md). Do not expose AI secrets in client code or `NEXT_PUBLIC_*` variables.
 
@@ -226,6 +240,6 @@ Run `npm run typecheck`, `npm test` and `npm run test:workflow`. See the [testin
 ## Operational notes
 
 - Email messages are stored in the outbox (Admin > Reminders & emails). Connect an SMTP service in `src/lib/notify.ts` to deliver them; do not claim external email delivery until configured and tested.
-- Before real use, replace demo passwords, set a strong `CRON_SECRET`, use HTTPS and set `COOKIE_SECURE=true`.
+- Before real use, start with a new database and `DEMO_MODE` off, set a strong `CRON_SECRET`, use HTTPS and set `COOKIE_SECURE=true`.
 - Back up by copying `data/app.db` while the app is stopped. Do not reset the database without authorisation and a backup.
 - This is a class-project MVP, not a production security or deployment certification.

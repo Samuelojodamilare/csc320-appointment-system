@@ -5,10 +5,12 @@ Each section describes current behaviour. Items marked **Planned** or **Optional
 ## 1. Authentication
 - Public registration creates a **client** account only: full name (at least 3 characters), email, optional phone (7–15 digits, spaces or `+`), password and confirmation.
 - Email must be valid and unique, and is stored in lowercase.
-- Passwords are stored as salted scrypt hashes. Current minimum length: 6 characters. **Planned:** 8 for new passwords; existing accounts stay valid.
+- Passwords are stored as salted scrypt hashes. New passwords need 8–200 characters. Existing accounts with shorter passwords can still log in.
 - Login uses one message for an unknown email or wrong password. A deactivated user who enters the correct password is told the account is deactivated.
 - Sessions last 7 days, are stored in the database and use an HTTP-only cookie. Sign-out deletes the session.
-- **Planned:** login attempt limiting.
+- Expired sessions are deleted whenever someone logs in.
+- After 5 failed logins for one email within 15 minutes, that email is paused for 15 minutes. See the [business rules](BUSINESS_RULES.md#accounts-and-login).
+- Text fields have [length limits](BUSINESS_RULES.md#text-limits).
 
 ## 2. Service management
 - A service belongs to one provider: name (at least 3 characters), optional description, duration (10–240 minutes), active flag.
@@ -55,7 +57,7 @@ Statuses are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md#appointment-status
 - **Client:** next appointment, upcoming list, completed and cancelled counts, latest notifications.
 - **Provider:** today's schedule, coming appointments and a prompt to close past appointments.
 - **Admin:** client and provider counts, today's appointments, upcoming bookings, totals by status and provider, latest bookings.
-- **Known defect:** the Client "Upcoming" count stops at 5 and the Provider "Coming up" count stops at 10 (fix planned for Day 3).
+- Counts include every matching appointment, even when the list beside them is shortened.
 
 ## 8. Notifications, reminders and email
 - In-app notifications cover welcome, booking, rescheduling, cancellation, completion and reminders. The person who cancels or reschedules is not notified in-app of their own action.

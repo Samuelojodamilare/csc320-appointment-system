@@ -2,7 +2,8 @@ import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import { SCHEMA_SQL } from "./schema";
-import { seedDatabase } from "./seed";
+import { isDemoMode } from "./config";
+import { createInitialAdmin, seedDatabase } from "./seed";
 
 const DB_PATH = process.env.DATABASE_PATH || path.join(process.cwd(), "data", "app.db");
 
@@ -11,7 +12,7 @@ declare global {
   var __oasmsDb: DatabaseSync | undefined;
 }
 
-/** Opens (and on first run creates and seeds) the SQLite database. */
+/** Opens the SQLite database, creating it on first run. Demo data is added only in demo mode. */
 export function getDb(): DatabaseSync {
   if (!globalThis.__oasmsDb) {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
@@ -19,7 +20,8 @@ export function getDb(): DatabaseSync {
     db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
     db.exec(SCHEMA_SQL);
     const { n } = db.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number };
-    if (n === 0) seedDatabase(db);
+    if (n === 0 && isDemoMode()) seedDatabase(db);
+    createInitialAdmin(db);
     globalThis.__oasmsDb = db;
   }
   return globalThis.__oasmsDb;

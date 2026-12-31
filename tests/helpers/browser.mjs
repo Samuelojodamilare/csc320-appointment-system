@@ -1,10 +1,11 @@
-// A tiny "browser" for workflow tests: keeps the session cookie, reads pages
+// A tiny "browser" for workflow tests: keeps its cookies, reads pages
 // and submits the same HTML forms a person would, without JavaScript.
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const toText = (html) => decode(html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
 
 export class Browser {
-  cookie = "";
+  cookie = ""; // the session cookie
+  notice = ""; // the one-time message cookie
   constructor(base) {
     this.base = base;
   }
@@ -12,7 +13,11 @@ export class Browser {
     for (const c of res.headers.getSetCookie()) {
       const pair = c.split(";")[0];
       if (pair.startsWith("oasms_session")) this.cookie = pair.endsWith("=") ? "" : pair;
+      if (pair.startsWith("oasms_notice")) this.notice = pair;
     }
+  }
+  get #cookies() {
+    return [this.cookie, this.notice].filter(Boolean).join("; ");
   }
   async #read(res) {
     this.status = res.status;
@@ -23,7 +28,7 @@ export class Browser {
   /** Opens a page and follows redirects; this.url is where it ended up. */
   async get(url) {
     for (let i = 0; ; i++) {
-      const res = await fetch(this.base + url, { headers: { cookie: this.cookie }, redirect: "manual" });
+      const res = await fetch(this.base + url, { headers: { cookie: this.#cookies }, redirect: "manual" });
       this.#keepCookie(res);
       this.url = url;
       if (res.status < 300 || res.status >= 400 || i >= 5) return this.#read(res);
@@ -51,7 +56,7 @@ export class Browser {
       if (name) body.set(decode(name), decode(input.match(/value="([^"]*)"/)?.[1] ?? ""));
     }
     for (const [k, v] of Object.entries(fields)) body.set(k, String(v));
-    const res = await fetch(this.base + url, { method: "POST", body, headers: { cookie: this.cookie, origin: this.base }, redirect: "manual" });
+    const res = await fetch(this.base + url, { method: "POST", body, headers: { cookie: this.#cookies, origin: this.base }, redirect: "manual" });
     this.#keepCookie(res);
     const next = res.headers.get("location");
     this.url = url;

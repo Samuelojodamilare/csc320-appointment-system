@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { one, run } from "./db";
+import { removeExpiredSessions } from "./sessions";
 import type { Role, User } from "./types";
 
 const COOKIE = "oasms_session";
@@ -29,6 +30,7 @@ export async function requireUser(roles?: Role[]): Promise<User> {
 }
 
 export async function startSession(userId: number) {
+  removeExpiredSessions();
   const token = randomBytes(32).toString("hex");
   const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
   run("INSERT INTO sessions(token, user_id, expires_at) VALUES (?, ?, ?)", token, userId, expires.toISOString());

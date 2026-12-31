@@ -4,14 +4,14 @@
 Verify that booking workflows are correct, secure and usable, focusing on access control, slot calculation, overlapping bookings and, later, the AI hand-off.
 
 ## 2. Current state
-| Command | What it does | Result on Day 2 |
+| Command | What it does | Result on Day 3 |
 |---|---|---|
-| `npm test` | 61 unit and database tests, including races between separate processes | 61 passed, 0 failed, 0 skipped |
-| `npm run test:workflow` | Builds the app, then runs 78 checks through real forms as all three roles | 78 passed, 0 failed, 0 skipped |
+| `npm test` | 88 unit, database and script tests, including races between separate processes | 88 passed, 0 failed, 0 skipped |
+| `npm run test:workflow` | Builds the app, then runs 118 checks through real forms and different configurations | 118 passed, 0 failed, 0 skipped |
 | `npm run typecheck` | TypeScript check | Passed |
 
-- The runner reports 79 for the workflow suite, because it also counts the enclosing test.
-- The workflow suite keeps all 61 Day 1 baseline checks and adds 17.
+- The runner reports 122 for the workflow suite, because it also counts the four enclosing tests.
+- The workflow suite keeps all 61 Day 1 baseline checks.
 - The [documentation page](documentation-page/index.html) reports 22 earlier scenarios as passed. That script is not in the repository, so those results cannot be reproduced from it.
 
 ## 3. Approach
@@ -20,7 +20,7 @@ Verify that booking workflows are correct, secure and usable, focusing on access
 - **Manual UI tests:** all roles on desktop and mobile.
 - **AI tests:** a fake provider for repeatable results, then a few live checks.
 
-Tests always use a temporary database. `tests/helpers/register.mjs` sets `DATABASE_PATH` for every test process and deletes the file afterwards, so `data/app.db` is never opened.
+Tests always use a temporary database. `tests/helpers/register.mjs` sets `DATABASE_PATH` for every test process and deletes the file afterwards, so `data/app.db` is never opened. It also fixes the other settings, so your own `.env.local` cannot change the results. The script tests run in temporary folders.
 
 - `tests/unit/` tests the code in `src/lib` with a fixed clock. Race tests use the real clock and separate processes.
 - `tests/workflow/` tests a running production build. The suite rebuilds `.next`, so stop any `npm start` server first and restart it afterwards.
@@ -40,7 +40,13 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | AUTH-04 | Wrong password | Refused with a general message | Pass |
 | AUTH-05 | Deactivated account | Session ended and login refused | Pass |
 | AUTH-06 | Log out | Old session no longer works | Pass |
-| AUTH-07 | Repeated failed logins | Temporarily limited | Fails (D6) |
+| AUTH-07 | Repeated failed logins | Paused for 15 minutes, for existing and unknown emails | Pass (D6 fixed) |
+| AUTH-08 | New password of 7 characters; existing user with 6 | Refused; existing user can still log in | Pass (D9 fixed) |
+| AUTH-09 | Name, email, password, specialty or location over its limit | Refused; exact limit accepted | Pass (D15 fixed) |
+| AUTH-10 | Expired session | Not accepted; deleted at the next login | Pass (D13 fixed) |
+| SEC-01 | Crafted link containing a message | Nothing shown | Pass (D12 fixed) |
+| SEC-02 | App outside demo mode | No demo accounts or credentials; configured admin can log in | Pass (D11 fixed) |
+| SEC-03 | Unexpected server error | Error response without internal details | Pass (D14 fixed) |
 | SVC-01 | Provider adds a service | Visible to clients | Pass |
 | SVC-02 | Provider hides a service | Not offered | Pass |
 | SVC-03 | Client submits a provider action | Rejected | Pass |
@@ -55,6 +61,7 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | BOOK-05 | Client double-books themselves with another provider | Refused | Pass |
 | BOOK-06 | View another client's appointment | Not found | Pass |
 | BOOK-07 | Cancel an eligible booking with a reason | Status `cancelled`; slot freed | Pass |
+| BOOK-12 | Cancellation reason over 500 characters | Refused; appointment unchanged | Pass (D15 fixed) |
 | BOOK-08 | Client cancels inside the cutoff | Refused | Pass |
 | BOOK-09 | Deactivated provider booked directly | Refused | Pass (D2 fixed) |
 | BOOK-10 | Note over 500 characters sent directly | Refused | Pass (D4 fixed) |
@@ -65,6 +72,9 @@ For each defect, write a failing test first, then fix the code. Do not weaken or
 | CLOSE-02 | Close before the start time | Refused | Pass |
 | REM-01 | Run reminders twice | Each sent once | Pass |
 | REM-02 | Reminder endpoint without the secret | `401` | Pass |
+| REM-03 | Endpoint with no safe secret configured | `503` for every request | Pass (D7 fixed) |
+| REM-04 | Scripts with settings in `.env.local` | Settings used; terminal values win | Pass (D8 fixed) |
+| DASH-01 | 12 upcoming appointments | Client and Provider counts show 12 | Pass (D10 fixed) |
 | ADMIN-01 | View all appointments | All clients shown | Pass |
 | ADMIN-02 | Add a provider | Provider can log in | Pass |
 | ADMIN-03 | Change the cutoff | Applied to clients | Pass |
